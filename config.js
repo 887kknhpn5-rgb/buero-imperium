@@ -39,6 +39,13 @@ BI.config = {
     wartetAmAnfang: 1,    // so viele Fälle liegen zu Beginn schon bei Sales und Finance
     stauAb: 5,            // ab so vielen Fällen auf einem Tisch wird die Anzeige rot, und die Person hat Stress
     flugDauer: 1.2,       // Sekunden, bis ein Fall beim nächsten Tisch ankommt
+    // Rohrpost: bringt Fälle auf eine andere Etage. Zuerst wird aber immer auf der eigenen Etage verteilt.
+    rohrpost: {
+      weg: 0.9,           // Sekunden vom Tisch zum Rohr und vom Rohr zum Tisch
+      start: 0.5,         // Sekunden im Rohr, dazu kommt für jede Etage:
+      proEtage: 0.7,
+      lohntAb: 2          // so viele Fälle muss ein Tisch auf einer anderen Etage leerer sein, damit sich das Rohr lohnt
+    },
     geldDauer: 2          // Sekunden, das "+850 €" zu sehen ist
   },
 

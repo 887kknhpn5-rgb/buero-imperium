@@ -35,7 +35,7 @@
     });
     a.fluege.forEach(function (w) {
       w.zeit += dt;
-      if (w.nach && w.zeit >= BI.config.arbeit.flugDauer) { w.ziel.stapel.push(w.wert); w.fertig = true; }
+      if (w.nach && w.zeit >= w.dauer) { w.ziel.stapel.push(w.wert); w.fertig = true; }
       if (!w.nach && w.zeit >= BI.config.arbeit.geldDauer) w.fertig = true;
     });
     a.fluege = a.fluege.filter(function (w) { return !w.fertig; });
@@ -46,27 +46,30 @@
   function unterwegs(a, f) { return a.fluege.filter(function (w) { return w.ziel === f; }).length; }
 
   // Ein neuer Fall geht an den Platz mit dem kleinsten Stapel. Bei Gleichstand entscheidet der Zufall.
-  function empfaenger(a, figuren, id) {
-    function last(f) { return f.stapel.length + unterwegs(a, f) + (f.fall ? 0.5 : 0); }
+  // Andere Etagen kommen erst dran, wenn dort deutlich weniger liegt oder hier niemand sitzt.
+  function empfaenger(a, figuren, id, von) {
+    function last(f) { return f.stapel.length + unterwegs(a, f) + (f.fall ? 0.5 : 0) + (BI.rohrpost.etagen(von.daten, f.daten) ? BI.config.arbeit.rohrpost.lohntAb : 0); }
     return team(figuren, id).map(function (f) { return { f: f, last: last(f) + Math.random() * 0.1 }; })
       .sort(function (x, y) { return x.last - y.last; })[0].f;
   }
 
-  // Wer nichts zu tun hat, holt sich einen Fall vom vollsten Tisch der eigenen Abteilung.
+  // Wer nichts zu tun hat, holt sich einen Fall vom vollsten Tisch der eigenen Abteilung, zuerst auf der eigenen Etage.
   function holen(a, f, figuren) {
     if (unterwegs(a, f)) return;
+    function fern(k) { return BI.rohrpost.etagen(k.daten, f.daten) ? 1 : 0; }
     var k = team(figuren, f.daten.abteilung).filter(function (k) {
       return k !== f && (k.stapel.length > 1 || k.stapel.length && (k.fall || k.zustand !== "arbeitet"));   // den einzigen Fall behält, wer gleich selbst anfängt
-    }).sort(function (x, y) { return y.stapel.length - x.stapel.length; })[0];
+    }).filter(function (k) { return !fern(k) || k.stapel.length >= BI.config.arbeit.rohrpost.lohntAb; })
+      .sort(function (x, y) { return fern(x) - fern(y) || y.stapel.length - x.stapel.length; })[0];
     if (!k) return;
-    a.fluege.push({ wert: k.stapel.shift(), von: k.daten, nach: f.daten.abteilung, ziel: f, art: kette[nummer(f.daten.abteilung) - 1].ergebnis, betrag: 0, zeit: 0 });
+    a.fluege.push({ wert: k.stapel.shift(), von: k.daten, nach: f.daten.abteilung, ziel: f, art: kette[nummer(f.daten.abteilung) - 1].ergebnis, betrag: 0, zeit: 0, dauer: BI.rohrpost.dauer(k.daten, f.daten) });
   }
 
   // Weiter an die nächste Abteilung. Nach der letzten kommt das Geld.
   function fertig(a, i, f, figuren, wert) {
-    var naechste = kette[i + 1], extra = BI.platz.bonus(f, wert);
+    var naechste = kette[i + 1], extra = BI.platz.bonus(f, wert), ziel = naechste ? empfaenger(a, figuren, naechste.id, f) : null;
     if (!naechste) { a.geld += wert; a.erledigt++; }
-    a.fluege.push({ wert: wert, von: f.daten, nach: naechste ? naechste.id : null, ziel: naechste ? empfaenger(a, figuren, naechste.id) : null, art: kette[i].ergebnis, betrag: naechste ? 0 : wert + extra, extra: !naechste && extra > 0, zeit: 0 });
+    a.fluege.push({ wert: wert, von: f.daten, nach: naechste ? naechste.id : null, ziel: ziel, dauer: ziel ? BI.rohrpost.dauer(f.daten, ziel.daten) : 0, art: kette[i].ergebnis, betrag: naechste ? 0 : wert + extra, extra: !naechste && extra > 0, zeit: 0 });
     a.geld += extra;
     if (naechste && extra) a.fluege.push({ von: f.daten, nach: null, art: "geld", betrag: extra, extra: true, zeit: 0 });   // Bonus vom voll ausgebauten Platz
   }
