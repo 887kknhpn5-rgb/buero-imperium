@@ -159,6 +159,11 @@ BI.config = {
     mausSchwenk: 18        // wie weit das Bild der Maus folgt (0 = aus)
   },
 
+  einstellungen: {
+    fpsGrenzen: [30, 60, 120, 144, 180, 220, 240, 0],   // 0 = unbegrenzt
+    speichernAlle: 5      // Sekunden zwischen zwei automatischen Speicherungen
+  },
+
   // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
   tests: {
     ziel:   { start: 22000, wochenProMonat: 1 },

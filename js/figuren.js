@@ -32,6 +32,13 @@
     });
   }
 
+  // Nach dem Laden sitzen alle gleich am Platz.
+  function hinsetzen(f) {
+    var c = BI.config.figuren;
+    f.zustand = "arbeitet"; f.ort = eigenerPlatz(f); f.ziel = null; f.ansicht = "vorn";
+    f.warten = zufall(c.arbeitszeitMin, c.arbeitszeitMax);
+  }
+
   function abteilung(f) { return BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0]; }
   function eigenerPlatz(f) { return f.daten.abteilung + ":" + f.daten.platz; }
 
@@ -220,7 +227,7 @@
   }
 
   BI.figuren = {
-    erstellen: erstellen, schritt: schritt, text: text, sitzt: sitzt, stimmung: stimmung,
+    erstellen: erstellen, hinsetzen: hinsetzen, schritt: schritt, text: text, sitzt: sitzt, stimmung: stimmung,
     spricht: spricht, satz: satz, tuerSollOffen: tuerSollOffen
   };
 })();

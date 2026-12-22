@@ -40,7 +40,9 @@ h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
 .tag { height: 6px; margin-top: 5px; border-radius: 3px; background: #12262e; overflow: hidden; }
 .tag span { display: block; height: 100%; border-radius: 3px; background: #ffd75e; transform-origin: left; }
 .kopf .zeit button { display: grid; place-items: center; }
-#pause svg, #shop svg { width: 22px; height: 22px; fill: currentColor; }
+#zahnrad { display: grid; place-items: center; }
+#zahnrad .loch { fill: #2f5563; }
+#pause svg, #shop svg, #zahnrad svg { width: 22px; height: 22px; fill: currentColor; }
 #pause .aus, .steht #pause .an { display: none; }
 .steht #pause .aus { display: block; }
 .kopf #tempo { font-size: 17px; }
@@ -124,6 +126,31 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .angebot button:disabled { background: #2f5563; color: #c7d8de; cursor: default; }
 .angebot.neu { animation: neu .8s; }
 
+/* Einstellungen */
+.fps { position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 7px; background: rgba(18,38,46,.85); color: #8dff9e; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
+.fps[hidden] { display: none; }
+.menue { width: min(420px, 94vw); }
+.wahlen { display: grid; gap: 12px; padding: 0 18px 18px; font-size: 16px; }
+.wahlen p { font-size: 14px; line-height: 1.4; color: #c7d8de; }
+.wahlen h3 { margin-top: 6px; padding-top: 14px; border-top: 1px solid #35596a; font-size: 17px; }
+.wahlen fieldset { min-width: 0; padding: 0; border: 0; }
+.wahlen legend, .zeile span { padding: 0; font-weight: 600; }
+.dreier { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; padding: 4px; border-radius: 13px; background: #12262e; }
+.dreier label { position: relative; cursor: pointer; }
+.dreier input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.dreier span { display: grid; place-items: center; min-height: 44px; border-radius: 10px; font-weight: 700; }
+.dreier input:checked + span { background: #ffd75e; color: #1d3a45; }
+.dreier input:focus-visible + span { outline: 3px solid #fff; outline-offset: -3px; }
+.zeile { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+.zeile select { min-height: 44px; padding: 0 12px; font: 600 16px "Segoe UI", system-ui, sans-serif; color: #fff; background: #2f5563; border: 0; border-radius: 10px; }
+.schalter { appearance: none; -webkit-appearance: none; position: relative; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: #4a6875; cursor: pointer; }
+.schalter::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.schalter:checked { background: #2fa84a; }
+.schalter:checked::after { transform: translateX(22px); }
+.schalter:focus-visible, .zeile select:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
+.neuesspiel { min-height: 48px; font: 700 16px "Segoe UI", system-ui, sans-serif; color: #fff; background: #2f5563; border: 0; border-radius: 12px; cursor: pointer; }
+.neuesspiel.frage { background: #a5382a; }
+
 /* Nur für Tastatur und Vorleseprogramme, sichtbar sobald man hineinspringt */
 .tasten { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
 .tasten:not(:focus-within) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -158,4 +185,6 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .konto span { font-size: 16px; }
   .konto small { font-size: 11px; letter-spacing: -.2px; }
 }
+/* Kleine Bildschirme: zoomen mit zwei Fingern, der Platz oben ist knapp. */
+@media (max-width: 860px) { #naeher, #weiter { display: none; } }
 @media (min-width: 560px) and (max-width: 860px) { h1 { position: absolute; clip-path: inset(50%); } }

@@ -1,0 +1,77 @@
+// Spielstand und Einstellungen. Beides liegt nur in diesem Browser auf diesem Gerät (localStorage).
+(function () {
+  var SPIEL = "buero-imperium-spiel", WAHL = "buero-imperium-einstellungen", VERSION = 1;
+  var aus = /[?&]test=/.test(location.search);   // Testadressen speichern nichts und überschreiben nichts
+  var gesperrt = false, geht = true;
+
+  function schreiben(name, wert) {
+    try { localStorage.setItem(name, JSON.stringify(wert)); geht = true; } catch (e) { geht = false; }
+    return geht;
+  }
+  function lesen(name) {
+    try { return JSON.parse(localStorage.getItem(name)); } catch (e) { return null; }   // fehlt oder kaputt
+  }
+
+  // Nimmt den gespeicherten Wert nur, wenn er eine brauchbare Zahl ist. So schadet ein kaputter Stand nicht.
+  function zahl(wert, sonst, min, max) {
+    if (typeof wert !== "number" || !isFinite(wert)) return sonst;
+    return Math.max(min === undefined ? -Infinity : min, Math.min(max === undefined ? Infinity : max, wert));
+  }
+  function ganz(wert, sonst, min, max) { return Math.floor(zahl(wert, sonst, min, max)); }
+
+  // ---------- Spielstand ----------
+  // Alles hat einen Namen oder eine id. Neue Mitarbeiter, Upgrades oder Gebäude können also später dazukommen:
+  // Was im alten Stand fehlt, behält einfach seinen Startwert.
+  function speichern(s) {
+    if (aus || gesperrt || s.kasse.ende) return false;
+    var wartet = {};
+    Object.keys(s.arbeit.wartet).forEach(function (id) { wartet[id] = s.arbeit.wartet[id]; });
+    s.arbeit.fluege.forEach(function (w) { if (w.nach) wartet[w.nach]++; });   // was gerade fliegt, liegt danach auf dem Stapel
+    return schreiben(SPIEL, {
+      version: VERSION,
+      zeit: { tage: s.zeit.tage, anteil: s.zeit.anteil, schnell: s.zeit.schnell },
+      arbeit: { geld: s.arbeit.geld, erledigt: s.arbeit.erledigt, wartet: wartet },
+      kasse: { offen: s.kasse.offen, zielErreicht: s.kasse.zielErreicht, monat: s.kasse.monat, einnahmen: s.kasse.einnahmen },
+      upgrades: BI.upgrades.stand(),
+      mitarbeiter: s.figuren.map(function (f) {
+        return { id: f.daten.id, lohn: f.lohn, erhoehungen: f.erhoehungen, zufriedenheit: f.zufriedenheit, gestresst: f.gestresst,
+          gespraechWoche: f.gespraechWoche, verfliegt: f.verfliegt, fall: f.fall ? f.fall.anteil : null };
+      })
+    });
+  }
+
+  // Trägt den gespeicherten Stand ein. false = es gibt keinen brauchbaren, also neues Spiel.
+  function laden(s) {
+    var d = aus ? null : lesen(SPIEL);
+    if (!d || typeof d !== "object" || !(d.version <= VERSION) || !d.zeit || !d.arbeit || !d.kasse) return false;
+    s.zeit.tage = ganz(d.zeit.tage, 0, 0); s.zeit.anteil = zahl(d.zeit.anteil, 0, 0, 0.999); s.zeit.schnell = d.zeit.schnell === true;
+    s.arbeit.geld = Math.round(zahl(d.arbeit.geld, s.arbeit.geld)); s.arbeit.erledigt = ganz(d.arbeit.erledigt, 0, 0);
+    Object.keys(s.arbeit.wartet).forEach(function (id) { s.arbeit.wartet[id] = ganz((d.arbeit.wartet || {})[id], s.arbeit.wartet[id], 0); });
+    s.kasse.offen = zahl(d.kasse.offen, 0, 0); s.kasse.zielErreicht = d.kasse.zielErreicht === true;
+    s.kasse.monat = ganz(d.kasse.monat, 1, 1); s.kasse.einnahmen = zahl(d.kasse.einnahmen, 0);
+    BI.upgrades.setzen(d.upgrades || {});
+    (Array.isArray(d.mitarbeiter) ? d.mitarbeiter : []).forEach(function (m) {
+      var f = m && s.figuren.filter(function (k) { return k.daten.id === m.id; })[0];
+      if (!f) return;
+      f.lohn = Math.round(zahl(m.lohn, f.lohn, 0)); f.erhoehungen = ganz(m.erhoehungen, 0, 0, BI.config.chef.erhoehung.hoechstens);
+      f.zufriedenheit = zahl(m.zufriedenheit, f.zufriedenheit, 0, 100); f.gestresst = m.gestresst === true;
+      f.gespraechWoche = ganz(m.gespraechWoche, 0, 0); f.verfliegt = zahl(m.verfliegt, 0, 0, 100);
+      if (m.fall !== null) f.fall = { anteil: zahl(m.fall, 0, 0, 0.99) };
+      BI.figuren.hinsetzen(f);
+    });
+    return true;
+  }
+
+  // Danach muss die Seite neu geladen werden. Bis dahin wird nichts mehr gespeichert.
+  function neuesSpiel() {
+    gesperrt = true;
+    if (!aus) try { localStorage.removeItem(SPIEL); } catch (e) { /* dann war auch nichts gespeichert */ }
+  }
+
+  // ---------- Einstellungen: bleiben auch bei einem neuen Spiel ----------
+  function wahlLesen() { var w = lesen(WAHL); return w && typeof w === "object" ? w : {}; }
+  function wahlSchreiben(w) { schreiben(WAHL, w); }
+
+  BI.speichern = { speichern: speichern, laden: laden, neuesSpiel: neuesSpiel, wahlLesen: wahlLesen, wahlSchreiben: wahlSchreiben,
+    zustand: function () { return aus ? "test" : geht ? "gut" : "fehler"; } };
+})();

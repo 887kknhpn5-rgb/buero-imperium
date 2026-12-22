@@ -11,7 +11,7 @@
   function anpassen() {
     var b = leinwand.parentNode.clientWidth, h = leinwand.parentNode.clientHeight;
     if (!b || !h) return;
-    dichte = Math.min(window.devicePixelRatio || 1, 3);   // viele Handys haben 3 Bildpunkte pro Pixel
+    dichte = BI.einstellungen.dichte(b, h);
     leinwand.width = Math.round(b * dichte);
     leinwand.height = Math.round(h * dichte);
     var quer = b > h * 1.05;
@@ -22,7 +22,7 @@
 
   // Der Hintergrund wird erst neu gemalt, wenn das Zoomen kurz zur Ruhe kommt.
   function hintergrundMass(jetzt) {
-    var ziel = Math.min(BI.kamera.mass(kamera) * dichte, Math.sqrt(9e6 / (raum.breite * raum.hoehe)));
+    var ziel = Math.min(BI.kamera.mass(kamera) * dichte, Math.sqrt(BI.einstellungen.hintergrund() / (raum.breite * raum.hoehe)));
     if (!bildMass) { bildMass = ziel; bildAlt = jetzt; }
     if (Math.abs(ziel - bildMass) < 0.001) bildAlt = jetzt;
     else if (jetzt - bildAlt > 250) { bildMass = ziel; bildAlt = jetzt; }
@@ -74,6 +74,10 @@
     if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); BI.minimenue.zeigen(arbeit, kasse.offen, zeit); } else BI.minimenue.schliessen();
   }
 
+  // ---------- Speichern ----------
+  var spiel = { zeit: zeit, arbeit: arbeit, kasse: kasse, figuren: figuren };
+  function speichern() { BI.speichern.speichern(spiel); }
+
   // ---------- Zahltag ----------
   function tagVorbei() {
     var was = BI.kasse.tagVorbei(kasse, arbeit, figuren, zeit), m = kasse.letzterMonat, euro = BI.leiste.euro;
@@ -87,6 +91,7 @@
         weiter: function () { zeit.pause = false; } });
     }
     if (was === "pleite") {
+      BI.speichern.neuesSpiel();   // auch wer jetzt die Seite schließt, fängt neu an
       waehlen(null);
       BI.meldung.zeigen({ art: "pleite", titel: "Pleite", text: "Du konntest die Löhne von " + euro.format(kasse.offen) + " einen ganzen Monat lang nicht bezahlen. Auf dem Konto waren nur noch " + euro.format(arbeit.geld) + "." });
     }
@@ -183,11 +188,13 @@
   // ---------- Schleife ----------
   var vorher = 0;
   function schleife(jetzt) {
+    requestAnimationFrame(schleife);
+    if (!BI.einstellungen.dran(jetzt)) return;
     var dt = Math.min((jetzt - vorher) / 1000, 0.1);   // nach einem Tab-Wechsel nicht springen
     vorher = jetzt;
     if (raum) {
       kamera.verdecktZiel = gewaehlt && kamera.b < 560 ? document.getElementById("minimenue").offsetHeight + 10 : 0;
-      var spiel = kasse.ende || BI.laden.offen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
+      var spiel = kasse.ende || BI.laden.offen() || BI.einstellungen.offen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
       if (spiel) {
         var vorhin = arbeit.geld;
@@ -223,18 +230,24 @@
         BI.minimenue.platzieren((gewaehlt.x - e.x) * mm, (mitte - e.y) * mm, luft * mm, kamera.b, kamera.h);
       }
     }
-    requestAnimationFrame(schleife);
   }
 
   BI.laden.starten(function () {
     return { arbeit: arbeit, kasse: kasse, loehne: BI.kasse.lohnsumme(figuren), tage: BI.kasse.tageBisZahltag(zeit) };
   }, function (id) {
     if (BI.upgrades.kaufen(id, arbeit, kasse.offen)) melden("Neu im Büro: " + BI.upgrades.finden(id).name + ".");
+    speichern();
   });
   BI.minimenue.starten({
-    reden: function (f) { BI.chef.reden(f, zeit); },
-    erhoehen: function (f) { BI.chef.erhoehen(f, kasse.offen); }
+    reden: function (f) { BI.chef.reden(f, zeit); speichern(); },
+    erhoehen: function (f) { BI.chef.erhoehen(f, kasse.offen); speichern(); }
   });
+  BI.einstellungen.starten(speichern, anpassen);
+  if (BI.speichern.laden(spiel)) melden("Willkommen zurück! Weiter geht's in Woche " + BI.zeit.woche(zeit) + ", Tag " + BI.zeit.tag(zeit) + ".", 5000);
+  setInterval(speichern, BI.config.einstellungen.speichernAlle * 1000);
+  // Handys schließen Seiten oft ohne Vorwarnung, deshalb auch beim Wegwischen speichern.
+  document.addEventListener("visibilitychange", function () { if (document.hidden) speichern(); });
+  window.addEventListener("pagehide", speichern);
   BI.leiste.starten(zeit);
   anpassen();
   window.addEventListener("resize", anpassen);

@@ -22,5 +22,11 @@
     return true;
   }
 
-  BI.upgrades = { finden: finden, stufe: stufe, naechste: naechste, summe: summe, kannKaufen: kannKaufen, kaufen: kaufen };
+  // Für den Spielstand
+  function kopie() { var k = {}; Object.keys(stand).forEach(function (id) { k[id] = stand[id]; }); return k; }
+  function setzen(neu) {
+    BI.config.upgrades.forEach(function (u) { var s = Math.floor(neu[u.id]); if (s > 0) stand[u.id] = Math.min(s, u.stufen.length); });
+  }
+
+  BI.upgrades = { stand: kopie, setzen: setzen, finden: finden, stufe: stufe, naechste: naechste, summe: summe, kannKaufen: kannKaufen, kaufen: kaufen };
 })();
