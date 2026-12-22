@@ -29,7 +29,7 @@ BI.config = {
     { id: "buero",         name: "Büro",                    etagen: 1, preis: 0,       auftrag: { von: 700, bis: 1500 },  preisFaktor: 1, lohnFaktor: 1 },
     { id: "lagerhalle",    name: "Lagerhalle",              etagen: 2, preis: 100000,  auftrag: { von: 1500, bis: 3500 }, preisFaktor: 3.6, lohnFaktor: 1.2, look: "lagerhalle" },
     { id: "stadtbuero",    name: "Bürogebäude in der Stadt", kurz: "Bürogebäude", etagen: 3, preis: 300000,  auftrag: { von: 6000, bis: 9000 }, preisFaktor: 14, platzFaktor: 5, lohnFaktor: 3, look: "stadtbuero" },
-    { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 1000000, auftrag: { von: 10000, bis: 16000 }, preisFaktor: 28, platzFaktor: 8, lohnFaktor: 5, look: "campus" },
+    { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 1000000, auftrag: { von: 10000, bis: 16000 }, preisFaktor: 28, platzFaktor: 6.25, lohnFaktor: 5, look: "campus" },
     { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 6, preis: 3000000, kommtBald: true },
     { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 10000000, kommtBald: true }
   ],

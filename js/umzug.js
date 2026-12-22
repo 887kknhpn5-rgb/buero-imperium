@@ -73,7 +73,7 @@
     if (teurer > 1) punkt("Upgrades kosten " + teurer.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + "-mal so viel" + (mehrLohn > 0 ? ", dein Team " + mehrLohn + " % mehr Lohn." : "."));
     punkt("Team, Manager und alles Gekaufte kommen mit.");
     teil("geld").textContent = "Danach bleiben " + euro.format(rest) + " auf dem Konto. Löhne in " + (s.tage === 1 ? "1 Tag: " : s.tage + " Tagen: ") + euro.format(loehne) +
-      (fehlt > 0 ? ". Bis dahin musst du noch " + euro.format(fehlt) + " verdienen!" : ".");
+      (fehlt > 0 ? ". Bis dahin musst du noch " + euro.format(fehlt) + " verdienen! Am besten ziehst du kurz nach dem Zahltag um." : ".");
     teil("geld").classList.toggle("rot", fehlt > 0);
     teil("angebot").hidden = false;
     teil("los").hidden = false; teil("los").textContent = "Umziehen für " + euro.format(neues.preis);
