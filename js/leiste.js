@@ -4,12 +4,11 @@
   var pause = document.getElementById("pause"), tempo = document.getElementById("tempo"), leiste = document.getElementById("zeit");
   var geld = document.getElementById("geld"), konto = document.getElementById("konto"), betrag = null;
   var genau = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-  // Ab einer Milliarde abgekürzt, sonst passt es nicht mehr ins Bild. kurz() kürzt schon ab einer Million, für schmale Knöpfe.
-  function abgekuerzt(wert, ab) {
-    var stufe = [[1e12, "Bio."], [1e9, "Mrd."], [1e6, "Mio."]].filter(function (s) { return s[0] >= ab && Math.abs(wert) >= s[0]; })[0];
-    return stufe ? (Math.trunc(wert / stufe[0] * 100) / 100).toLocaleString("de-DE") + " " + stufe[1] + "\u00a0€" : genau.format(wert);
-  }
-  var euro = { format: function (wert) { return abgekuerzt(wert, 1e9); }, kurz: function (wert) { return abgekuerzt(wert, 1e6); } };
+  // Große Beträge kürzen, aber nur wenn sie sonst aus dem Kasten ragen: 123.456.789 € wird dann zu 123,46 Mio. €.
+  var kurz = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", notation: "compact", maximumFractionDigits: 2 }), knapp = {};
+  // euro.format() kürzt ab einer Milliarde, euro.kurz() für schmale Knöpfe schon ab einer Million.
+  function abgekuerzt(ab) { return function (wert) { return (Math.abs(wert) >= ab ? kurz : genau).format(wert); }; }
+  var euro = { format: abgekuerzt(1e9), kurz: abgekuerzt(1e6) };
   var gezeigt = "";
 
   function starten(z) {
@@ -34,12 +33,21 @@
     tempo.setAttribute("aria-pressed", z.schnell);
   }
 
+  function passend(feld, wert, vorne) {
+    var text = vorne + euro.format(wert), fall = text.length + "/" + geld.textContent.length + "/" + summe.textContent.length;
+    feld.textContent = text;
+    fall += feld.id;
+    if (!(fall in knapp)) knapp[fall] = feld.scrollWidth > feld.clientWidth;   // nur einmal messen, das kostet Zeit
+    if (knapp[fall]) feld.textContent = vorne + kurz.format(wert);
+  }
+  window.addEventListener("resize", function () { knapp = {}; betrag = null; lohnStand = ""; });
+
   function geldZeigen(wert) {
     if (wert === betrag) return;
     konto.classList.remove("neu", "weg");
     if (betrag !== null) { void konto.offsetWidth; konto.classList.add(wert > betrag ? "neu" : "weg"); }   // kurz aufblinken
     betrag = wert;
-    geld.textContent = euro.format(wert);
+    passend(geld, wert, "");
   }
 
   // Rechts daneben: der nächste Zahltag, oder rot, was noch offen ist.
@@ -49,7 +57,7 @@
     if (stand === lohnStand) return;
     lohnStand = stand;
     lohn.classList.toggle("offen", !!kasse.offen);
-    summe.textContent = kasse.offen ? euro.format(kasse.offen) : "−" + euro.format(wert);
+    passend(summe, kasse.offen || wert, kasse.offen ? "" : "−");
     tage.textContent = kasse.offen ? (t === 1 ? "Letzter Tag!" : "Offen! " + t + " Tage") : t === 1 ? "Lohn heute Abend" : "Lohn in " + t + " Tagen";
   }
 

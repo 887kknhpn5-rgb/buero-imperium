@@ -1,6 +1,6 @@
 // Malt die Manager an ihrem eigenen Stehpult. Der Platz zählt nicht zu den Schreibtischen der Abteilung.
 (function () {
-  var M = BI.malen;
+  var M = BI.malen, Z = BI.zwischenbild, HALB = 0.5;   // Pulte zweimal pro Sekunde neu: Sperre und Stern können sich ändern
 
   // Füße des Managers. Quer steht das Pult vor der Abteilung, hochkant zwischen den beiden letzten Tischen.
   function ort(raum, abteilung) {
@@ -33,16 +33,24 @@
   }
 
   // dazu(y, malen) reiht alles nach der Tiefe ein (siehe zeichnen.js).
-  function einreihen(g, raum, dazu, figuren, maus) {
+  function einreihen(raum, dazu, figuren, maus) {
     BI.config.abteilungen.forEach(function (a) {
       var o = ort(raum, a), e = raum.etage, m = BI.manager.von(a.id, e), hell = maus.art === "manager" && maus.abt === a;
-      if (!m) { dazu(o.y + 12, function () { frei(g, o.x, o.y + 12, a, BI.manager.fehlen(figuren, a.id, e) > 0, BI.managerfenster.star(a, e), hell); }); return; }
-      var l = m.leben;
-      dazu(o.y, function () {
-        BI.person.malen(g, m, o.x, o.y, { pose: "steht", ansicht: "vorn", blick: 1, takt: l.takt, stimmung: "gut", traegt: "", spricht: !!l.spruch, schaut: 0,
-          geste: l.geste, gesteAnteil: l.geste ? l.gesteZeit / BI.config.gesten[l.geste] : 0 });
+      function fertig(y, name, box, abstand, stand, malen) {   // als Zwischenbild, rund um das Pult
+        dazu(y, function () { Z.malen(name + a.id, [o.x + box[0], o.y + box[1], o.x + box[2], o.y + box[3]], abstand, stand, malen); });
+      }
+      if (!m) {
+        fertig(o.y + 12, "pult-", [-46, -44, 46, 20], HALB, hell, function (c) { frei(c, o.x, o.y + 12, a, BI.manager.fehlen(figuren, a.id, e) > 0, BI.managerfenster.star(a, e), hell); });
+        return;
+      }
+      var l = m.leben, anteil = l.geste ? l.gesteZeit / BI.config.gesten[l.geste] : 0;
+      fertig(o.y, "manager-", [-44, -132, 44, 12], Z.mensch(l.geste, anteil), l.geste, function (c) {
+        BI.person.malen(c, m, o.x, o.y, { pose: "steht", ansicht: "vorn", blick: 1, takt: l.takt, stimmung: "gut", traegt: "", spricht: !!l.spruch, schaut: 0, geste: l.geste, gesteAnteil: anteil });
       });
-      dazu(o.y + 12, function () { pult(g, o.x, o.y + 12, a, m.star); if (BI.managerfenster.star(a, e)) { M.oval(g, o.x + 38, o.y - 26, 12, 12, "#1d3a45"); M.stern(g, o.x + 38, o.y - 26, 10, "#ffd75e"); } });
+      fertig(o.y + 12, "pult-", [-52, -46, 56, 24], HALB, "", function (c) {
+        pult(c, o.x, o.y + 12, a, m.star);
+        if (BI.managerfenster.star(a, e)) { M.oval(c, o.x + 38, o.y - 26, 12, 12, "#1d3a45"); M.stern(c, o.x + 38, o.y - 26, 10, "#ffd75e"); }
+      });
     });
   }
 
