@@ -17,8 +17,17 @@ BI.config = {
   geld: {
     start: 5000,
     proVertrag: 700,      // kommt, sobald Finance einen Vertrag abgerechnet hat
-    ziel: 40000           // so viel muss am Zahltag übrig sein, nachdem alle Löhne bezahlt sind
   },
+
+  // Dein Weg vom Büro zum Imperium, in dieser Reihenfolge. Plätze = Etagen x 3 Abteilungen x plaetzeProAbteilung.
+  // Der Preis muss am Zahltag da sein, nachdem alle Löhne bezahlt sind.
+  gebaeude: [
+    { id: "buero",         name: "Büro",                    etagen: 1, preis: 0 },
+    { id: "lagerhalle",    name: "Lagerhalle",              etagen: 2, preis: 100000 },
+    { id: "stadtbuero",    name: "Bürogebäude in der Stadt", etagen: 3, preis: 200000 },
+    { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 5, preis: 1000000 }
+  ],
+  umzugNurVoll: true,     // true = das nächste Gebäude gibt es erst, wenn alle Plätze besetzt sind
 
   arbeit: {
     wartetAmAnfang: 1,    // so viele Fälle liegen zu Beginn schon bei Sales und Finance
@@ -200,7 +209,7 @@ BI.config = {
 
   // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
   tests: {
-    ziel:   { start: 47000, wochenProMonat: 1 },
+    ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
     stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }
@@ -212,5 +221,6 @@ BI.config = {
   if (!t) return;
   BI.config.geld.start = t.start;
   BI.config.zeit.wochenProMonat = t.wochenProMonat;
+  if (t.umzugNurVoll === false) BI.config.umzugNurVoll = false;
   if (t.wartet) BI.config.arbeit.wartetAmAnfang = t.wartet;
 })();

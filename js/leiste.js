@@ -11,7 +11,7 @@
     tempo.addEventListener("click", function () { z.schnell = !z.schnell; zeigen(z); });
     // Leertaste = Pause, außer man steht gerade auf einem Knopf.
     document.addEventListener("keydown", function (e) {
-      if (e.key !== " " || e.repeat || BI.meldung.offen() || BI.laden.offen() || BI.personal.offen() || BI.einstellungen.offen() || e.target.tagName === "BUTTON") return;
+      if (e.key !== " " || e.repeat || BI.meldung.offen() || BI.laden.offen() || BI.personal.offen() || BI.weg.offen() || BI.einstellungen.offen() || e.target.tagName === "BUTTON") return;
       e.preventDefault(); z.pause = !z.pause; zeigen(z);
     });
     zeigen(z);
@@ -38,16 +38,24 @@
 
   // Rechts daneben: der nächste Zahltag, oder rot, was noch offen ist.
   var lohn = document.getElementById("zahltag"), summe = document.getElementById("lohnsumme"), tage = document.getElementById("lohntage"), lohnStand = "";
-  var ziel = document.getElementById("ziel");
   function lohnZeigen(kasse, wert, t) {
-    var stand = [kasse.offen, wert, t, kasse.zielErreicht].join();
+    var stand = [kasse.offen, wert, t].join();
     if (stand === lohnStand) return;
     lohnStand = stand;
-    ziel.textContent = kasse.zielErreicht ? "Ziel geschafft!" : "Ziel: " + euro.format(BI.config.geld.ziel);
     lohn.classList.toggle("offen", !!kasse.offen);
     summe.textContent = kasse.offen ? euro.format(kasse.offen) : "−" + euro.format(wert);
     tage.textContent = kasse.offen ? (t === 1 ? "Letzter Tag!" : "Offen! " + t + " Tage") : t === 1 ? "Lohn heute Abend" : "Lohn in " + t + " Tagen";
   }
 
-  BI.leiste = { lohnZeigen: lohnZeigen, euro: euro, starten: starten, zeigen: zeigen, geldZeigen: geldZeigen };
+  // Unter dem Geld: worauf du sparst und wie weit du bist.
+  var ziel = document.getElementById("ziel"), sparen = document.getElementById("sparen"), zielStand = "";
+  function zielZeigen(f) {
+    var stand = f ? [f.gebaeude.id, f.anteil.toFixed(3), f.bereit].join() : "alles";
+    if (stand === zielStand) return;
+    zielStand = stand;
+    ziel.textContent = !f ? "Dein Weg" : f.bereit ? "✓ " + f.gebaeude.name : f.gebaeude.name;
+    sparen.style.transform = "scaleX(" + (f ? f.anteil.toFixed(3) : 1) + ")";
+  }
+
+  BI.leiste = { zielZeigen: zielZeigen, lohnZeigen: lohnZeigen, euro: euro, starten: starten, zeigen: zeigen, geldZeigen: geldZeigen };
 })();

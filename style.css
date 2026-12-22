@@ -33,6 +33,10 @@ h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
 @keyframes weg { 30% { background: #a5382a; } }
 .konto.offen { background: #a5382a; }
 .konto.offen small { color: #fff; }
+.kopf #konto { width: auto; min-width: 104px; height: auto; font: inherit; line-height: 1.2; text-align: left; background: #12262e; border-radius: 10px; }
+.kopf #konto .sparbalken { height: 4px; margin-top: 3px; }
+.sparbalken { display: block; height: 8px; border-radius: 4px; background: #35596a; overflow: hidden; }
+.sparbalken span { display: block; height: 100%; border-radius: 4px; background: #ffd75e; transform-origin: left; }
 .zeit { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .zeit + .zoom { margin-left: 0; }
 .datum { min-width: 132px; margin-right: 4px; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -42,7 +46,7 @@ h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
 .kopf .zeit button { display: grid; place-items: center; }
 #zahnrad { display: grid; place-items: center; }
 #zahnrad .loch { fill: #2f5563; }
-#pause svg, #shop svg, #zahnrad svg { width: 22px; height: 22px; fill: currentColor; }
+#pause svg, #shop svg, #wegknopf svg, #zahnrad svg { width: 22px; height: 22px; fill: currentColor; }
 #pause .aus, .steht #pause .an { display: none; }
 .steht #pause .aus { display: block; }
 .kopf #tempo { font-size: 17px; }
@@ -130,6 +134,21 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .personal .angebot { grid-template-columns: 64px minmax(0, 1fr) 104px; }
 .angebot.neu { animation: neu .8s; }
 
+/* Dein Weg: Straße mit allen Gebäuden, darunter oder daneben die Karten */
+.wegfenster { width: min(960px, 96vw); }
+.wegkarte { position: relative; }
+.wegkarte canvas { display: block; width: 100%; }
+.wegkarte ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 10px 10px 14px; list-style: none; }
+.station { height: 100%; padding: 10px 12px; border-radius: 14px; background: #12262e; font-size: 14px; line-height: 1.4; }
+.station h3 { font-size: 16px; line-height: 1.25; }
+.station p { color: #c7d8de; }
+.station .preis { font-size: 18px; font-weight: 800; color: #fff; }
+.station .marke, .station .fertig { font-weight: 700; color: #7fe0a0; }
+.station .leise { color: #a9c0c8; }
+.station .sparbalken { margin: 5px 0; }
+.ziel .station { box-shadow: inset 0 0 0 3px #ffd75e; }
+.ziel .preis { color: #ffd75e; }
+
 /* Einstellungen */
 .fps { position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 7px; background: rgba(18,38,46,.85); color: #8dff9e; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; }
 .fps[hidden] { display: none; }
@@ -178,6 +197,12 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .personal .angebot { grid-template-columns: 52px minmax(0, 1fr); gap: 8px 10px; }
   .personal .angebot button { grid-column: 1 / -1; min-height: 44px; }
   .angebot .jetzt { display: none; }
+  /* Der Weg läuft hochkant von oben nach unten, die Karten stehen rechts daneben. */
+  .wegkarte canvas { position: absolute; inset: 0; height: 100%; }
+  .wegkarte ol { position: relative; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 0; padding: 6px 8px 12px 49%; }
+  .wegkarte li { display: grid; align-items: center; min-height: 142px; padding: 5px 0; }
+  .wegkarte li:last-child { min-height: 215px; }
+  .station { height: auto; padding: 8px 11px; }
 }
 @media (max-height: 420px) {
   .kopf { padding-top: 4px; padding-bottom: 4px; }
@@ -190,10 +215,22 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .aktionen .zurueck { grid-column: auto; }
 }
 @media (max-width: 379px) {
+  .kopf .zeit #wegknopf { display: none; }
+  .kopf #konto { min-width: 0; }
   .konto { padding: 5px 6px; }
   .konto span { font-size: 16px; }
   .konto small { font-size: 11px; letter-spacing: -.2px; }
 }
 /* Kleine Bildschirme: zoomen mit zwei Fingern, der Platz oben ist knapp. */
 @media (max-width: 860px) { #naeher, #weiter { display: none; } }
+@media (min-width: 560px) and (max-width: 659px) {
+  .kopf { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .kopf button:not(.konto) { width: 40px; }
+  .datum { min-width: 108px; font-size: 14px; }
+  .zeit { gap: 6px; }
+  .station { padding: 8px; font-size: 13px; }
+  .station h3 { font-size: 15px; }
+  .station .preis { font-size: 16px; }
+}
+@media (min-width: 560px) and (max-width: 740px) { .kopf .zeit #wegknopf { display: none; } }
 @media (min-width: 560px) and (max-width: 860px) { h1 { position: absolute; clip-path: inset(50%); } }

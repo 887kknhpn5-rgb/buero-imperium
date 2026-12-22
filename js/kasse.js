@@ -1,4 +1,4 @@
-// Zahltag, offene Löhne, Pleite und Ziel.
+// Zahltag, offene Löhne, Pleite und das Ziel: genug für das nächste Gebäude.
 (function () {
   function erstellen() {
     return {
@@ -23,7 +23,8 @@
     k.monat++; k.einnahmen = 0;
     if (arbeit.geld < k.letzterMonat.loehne) { k.offen = k.letzterMonat.loehne; return "offen"; }
     zahlen(arbeit, figuren, k.letzterMonat.loehne);
-    if (!k.zielErreicht && arbeit.geld >= BI.config.geld.ziel) { k.zielErreicht = true; return "ziel"; }
+    var weiter = BI.gebaeude.fortschritt(arbeit, figuren);
+    if (!k.zielErreicht && weiter && weiter.bereit) { k.zielErreicht = true; return "ziel"; }
     return "bezahlt";
   }
 

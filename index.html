@@ -5,18 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d3a45">
 <title>Büro-Imperium</title>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header class="kopf">
   <h1>Büro-Imperium</h1>
-  <div class="konto" id="konto"><span id="geld"></span><small id="ziel"></small></div>
+  <button type="button" class="konto" id="konto" title="Dein Weg: alle Gebäude"><span id="geld"></span><small id="ziel"></small><span class="sparbalken"><span id="sparen"></span></span></button>
   <div class="konto lohn" id="zahltag"><span id="lohnsumme"></span><small id="lohntage"></small></div>
   <div class="zeit" id="zeit">
     <div class="datum">
       <span id="datum"></span>
       <span class="tag"><span id="tagbalken"></span></span>
     </div>
+    <button type="button" id="wegknopf" aria-label="Dein Weg: alle Gebäude">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M3 21V11h6V3h12v18h-4v-4h-4v4zM5 13.5v2h2v-2zM5 17v2h2v-2zM11.5 6v2.2h2.4V6zM16 6v2.2h2.4V6zM11.5 11v2.2h2.4V11zM16 11v2.2h2.4V11z"/></svg>
+    </button>
     <button type="button" id="shop" aria-label="Laden öffnen">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l3 12h10l3-9H6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.9"/><circle cx="17" cy="19.5" r="1.9"/></svg>
     </button>
@@ -92,6 +95,17 @@
   <ul class="angebote" id="bewerber"></ul>
 </dialog>
 
+<dialog class="laden wegfenster" id="weg" aria-labelledby="weg-titel">
+  <div class="ladenkopf">
+    <div><h2 id="weg-titel">Dein Weg</h2><p id="weg-text"></p></div>
+    <button type="button" class="zu" id="weg-zu" aria-label="Schließen">×</button>
+  </div>
+  <div class="wegkarte" id="wegkarte">
+    <canvas id="wegbild" aria-hidden="true"></canvas>
+    <ol id="stationen"></ol>
+  </div>
+</dialog>
+
 <dialog class="laden menue" id="menue" aria-labelledby="menue-titel">
   <div class="ladenkopf">
     <h2 id="menue-titel">Einstellungen</h2>
@@ -117,28 +131,30 @@
 
 <!-- Reihenfolge ist wichtig: erst die Zahlen, dann die Logik, dann das Bild, zuletzt der Start.
      Die Zahl hinter ?v= bei jeder neuen Fassung erhöhen, sonst zeigen Handys noch alte Dateien. -->
-<script src="config.js?v=13"></script>
-<script src="js/speichern.js?v=13"></script>
-<script src="js/raum.js?v=13"></script>
-<script src="js/zeit.js?v=13"></script>
-<script src="js/upgrades.js?v=13"></script>
-<script src="js/bewerber.js?v=13"></script>
-<script src="js/figuren.js?v=13"></script>
-<script src="js/stimmung.js?v=13"></script>
-<script src="js/chef.js?v=13"></script>
-<script src="js/arbeit.js?v=13"></script>
-<script src="js/kasse.js?v=13"></script>
-<script src="js/malen.js?v=13"></script>
-<script src="js/person.js?v=13"></script>
-<script src="js/ausstattung.js?v=13"></script>
-<script src="js/zeichnen.js?v=13"></script>
-<script src="js/kamera.js?v=13"></script>
-<script src="js/minimenue.js?v=13"></script>
-<script src="js/leiste.js?v=13"></script>
-<script src="js/meldung.js?v=13"></script>
-<script src="js/laden.js?v=13"></script>
-<script src="js/personal.js?v=13"></script>
-<script src="js/einstellungen.js?v=13"></script>
-<script src="js/main.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="js/speichern.js?v=14"></script>
+<script src="js/raum.js?v=14"></script>
+<script src="js/zeit.js?v=14"></script>
+<script src="js/upgrades.js?v=14"></script>
+<script src="js/bewerber.js?v=14"></script>
+<script src="js/figuren.js?v=14"></script>
+<script src="js/stimmung.js?v=14"></script>
+<script src="js/chef.js?v=14"></script>
+<script src="js/arbeit.js?v=14"></script>
+<script src="js/gebaeude.js?v=14"></script>
+<script src="js/kasse.js?v=14"></script>
+<script src="js/malen.js?v=14"></script>
+<script src="js/person.js?v=14"></script>
+<script src="js/ausstattung.js?v=14"></script>
+<script src="js/zeichnen.js?v=14"></script>
+<script src="js/kamera.js?v=14"></script>
+<script src="js/minimenue.js?v=14"></script>
+<script src="js/leiste.js?v=14"></script>
+<script src="js/meldung.js?v=14"></script>
+<script src="js/laden.js?v=14"></script>
+<script src="js/personal.js?v=14"></script>
+<script src="js/weg.js?v=14"></script>
+<script src="js/einstellungen.js?v=14"></script>
+<script src="js/main.js?v=14"></script>
 </body>
 </html>

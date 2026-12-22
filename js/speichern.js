@@ -22,6 +22,7 @@
   // ---------- Spielstand ----------
   // Alles hat einen Namen oder eine id. Neue Mitarbeiter, Upgrades oder Gebäude können also später dazukommen:
   // Was im alten Stand fehlt, behält einfach seinen Startwert.
+  function zielPreis() { var n = BI.gebaeude.naechstes(); return n ? n.preis : 0; }
   function feste(f) { return BI.config.mitarbeiter.indexOf(f.daten) >= 0; }   // von Anfang an dabei, steht in config.js
   function speichern(s) {
     if (aus || gesperrt || s.kasse.ende) return false;
@@ -32,7 +33,7 @@
       version: VERSION,
       zeit: { tage: s.zeit.tage, anteil: s.zeit.anteil, schnell: s.zeit.schnell },
       arbeit: { geld: s.arbeit.geld, erledigt: s.arbeit.erledigt, wartet: wartet },
-      kasse: { offen: s.kasse.offen, zielErreicht: s.kasse.zielErreicht, ziel: BI.config.geld.ziel, letzterMonat: s.kasse.letzterMonat, monat: s.kasse.monat, einnahmen: s.kasse.einnahmen },
+      kasse: { offen: s.kasse.offen, zielErreicht: s.kasse.zielErreicht, ziel: zielPreis(), letzterMonat: s.kasse.letzterMonat, monat: s.kasse.monat, einnahmen: s.kasse.einnahmen },
       upgrades: BI.upgrades.stand(),
       saat: s.saat,
       mitarbeiter: s.figuren.map(function (f) {
@@ -49,7 +50,7 @@
     s.zeit.tage = ganz(d.zeit.tage, 0, 0); s.zeit.anteil = zahl(d.zeit.anteil, 0, 0, 0.999); s.zeit.schnell = d.zeit.schnell === true;
     s.arbeit.geld = Math.round(zahl(d.arbeit.geld, s.arbeit.geld)); s.arbeit.erledigt = ganz(d.arbeit.erledigt, 0, 0);
     Object.keys(s.arbeit.wartet).forEach(function (id) { s.arbeit.wartet[id] = ganz((d.arbeit.wartet || {})[id], s.arbeit.wartet[id], 0); });
-    s.kasse.offen = zahl(d.kasse.offen, 0, 0); s.kasse.zielErreicht = d.kasse.zielErreicht === true && d.kasse.ziel === BI.config.geld.ziel;   // ein neues Ziel gilt wieder
+    s.kasse.offen = zahl(d.kasse.offen, 0, 0); s.kasse.zielErreicht = d.kasse.zielErreicht === true && d.kasse.ziel === zielPreis();   // ein neues Ziel gilt wieder
     var lm = d.kasse.letzterMonat;
     if (lm && lm.nummer > 0) s.kasse.letzterMonat = { nummer: ganz(lm.nummer, 1, 1), einnahmen: zahl(lm.einnahmen, 0), loehne: zahl(lm.loehne, 0) };
     s.kasse.monat = ganz(d.kasse.monat, 1, 1); s.kasse.einnahmen = zahl(d.kasse.einnahmen, 0);

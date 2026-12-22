@@ -87,7 +87,7 @@
     if (was === "offen") melden("Zahltag, aber das Geld reicht nicht! Verdiene bis zum nächsten Zahltag genug, sonst bist du pleite.", 9000);
     if (was === "ziel") {
       zeit.pause = true;
-      BI.meldung.zeigen({ art: "ziel", titel: "Ziel erreicht!", text: "Nach " + m.nummer + (m.nummer === 1 ? " Monat" : " Monaten") + " sind alle Löhne bezahlt, und du hast " + euro.format(arbeit.geld) + " auf dem Konto.",
+      BI.meldung.zeigen({ art: "ziel", titel: "Geschafft: " + BI.gebaeude.naechstes().name + "!", text: "Nach " + m.nummer + (m.nummer === 1 ? " Monat" : " Monaten") + " kannst du dir das nächste Gebäude leisten. Auf dem Konto sind " + euro.format(arbeit.geld) + ", alle Löhne sind bezahlt. Umziehen kommt bald, dein Geld bleibt dir bis dahin.",
         weiter: function () { zeit.pause = false; } });
     }
     if (was === "pleite") {
@@ -201,7 +201,7 @@
     vorher = jetzt;
     if (raum) {
       kamera.verdecktZiel = gewaehlt && kamera.b < 560 ? document.getElementById("minimenue").offsetHeight + 10 : 0;
-      var spiel = kasse.ende || BI.laden.offen() || BI.personal.offen() || BI.einstellungen.offen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
+      var spiel = kasse.ende || BI.laden.offen() || BI.personal.offen() || BI.weg.offen() || BI.einstellungen.offen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
       if (spiel) {
         var vorhin = arbeit.geld;
@@ -216,6 +216,7 @@
       }
       BI.leiste.zeigen(zeit);
       BI.leiste.geldZeigen(arbeit.geld);
+      BI.leiste.zielZeigen(BI.gebaeude.fortschritt(arbeit, figuren));
       BI.leiste.lohnZeigen(kasse, BI.kasse.lohnsumme(figuren), BI.kasse.tageBisZahltag(zeit));
       var ziel = BI.figuren.tuerSollOffen(figuren, raum) ? 1 : 0;
       tuerOffen += (ziel - tuerOffen) * Math.min(1, spiel * 7);
@@ -251,6 +252,7 @@
     tasten(); speichern();
     melden(b.name + " fängt heute an. Der erste Lohn gilt nur für die Tage bis zum Zahltag.", 6000);
   });
+  BI.weg.starten(function () { return { figuren: figuren, arbeit: arbeit }; });
   BI.minimenue.starten({
     reden: function (f) { BI.chef.reden(f, zeit); speichern(); },
     zurueck: function (f) { BI.chef.zurueck(f, figuren); speichern(); },
