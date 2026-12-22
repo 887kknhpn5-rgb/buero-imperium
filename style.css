@@ -123,7 +123,7 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .ladenkopf .rot { color: #ffab9c; font-weight: 700; }
 .ladenkopf .zu { margin: -4px -8px 0 0; }
 .angebote { display: grid; gap: 8px; margin: 0; padding: 2px 12px 14px; list-style: none; }
-.angebot { display: grid; grid-template-columns: 64px minmax(0, 1fr) 88px; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; background: #12262e; }
+.angebot { display: grid; grid-template-columns: 64px minmax(0, 1fr) 104px; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; background: #12262e; }
 .angebot canvas { width: 64px; height: 64px; display: block; }
 .angebot h3 { font-size: 17px; line-height: 1.25; }
 .angebot p { font-size: 14px; line-height: 1.35; }

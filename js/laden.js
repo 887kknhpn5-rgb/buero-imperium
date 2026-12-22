@@ -27,7 +27,7 @@
     z.wirkung.textContent = wirkung(u, n ? n.wert : u.stufen[s - 1].wert);
     z.jetzt.textContent = s && n ? " (jetzt " + prozent(u.stufen[s - 1].wert) + ")" : "";
     z.knopf.disabled = !kann;
-    z.knopf.textContent = n ? euro.kurz(preis) : "Fertig";
+    z.knopf.textContent = n ? euro.kurz(preis).replace("\u00a0", " ") : "Fertig";
     z.knopf.setAttribute("aria-label", n ? u.name + ", " + n.name + " kaufen für " + euro.format(preis) : u.name + " ist voll ausgebaut");
     z.classList.remove("neu");
     if (gekauft) { void z.offsetWidth; z.classList.add("neu"); }
