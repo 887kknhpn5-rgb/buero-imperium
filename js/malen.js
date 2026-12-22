@@ -56,8 +56,18 @@
     g.fillStyle = farbe; g.fillText(text, x, y);
   }
 
+  // Quer stehen die Manager-Pulte ganz vorne. Geländer und Ausblick lassen dort festen Boden frei, farbe = Pfosten an den Kanten.
+  function umPulte(g, r, y, farbe, malen) {
+    if (!r.quer) { malen(); return; }
+    var x = 0, mitten = BI.config.abteilungen.map(function (a) { var z = r.zonen[a.id]; return z.x + z.b / 2; });
+    g.save(); g.beginPath();
+    mitten.concat(r.breite + 66).forEach(function (m) { g.rect(x, 0, m - 66 - x, r.hoehe); x = m + 66; });
+    g.clip(); malen(); g.restore();
+    mitten.forEach(function (m) { [-66, 66].forEach(function (d) { kasten(g, m + d - 4, y, 8, r.hoehe - y, 2, farbe); }); });
+  }
+
   BI.malen = {
     mix: mix, heller: heller, dunkler: dunkler, form: form, kasten: kasten, oval: oval,
-    schatten: schatten, stern: stern, vieleck: vieleck, linie: linie, verlauf: verlauf, schrift: schrift
+    schatten: schatten, stern: stern, vieleck: vieleck, linie: linie, verlauf: verlauf, schrift: schrift, umPulte: umPulte
   };
 })();
