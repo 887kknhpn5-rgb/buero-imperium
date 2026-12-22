@@ -25,14 +25,14 @@
   function erholen(f, wodurch) {
     var wert = c().erholung[wodurch];
     if (!wert) return;
-    aendern(f, wert * BI.bewerber.wert(f, "erholung") * (f.gestresst ? c().stressErholung : 1));
+    aendern(f, wert * BI.bewerber.wert(f, "erholung") * BI.manager.wert(f, "erholung") * (f.gestresst ? c().stressErholung : 1));
     f.erholtZeit = 0; f.plusGross = false;   // für das kleine grüne Plus
   }
 
   function aendern(f, wert) { f.zufriedenheit = Math.max(0, Math.min(100, f.zufriedenheit + wert)); }
 
   // 1 = volles Tempo, je nach Smiley weniger. Stärken, Lohnerhöhungen und Upgrades machen dauerhaft schneller.
-  function tempo(f) { return c().tempo[BI.figuren.stimmung(f)] * BI.bewerber.wert(f, "tempo") * BI.manager.wert(f, "tempo") * (1 + BI.durchgang.bonus("tempo")) * (1 + f.erhoehungen * BI.config.chef.erhoehung.leistung) * (1 + BI.upgrades.summe("tempo") + BI.platz.summe(f, "tempo")); }
+  function tempo(f) { return c().tempo[BI.figuren.stimmung(f)] * BI.bewerber.wert(f, "tempo") * BI.manager.wert(f, "tempo") * (1 + BI.durchgang.bonus("tempo")) * (1 + f.erhoehungen * BI.config.chef.erhoehung.leistung * BI.manager.wert(f, "leistung")) * (1 + BI.upgrades.summe("tempo") + BI.platz.summe(f, "tempo")); }
 
   // Kurze Erklärung für das Minimenü. Leer, wenn alles gut ist.
   function grund(f, lohnOffen) {
