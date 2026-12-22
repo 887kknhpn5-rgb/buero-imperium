@@ -27,9 +27,9 @@ BI.config = {
   // Der Preis muss am Zahltag da sein, nachdem alle Löhne bezahlt sind.
   gebaeude: [
     { id: "buero",         name: "Büro",                    etagen: 1, preis: 0,       auftrag: { von: 700, bis: 1500 } },
-    { id: "lagerhalle",    name: "Lagerhalle",              etagen: 2, preis: 200000,  auftrag: { von: 1500, bis: 3500 } },
-    { id: "stadtbuero",    name: "Bürogebäude in der Stadt", etagen: 3, preis: 600000 },
-    { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 5, preis: 2000000 }
+    { id: "lagerhalle",    name: "Lagerhalle",              etagen: 2, preis: 100000,  auftrag: { von: 1500, bis: 3500 } },
+    { id: "stadtbuero",    name: "Bürogebäude in der Stadt", etagen: 3, preis: 300000 },
+    { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 5, preis: 3000000 }
   ],
   umzugNurVoll: true,     // true = das nächste Gebäude gibt es erst, wenn alle Plätze besetzt sind
 
