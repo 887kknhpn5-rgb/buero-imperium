@@ -50,6 +50,7 @@
       plaetze: BI.platz.stand(),
       manager: BI.manager.stand(),
       statistik: BI.statistik.stand(),
+      durchgang: BI.durchgang.stand(),
       saat: s.saat,
       mitarbeiter: s.figuren.map(function (f) {
         return { id: f.daten.id, daten: feste(f) ? undefined : f.daten, monatsAnteil: f.monatsAnteil, lohn: f.lohn, erhoehungen: f.erhoehungen, zufriedenheit: f.zufriedenheit, gestresst: f.gestresst,
@@ -80,7 +81,7 @@
     });
   }
 
-  function wert(w) { return Math.round(zahl(w, 0, 0, 1e6)) || BI.arbeit.neueFaelle(1)[0]; }   // unbekannt: neu auswürfeln
+  function wert(w) { return Math.round(zahl(w, 0, 0, 1e6 * BI.durchgang.faktor())) || BI.arbeit.neueFaelle(1)[0]; }   // unbekannt: neu auswürfeln
 
   // Trägt den gespeicherten Stand ein. false = es gibt keinen brauchbaren, also neues Spiel.
   function laden(s) {
@@ -116,9 +117,26 @@
     return true;
   }
 
+  // Der Durchgang (New Game+) wird schon vor allem anderen gebraucht. Testadressen speichern nichts und merken ihn sich nur, solange der Tab offen ist.
+  var ZETTEL = "durchgang:" + (/[?&]test=(\w+)/.exec(location.search) || [])[1] + ":";
+  function durchgangLesen() {
+    if (!aus) { var d = lesen(SPIEL); return d && d.version <= VERSION ? d.durchgang : null; }
+    try { return window.name.indexOf(ZETTEL) === 0 ? JSON.parse(window.name.slice(ZETTEL.length)) : null; } catch (e) { return null; }
+  }
+  // Ersetzt den alten Stand durch einen, in dem nur der Durchgang steht. Danach muss die Seite neu geladen werden.
+  function neuerDurchgang(d) {
+    if (aus) window.name = ZETTEL + JSON.stringify(d);
+    else if (!schreiben(SPIEL, { version: VERSION, durchgang: d })) return false;
+    gesperrt = true;
+    return true;
+  }
+  // Nach einer Pleite: Boni und Durchgang bleiben, der Rest fängt neu an.
+  function nochmal() { if (BI.durchgang.nr() > 1) neuerDurchgang(BI.durchgang.stand()); else neuesSpiel(); }
+
   // Danach muss die Seite neu geladen werden. Bis dahin wird nichts mehr gespeichert.
   function neuesSpiel() {
     gesperrt = true;
+    if (aus) window.name = "";
     if (!aus) schreiben(SPIEL, "neu");   // überschreibt den alten Stand. Gar nichts hieße: vielleicht nur nicht lesbar (siehe oben)
   }
 
@@ -126,6 +144,6 @@
   function wahlLesen() { var w = lesen(WAHL); return w && typeof w === "object" ? w : {}; }
   function wahlSchreiben(w) { if (!aus) schreiben(WAHL, w); }
 
-  BI.speichern = { speichern: speichern, laden: laden, neuesSpiel: neuesSpiel, wahlLesen: wahlLesen, wahlSchreiben: wahlSchreiben,
+  BI.speichern = { speichern: speichern, laden: laden, neuesSpiel: neuesSpiel, nochmal: nochmal, durchgangLesen: durchgangLesen, neuerDurchgang: neuerDurchgang, wahlLesen: wahlLesen, wahlSchreiben: wahlSchreiben,
     zustand: function () { return aus ? "test" : geht ? "gut" : "fehler"; } };
 })();

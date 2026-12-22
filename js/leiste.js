@@ -3,9 +3,12 @@
   var datum = document.getElementById("datum"), balken = document.getElementById("tagbalken");
   var pause = document.getElementById("pause"), tempo = document.getElementById("tempo"), leiste = document.getElementById("zeit");
   var geld = document.getElementById("geld"), konto = document.getElementById("konto"), betrag = null;
-  var euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  var genau = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
   // Große Beträge kürzen, aber nur wenn sie sonst aus dem Kasten ragen: 123.456.789 € wird dann zu 123,46 Mio. €.
   var kurz = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", notation: "compact", maximumFractionDigits: 2 }), knapp = {};
+  // euro.format() kürzt ab einer Milliarde, euro.kurz() für schmale Knöpfe schon ab einer Million.
+  function abgekuerzt(ab) { return function (wert) { return (Math.abs(wert) >= ab ? kurz : genau).format(wert); }; }
+  var euro = { format: abgekuerzt(1e9), kurz: abgekuerzt(1e6) };
   var gezeigt = "";
 
   function starten(z) {

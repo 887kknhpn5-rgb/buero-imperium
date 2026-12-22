@@ -12,7 +12,7 @@
   }
 
   weiter.addEventListener("click", function () { fenster.close(); danach(); });
-  document.getElementById("neustart").addEventListener("click", function () { BI.speichern.neuesSpiel(); location.reload(); });
+  document.getElementById("neustart").addEventListener("click", function () { BI.speichern.nochmal(); location.reload(); });
   fenster.addEventListener("cancel", function (e) { e.preventDefault(); if (danach) weiter.click(); });   // Esc
 
   BI.meldung = { zeigen: zeigen };

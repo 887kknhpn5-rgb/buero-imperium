@@ -115,7 +115,7 @@
         weiter: function () { zeit.pause = false; } });
     }
     if (was === "pleite") {
-      BI.speichern.neuesSpiel();   // auch wer jetzt die Seite schließt, fängt neu an
+      BI.speichern.nochmal();   // auch wer jetzt die Seite schließt, fängt neu an
       waehlen(null);
       BI.meldung.zeigen({ art: "pleite", titel: "Pleite", text: "Du konntest die Löhne von " + euro.format(kasse.offen) + " einen ganzen Monat lang nicht bezahlen. Auf dem Konto waren nur noch " + euro.format(arbeit.geld) + "." });
     }
@@ -314,6 +314,7 @@
   BI.platzfenster.starten(holen, speichern);
   BI.weg.starten(holen);
   BI.feier.starten(holen);
+  BI.durchgangfenster.starten(holen);
   BI.umzug.starten({
     holen: mitLohn,
     umziehen: function () {
@@ -332,6 +333,7 @@
   if (BI.config.testStart) testAufbau(BI.config.testStart);
   if (BI.speichern.laden(spiel)) melden("Willkommen zurück! Weiter geht's in Woche " + BI.zeit.woche(zeit) + ", Tag " + BI.zeit.tag(zeit) + "." +
     (spiel.umgezogen ? " Stühle, Tische und Lampen gehören jetzt zu den einzelnen Plätzen, deine sind schon verteilt." : ""), spiel.umgezogen ? 10000 : 5000);
+  else if (BI.durchgang.nr() > 1) melden("Durchgang " + BI.durchgang.nr() + " beginnt! Alle Beträge sind " + BI.durchgang.faktor() + "-mal so hoch wie am Anfang.", 8000);
   BI.etagen.starten(etageWechseln);
   tasten();
   setInterval(speichern, BI.config.einstellungen.speichernAlle * 1000);

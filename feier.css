@@ -18,3 +18,9 @@
   .feierfenster canvas { height: 32vh; }
 }
 @media (max-height: 420px) { .feierfenster canvas { height: 46vh; } }
+
+/* New Game+ */
+.plusfenster { width: min(480px, 94vw); border-top: 6px solid #ffd75e; }
+.plusfenster > p { margin: 0 18px 8px; font-size: 16px; line-height: 1.4; }
+.plusfenster .rot { color: #ffab9c; font-weight: 600; }
+.laden.plusfenster .angebot { grid-template-columns: minmax(0, 1fr) 104px; }

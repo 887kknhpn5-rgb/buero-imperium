@@ -14,6 +14,18 @@ BI.config = {
       ergebnis: "geld", arbeitsGeste: "akte", moebel: "ordner" }
   ],
 
+  // New Game+: Nach dem Finale fängt man wieder im Büro an, mit allen Beträgen mal so viel und einem Bonus nach Wahl.
+  // erster = was der Bonus beim ersten Mal bringt. Jede weitere gleiche Wahl bringt weniger, zusammen nie mehr als grenze.
+  durchgang: {
+    mal: 2,
+    hoechstens: 20,
+    boni: [
+      { id: "tempo", name: "Eingespieltes Team", text: "Alle arbeiten # schneller", erster: 0.1, grenze: 0.3 },
+      { id: "preis", name: "Mengenrabatt", text: "Upgrades # günstiger", erster: 0.15, grenze: 0.4 },
+      { id: "laune", name: "Gutes Klima", text: "Laune sinkt # langsamer", erster: 0.2, grenze: 0.5 }
+    ]
+  },
+
   geld: {
     start: 5000,
     // Was ein Auftrag wert ist, steht unten bei den Gebäuden. Das Geld kommt, sobald Finance ihn abgerechnet hat.
@@ -334,7 +346,7 @@ BI.config = {
     ring:   { start: 500000000, wochenProMonat: 4, leute: 240, gebaeude: "ring", voll: true },
     max:    { start: 100000000, wochenProMonat: 4, leute: 72, gebaeude: "wolkenkratzer", voll: true },
     // Die Abschlussfeier mit ausgedachten Zahlen. Mit "ab: 210" sieht man, was bei älteren Spielständen dabeisteht.
-    feier:  { start: 10000000, wochenProMonat: 4, leute: 240, gebaeude: "ring", voll: true, tage: 1312, erledigt: 6840,
+    feier:  { start: 60000000, wochenProMonat: 4, leute: 240, gebaeude: "ring", voll: true, tage: 1312, erledigt: 6840,
       statistik: { ab: null, sekunden: 21840, verdient: 184300000, loehne: 61250000, groesster: 39600, einzuege: { lagerhalle: 118, stadtbuero: 264, campus: 402, wolkenkratzer: 655, megatower: 930, ring: 1310 } } },
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
@@ -346,8 +358,9 @@ BI.config = {
 };
 
 (function () {
-  var t = BI.config.tests[(/[?&]test=(\w+)/.exec(window.location ? window.location.search : "") || [])[1]];
-  if (!t) return;
+  var name = (/[?&]test=(\w+)/.exec(window.location ? window.location.search : "") || [])[1], t = BI.config.tests[name];
+  if (!t || (window.name || "").indexOf("durchgang:" + name + ":") === 0) return;   // nach New Game+ geht es auch in der Testadresse normal im Büro los
+  BI.config.durchgang.startgeld = BI.config.geld.start;   // fürs Fenster von New Game+
   BI.config.geld.start = t.start;
   BI.config.zeit.wochenProMonat = t.wochenProMonat;
   BI.config.testStart = t;   // Leute und Gebäude trägt main.js ein
