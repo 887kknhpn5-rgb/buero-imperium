@@ -5,7 +5,10 @@
 
   function finden(id) { return BI.config.upgrades.filter(function (u) { return u.id === id; })[0]; }
   function stufe(id) { return stand[id]; }
-  function naechste(id) { return finden(id).stufen[stand[id]] || null; }   // null = voll ausgebaut
+  function naechste(id) {   // null = voll ausgebaut
+    var n = finden(id).stufen[stand[id]];
+    return n ? { name: n.name, wert: n.wert, preis: BI.gebaeude.preis(n.preis) } : null;
+  }
 
   // Die Wirkung einer Stufe gilt statt der vorigen. Verschiedene Upgrades zählen zusammen.
   function summe(art) {

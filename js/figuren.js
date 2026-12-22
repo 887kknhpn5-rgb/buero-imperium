@@ -37,6 +37,12 @@
     };
   }
 
+  // Nach einem Umzug kommen alle nacheinander zur Tür herein und suchen ihren Platz. Die angefangene Arbeit bleibt.
+  function einziehen(f, i) {
+    f.zustand = "draussen"; f.ort = "tuer"; f.ziel = null; f.warten = 0.6 + i * 0.7; f.geste = f.traegt = "";
+    f.gast = f.gespraech = f.spruch = null; f.schaut = 0;
+  }
+
   // Nach dem Laden sitzen alle gleich am Platz.
   function hinsetzen(f) {
     var c = BI.config.figuren;
@@ -254,7 +260,7 @@
   }
 
   BI.figuren = {
-    erstellen: erstellen, dazu: dazu, hinsetzen: hinsetzen, schritt: schritt, text: text, sitzt: sitzt, stimmung: stimmung,
+    erstellen: erstellen, dazu: dazu, hinsetzen: hinsetzen, einziehen: einziehen, schritt: schritt, text: text, sitzt: sitzt, stimmung: stimmung,
     unterwegs: unterwegs, zurueck: zurueck, spricht: spricht, satz: satz, tuerSollOffen: tuerSollOffen
   };
 })();

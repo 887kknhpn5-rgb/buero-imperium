@@ -371,8 +371,14 @@
   };
 
   // ---------- Fälle, die zum nächsten Tisch fliegen, und das Geld ----------
+  // Der Tisch zu einem Platz, undefined = er steht auf einer anderen Etage. Fälle dorthin fliegen zum Aufzug.
+  function tischHier(abteilung, platz) { var p = raumJetzt.zonen[abteilung].plaetze[platz]; return p && p.tisch; }
+  function aufzug() { return { x: raumJetzt.aufzug.x, y: raumJetzt.aufzug.y - 10 }; }
+
   function flug(w, lupe, figuren) {
-    var a = raumJetzt.zonen[w.von.abteilung].plaetze[w.von.platz].tisch, ax = a.x, ay = a.y - 44, gr = Math.min(1.7, lupe * 1.15);
+    var von = tischHier(w.von.abteilung, w.von.platz), nach = w.nach && tischHier(w.nach, 0);
+    if (!von && !nach) return;   // passiert ganz auf einer anderen Etage
+    var a = von || aufzug(), ax = a.x, ay = a.y - 44, gr = Math.min(1.7, lupe * 1.15);
     if (!w.nach) {
       var t = w.zeit / BI.config.arbeit.geldDauer, lohn = w.betrag < 0, text = (lohn ? "−" : "+") + Math.abs(w.betrag).toLocaleString("de-DE") + " €";
       if (lohn) {   // über der Person, die ihn bekommt
@@ -388,7 +394,7 @@
       g.restore();
       return;
     }
-    var p = raumJetzt.zonen[w.nach].plaetze[0].tisch, s = Math.min(1, w.zeit / BI.config.arbeit.flugDauer);
+    var p = nach || { x: aufzug().x - 45, y: aufzug().y + 34 }, s = Math.min(1, w.zeit / BI.config.arbeit.flugDauer);
     s = s * s * (3 - 2 * s);
     var x = ax + (p.x + 45 - ax) * s, y = ay + (p.y - 34 - ay) * s - Math.sin(s * Math.PI) * 90;
     g.save(); g.translate(x, y); g.rotate(Math.sin(s * Math.PI) * 0.18); g.scale(gr, gr);
@@ -481,6 +487,16 @@
     fest = document.createElement("canvas");
     fest.width = Math.ceil(raum.breite * mass); fest.height = Math.ceil(raum.hoehe * mass);
     g = fest.getContext("2d"); g.scale(mass, mass);
+    if (look(raum).fest) look(raum).fest(g, raum, { dielen: dielen, kacheln: kacheln, teppich: teppich, kueche: kueche, chefbuero: chefbuero, sofa: sofa, regal: regal, bild: bild });
+    else bueroMalen(raum);
+    festRaum = raum; festMass = mass;
+    return fest;
+  }
+
+  // Jedes Gebäude kann anders aussehen (siehe js/lagerhalle.js). Was dort fehlt, sieht aus wie im Büro.
+  function look(raum) { return BI.looks && BI.looks[raum.look] || {}; }
+
+  function bueroMalen(raum) {
     dielen(0, raum.wand, raum.breite, raum.hoehe - raum.wand, HOLZ);
     kacheln(0, raum.wand, raum.kueche.b, raum.streifen - raum.wand);
     dielen(raum.chef.x, raum.wand, raum.chef.b, raum.streifen - raum.wand, "#7d5233");
@@ -495,8 +511,6 @@
     if (raum.sofa) { bild(954, 32, 46, 40, "berg"); sofa(raum.sofa.x, raum.sofa.y); regal(raum.regal.x, raum.regal.y, 78, 92); }
     trennwand(raum.halle.x, raum); trennwand(raum.chef.x, raum);
     BI.config.abteilungen.forEach(function (a) { teppich(raum.zonen[a.id], a.farbe); });
-    festRaum = raum; festMass = mass;
-    return fest;
   }
 
   // zustand: { figuren, arbeit, gewaehlt, unterMaus, tuerOffen, takt, lupe }
@@ -506,9 +520,10 @@
     g = ctx; raumJetzt = raum;
     // Breite aus dem Bild selbst, damit es Punkt für Punkt passt und nicht verschwimmt.
     g.drawImage(hinten, 0, 0, hinten.width / mass, hinten.height / mass);
-    raum.fenster.forEach(function (x) { fenster(x, takt); });
+    var eigen = look(raum);
+    raum.fenster.forEach(function (x) { if (!eigen.fensterDa || eigen.fensterDa(raum, x)) fenster(x, takt); });
     uhr(raum.uhr, takt);
-    tuer(raum, zustand.tuerOffen);
+    if (eigen.tuer) eigen.tuer(g, raum, zustand.tuerOffen); else tuer(raum, zustand.tuerOffen);
 
     function dazu(y, malen) { liste.push({ y: y, malen: malen }); }
     var figuren = zustand.figuren, maus = zustand.unterMaus || {};

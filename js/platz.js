@@ -10,7 +10,10 @@
   }
 
   function stufe(f, id) { return platz(f.daten)[id]; }
-  function naechste(f, id) { return finden(id).stufen[stufe(f, id)] || null; }   // null = voll ausgebaut
+  function naechste(f, id) {   // null = voll ausgebaut
+    var n = finden(id).stufen[stufe(f, id)];
+    return n ? { name: n.name, wert: n.wert, preis: BI.gebaeude.preis(n.preis) } : null;
+  }
   function summe(f, art) {
     return teile().reduce(function (s, t) { var n = stufe(f, t.id); return t.wirkung === art && n ? s + t.stufen[n - 1].wert : s; }, 0);
   }
@@ -42,16 +45,16 @@
   }
 
   // Was ein erledigter Fall von diesem Platz extra bringt (0 = nichts).
-  function bonus(f) {
+  function bonus(f, betrag) {
     var b = BI.config.platzBonus[f.daten.abteilung];
-    return b && voll(f) && Math.random() < b.chance ? Math.round(BI.config.geld.proVertrag * b.mehr) : 0;
+    return b && voll(f) && Math.random() < b.chance ? Math.round(betrag * b.mehr) : 0;
   }
 
   // Für den Spielstand
   function kopie() { return JSON.parse(JSON.stringify(stand)); }
   function setzen(neu) {
     BI.config.abteilungen.forEach(function (a) {
-      for (var n = 0; n < BI.config.plaetzeProAbteilung; n++) {
+      for (var n = 0; n < BI.gebaeude.proAbteilung(); n++) {
         var alt = neu && neu[a.id + "-" + n], p = platz({ abteilung: a.id, platz: n });
         teile().forEach(function (t) { var s = alt ? Math.floor(alt[t.id]) : 0; p[t.id] = s > 0 ? Math.min(s, t.stufen.length) : 0; });
       }

@@ -209,7 +209,11 @@
       neu("span", "", neu("div", "sparbalken", k)).style.transform = "scaleX(" + f.anteil.toFixed(3) + ")";
       neu("p", f.fehlt ? "" : "fertig", k, f.fehlt ? "Noch " + euro.format(f.fehlt) : "✓ Genug gespart");
       if (BI.config.umzugNurVoll) neu("p", f.voll ? "fertig" : "", k, (f.voll ? "✓ " : "") + f.besetzt + " von " + f.plaetze + " Plätzen besetzt");
-      if (f.bereit) neu("p", "leise", k, "Umziehen kommt bald.");
+      if (!f.bereit) return;
+      if (b.kommtBald) { neu("p", "leise", k, "Umziehen kommt bald."); return; }
+      if (s.kasse.offen) { neu("p", "leise", k, "Erst müssen die offenen Löhne bezahlt sein."); return; }
+      var knopf = neu("button", "umziehen", k, "Umziehen");
+      knopf.type = "button"; knopf.addEventListener("click", function () { fenster.close(); BI.umzug.oeffnen(); });
     });
   }
 
@@ -223,7 +227,7 @@
     losfahren(stand);
   }
 
-  // holenNeu() gibt { figuren, arbeit } zurück.
+  // holenNeu() gibt { figuren, arbeit, kasse } zurück.
   function starten(holenNeu) {
     holen = holenNeu;
     ["konto", "wegknopf"].forEach(function (id) { document.getElementById(id).addEventListener("click", oeffnen); });
@@ -232,5 +236,5 @@
     window.addEventListener("resize", function () { if (fenster.open) { lauf++; zeichnen(stand); } });
   }
 
-  BI.weg = { starten: starten, oeffnen: oeffnen, offen: function () { return fenster.open; } };
+  BI.weg = { haus: haus, starten: starten, oeffnen: oeffnen, offen: function () { return fenster.open; } };
 })();

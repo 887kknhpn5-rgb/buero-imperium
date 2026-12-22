@@ -37,9 +37,9 @@
 
   // Weiter an die nächste Abteilung. Nach der letzten kommt das Geld.
   function fertig(a, i, f) {
-    var naechste = kette[i + 1], extra = BI.platz.bonus(f);
-    if (!naechste) { a.geld += BI.config.geld.proVertrag; a.erledigt++; }
-    a.fluege.push({ von: f.daten, nach: naechste ? naechste.id : null, art: kette[i].ergebnis, betrag: naechste ? 0 : BI.config.geld.proVertrag + extra, extra: !naechste && extra > 0, zeit: 0 });
+    var naechste = kette[i + 1], betrag = BI.gebaeude.auftrag(), extra = BI.platz.bonus(f, betrag);
+    if (!naechste) { a.geld += betrag; a.erledigt++; }
+    a.fluege.push({ von: f.daten, nach: naechste ? naechste.id : null, art: kette[i].ergebnis, betrag: naechste ? 0 : betrag + extra, extra: !naechste && extra > 0, zeit: 0 });
     a.geld += extra;
     if (naechste && extra) a.fluege.push({ von: f.daten, nach: null, art: "geld", betrag: extra, extra: true, zeit: 0 });   // Bonus vom voll ausgebauten Platz
   }

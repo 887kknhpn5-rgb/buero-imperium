@@ -3,7 +3,8 @@
 (function () {
   var WAND = 140;   // Höhe der Rückwand
 
-  function bauen(quer) {
+  // etage: 0 = unten. Alle Etagen haben denselben Grundriss, aber eigene Platznummern (siehe gebaeude.js).
+  function bauen(quer, etage) {
     var r = quer ? {
       breite: 1560, hoehe: 850, start: { x: 780, y: 425 }, tisch: { x: 170, y: 290 }, streifen: 362, gangY: 396,
       kueche: { x: 0, b: 420 }, halle: { x: 420, b: 690 }, chef: { x: 1110, b: 450 },
@@ -17,7 +18,8 @@
       sofa: null, regal: null,
       fenster: [504], uhr: { x: 388, y: 48 }
     };
-    r.quer = quer;
+    r.quer = quer; r.etage = etage || 0; r.look = BI.gebaeude.jetzt().look || "";
+    r.aufzug = quer && !r.etage && r.look ? { x: 1041, y: WAND } : r.tuer;   // hier kommen Fälle von anderen Etagen an
     r.wand = WAND;
     // Plätze für Geräte aus dem Laden: auf der Küchenzeile und links an der Wand.
     r.kaffee = { x: quer ? 322 : 136, y: WAND - 25 };
@@ -27,23 +29,23 @@
 
     var anzahl = BI.config.plaetzeProAbteilung;
     BI.config.abteilungen.forEach(function (a, i) {
-      r.zonen[a.id] = quer ? zoneQuer(i, anzahl) : zoneHoch(r, i, anzahl);
+      r.zonen[a.id] = quer ? zoneQuer(r, i, anzahl) : zoneHoch(r, i, anzahl);
     });
     return r;
   }
 
   // Quer: Tische in zwei Spalten, dazwischen ein Weg.
-  function zoneQuer(i, anzahl) {
+  function zoneQuer(r, i, anzahl) {
     var b = 500, x = 20 + i * 510, y = 432, mitte = x + b / 2;
     var z = { x: x, y: y, b: b, h: 322, wandTeile: [[x, mitte - 52], [mitte + 52, x + b]], plaetze: [] };
     z.moebel = { x: mitte + 124, y: y + 34 };
     z.moebelZugang = [{ x: mitte, y: 396 }, { x: mitte, y: y + 60 }, { x: mitte + 100, y: y + 60 }];
     for (var n = 0; n < anzahl; n++) {
       var px = mitte + (n % 2 ? 142 : -142), py = y + 110 + Math.floor(n / 2) * 152;
-      z.plaetze.push({
+      z.plaetze[r.etage * anzahl + n] = {
         x: px, y: py, tisch: { x: px, y: py + 42 },
         zugang: [{ x: mitte, y: 396 }, { x: mitte, y: py - 6 }, { x: px, y: py - 6 }, { x: px, y: py }]
-      });
+      };
     }
     return z;
   }
@@ -56,10 +58,10 @@
     z.moebelZugang = [{ x: r.flurX, y: y + 90 }, { x: x + 264, y: y + 90 }, { x: x + 264, y: y + 58 }];
     for (var n = 0; n < anzahl; n++) {
       var px = x + zelle * (n + 0.5), py = y + 116, gasse = y + 90;
-      z.plaetze.push({
+      z.plaetze[r.etage * anzahl + n] = {
         x: px, y: py, tisch: { x: px, y: py + 42 },
         zugang: [{ x: r.flurX, y: gasse }, { x: px, y: gasse }, { x: px, y: py }]
-      });
+      };
     }
     return z;
   }

@@ -28,7 +28,7 @@
     var loehne = s.figuren.reduce(function (n, f) { return n + f.lohn; }, 0), wartet = s.arbeit.wartet[abteilung.id];
     fragen(null);
     fenster.style.setProperty("--abteilung", abteilung.farbe);
-    teil("titel").textContent = "Einstellen in " + abteilung.name;
+    teil("titel").textContent = "Einstellen in " + abteilung.name + BI.etagen.zusatz({ daten: { platz: platz } });
     teil("preis").textContent = "Schreibtisch: " + euro.format(preis) + ", Konto: " + euro.format(s.arbeit.geld);
     var monat = s.kasse.letzterMonat, uebrig = monat ? monat.einnahmen - monat.loehne : 0;
     teil("loehne").textContent = "Löhne: " + euro.format(loehne) + " im Monat" +

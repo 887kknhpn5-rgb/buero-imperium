@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d3a45">
 <title>Büro-Imperium</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <header class="kopf">
@@ -40,6 +40,7 @@
 <main class="buehne">
   <canvas id="buero" tabindex="0" role="img" aria-label="Blick in dein Büro. Mit den Pfeiltasten verschieben, mit Plus und Minus zoomen."></canvas>
   <div class="schild" id="schild" aria-hidden="true"></div>
+  <nav class="etagen" id="etagen" aria-label="Etagen" hidden></nav>
   <div class="fps" id="fps" aria-hidden="true" hidden></div>
   <div class="hinweis" id="hinweis" role="status"></div>
 
@@ -124,6 +125,19 @@
   </div>
 </dialog>
 
+<dialog class="laden umzugfenster" id="umzug" aria-labelledby="umzug-titel">
+  <canvas id="umzug-bild" aria-hidden="true"></canvas>
+  <h2 id="umzug-titel"></h2>
+  <div id="umzug-angebot">
+    <ul id="umzug-liste"></ul>
+    <p id="umzug-geld"></p>
+  </div>
+  <div class="knoepfe">
+    <button type="button" id="umzug-los"></button>
+    <button type="button" id="umzug-spaeter">Noch nicht</button>
+  </div>
+</dialog>
+
 <dialog class="laden menue" id="menue" aria-labelledby="menue-titel">
   <div class="ladenkopf">
     <h2 id="menue-titel">Einstellungen</h2>
@@ -149,32 +163,35 @@
 
 <!-- Reihenfolge ist wichtig: erst die Zahlen, dann die Logik, dann das Bild, zuletzt der Start.
      Die Zahl hinter ?v= bei jeder neuen Fassung erhöhen, sonst zeigen Handys noch alte Dateien. -->
-<script src="config.js?v=15"></script>
-<script src="js/speichern.js?v=15"></script>
-<script src="js/raum.js?v=15"></script>
-<script src="js/zeit.js?v=15"></script>
-<script src="js/upgrades.js?v=15"></script>
-<script src="js/platz.js?v=15"></script>
-<script src="js/bewerber.js?v=15"></script>
-<script src="js/figuren.js?v=15"></script>
-<script src="js/stimmung.js?v=15"></script>
-<script src="js/chef.js?v=15"></script>
-<script src="js/arbeit.js?v=15"></script>
-<script src="js/gebaeude.js?v=15"></script>
-<script src="js/kasse.js?v=15"></script>
-<script src="js/malen.js?v=15"></script>
-<script src="js/person.js?v=15"></script>
-<script src="js/ausstattung.js?v=15"></script>
-<script src="js/zeichnen.js?v=15"></script>
-<script src="js/kamera.js?v=15"></script>
-<script src="js/minimenue.js?v=15"></script>
-<script src="js/leiste.js?v=15"></script>
-<script src="js/meldung.js?v=15"></script>
-<script src="js/laden.js?v=15"></script>
-<script src="js/platzfenster.js?v=15"></script>
-<script src="js/personal.js?v=15"></script>
-<script src="js/weg.js?v=15"></script>
-<script src="js/einstellungen.js?v=15"></script>
-<script src="js/main.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="js/speichern.js?v=16"></script>
+<script src="js/raum.js?v=16"></script>
+<script src="js/zeit.js?v=16"></script>
+<script src="js/upgrades.js?v=16"></script>
+<script src="js/platz.js?v=16"></script>
+<script src="js/bewerber.js?v=16"></script>
+<script src="js/figuren.js?v=16"></script>
+<script src="js/stimmung.js?v=16"></script>
+<script src="js/chef.js?v=16"></script>
+<script src="js/arbeit.js?v=16"></script>
+<script src="js/gebaeude.js?v=16"></script>
+<script src="js/kasse.js?v=16"></script>
+<script src="js/malen.js?v=16"></script>
+<script src="js/person.js?v=16"></script>
+<script src="js/ausstattung.js?v=16"></script>
+<script src="js/zeichnen.js?v=16"></script>
+<script src="js/lagerhalle.js?v=16"></script>
+<script src="js/kamera.js?v=16"></script>
+<script src="js/etagen.js?v=16"></script>
+<script src="js/minimenue.js?v=16"></script>
+<script src="js/leiste.js?v=16"></script>
+<script src="js/meldung.js?v=16"></script>
+<script src="js/laden.js?v=16"></script>
+<script src="js/platzfenster.js?v=16"></script>
+<script src="js/personal.js?v=16"></script>
+<script src="js/weg.js?v=16"></script>
+<script src="js/umzug.js?v=16"></script>
+<script src="js/einstellungen.js?v=16"></script>
+<script src="js/main.js?v=16"></script>
 </body>
 </html>

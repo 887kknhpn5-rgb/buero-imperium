@@ -14,13 +14,13 @@
 
   // Der erste freie Platz einer Abteilung, null = voll besetzt.
   function freierPlatz(figuren, abteilung) {
-    for (var n = 0; n < BI.config.plaetzeProAbteilung; n++) if (platzFrei(figuren, abteilung, n)) return n;
+    for (var n = 0; n < BI.gebaeude.proAbteilung(); n++) if (platzFrei(figuren, abteilung, n)) return n;
     return null;
   }
   function platzFrei(figuren, abteilung, n) { return !figuren.some(function (f) { return f.daten.abteilung === abteilung && f.daten.platz === n; }); }
 
   // Jeder weitere Schreibtisch kostet mehr.
-  function preis(figuren) { return c().tischPreis + c().tischMehr * Math.max(0, figuren.length - BI.config.mitarbeiter.length); }
+  function preis(figuren) { return BI.gebaeude.preis(c().tischPreis + c().tischMehr * Math.max(0, figuren.length - BI.config.mitarbeiter.length)); }
 
   // Drei Bewerber mit verschiedenen Stärken. Nach jeder Einstellung kommen neue.
   function liste(saat, figuren, abteilung) {
@@ -30,6 +30,7 @@
     function ziehen(l) { return l.splice(Math.floor(w() * l.length), 1)[0]; }
     var belegt = figuren.map(function (f) { return f.daten.name; });
     var namen = c().namen.filter(function (n) { return belegt.indexOf(n[0]) < 0; }), staerken = c().staerken.slice();
+    if (namen.length < c().bewerber) namen = c().namen.slice();   // sehr große Firma: Namen dürfen doppelt vorkommen
     var grundlohn = BI.config.mitarbeiter.filter(function (m) { return m.abteilung === abteilung; })[0].lohn;
     var id = Math.max.apply(null, figuren.map(function (f) { return f.daten.id; })) + 1, aus = c().aussehen, fertig = [];
     while (fertig.length < c().bewerber) {
@@ -65,7 +66,7 @@
   function pruefen(d, figuren) {
     if (!d || typeof d !== "object" || typeof d.name !== "string" || !d.name || typeof d.id !== "number" || !(d.lohn > 0)) return null;
     if (!BI.config.abteilungen.some(function (a) { return a.id === d.abteilung; })) return null;
-    if (!(d.platz >= 0 && d.platz < BI.config.plaetzeProAbteilung && d.platz % 1 === 0) || !platzFrei(figuren, d.abteilung, d.platz)) return null;
+    if (!(d.platz >= 0 && d.platz < BI.gebaeude.proAbteilung() && d.platz % 1 === 0) || !platzFrei(figuren, d.abteilung, d.platz)) return null;
     if (["lang", "kurz", "dutt"].indexOf(d.frisur) < 0) return null;
     var farben = ["haut", "haare", "oben", "hemd", "hose", "schuhe"].concat(d.krawatte ? "krawatte" : []);
     return farben.every(function (k) { return /^#[0-9a-f]{6}$/i.test(d[k]); }) ? d : null;
