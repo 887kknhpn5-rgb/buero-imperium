@@ -16,4 +16,5 @@
 .pulte [aria-pressed=true] { outline: 3px solid #fff; outline-offset: -1px; }
 
 /* Kleines M am Etagen-Knopf: hier fehlt noch ein Manager */
-.etagen [data-manager]::before { content: attr(data-manager); position: absolute; left: 1px; top: 1px; width: 16px; height: 16px; font: 800 11px/16px "Segoe UI", system-ui, sans-serif; color: #1d3a45; background: #fff; border-radius: 50%; }
+.etagen [data-manager]::before { content: attr(data-manager); position: absolute; left: 1px; top: 1px; width: 13px; height: 13px; font: 800 9px/13px "Segoe UI", system-ui, sans-serif; color: #1d3a45; background: #fff; border-radius: 50%; }
+.etagen [data-manager] b { padding-left: 11px; font-size: 17px; }   /* sonst verdeckt das M die Etagennummer */
