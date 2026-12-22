@@ -302,6 +302,7 @@ BI.config = {
 
   // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
   // leute = so viele arbeiten schon da, gebaeude = dort geht es los.
+  // voll = alles ist gekauft und auf der höchsten Stufe, alle sitzen schon und die FPS-Anzeige ist an (für den Leistungstest).
   tests: {
     umzug:  { start: 140000, wochenProMonat: 4, leute: 12 },
     halle:  { start: 300000, wochenProMonat: 4, leute: 15, gebaeude: "lagerhalle" },
@@ -311,6 +312,7 @@ BI.config = {
     campus: { start: 8000000, wochenProMonat: 4, leute: 39, gebaeude: "campus" },
     umzug4: { start: 4500000, wochenProMonat: 4, leute: 48, gebaeude: "campus" },
     turm:   { start: 20000000, wochenProMonat: 4, leute: 52, gebaeude: "wolkenkratzer" },
+    max:    { start: 100000000, wochenProMonat: 4, leute: 72, gebaeude: "wolkenkratzer", voll: true },
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
