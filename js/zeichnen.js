@@ -503,6 +503,7 @@
 
   function festesBild(raum, mass) {
     if (festRaum === raum && festMass === mass) return fest;
+    if (fest) fest.width = fest.height = 0;   // Speicher vom alten Hintergrund sofort freigeben
     fest = document.createElement("canvas");
     fest.width = Math.ceil(raum.breite * mass); fest.height = Math.ceil(raum.hoehe * mass);
     g = fest.getContext("2d"); g.scale(mass, mass);
