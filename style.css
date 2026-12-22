@@ -9,57 +9,69 @@ body {
   -webkit-user-select: none; user-select: none;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-.kopf { padding: 10px 16px; }
-h1 { font-size: 20px; font-weight: 800; }
-.buehne { flex: 1; min-height: 0; position: relative; margin: 0 8px; }
-#buero { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+.buehne { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+#buero { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#buero:focus { outline: none; }
+#buero:focus-visible { outline: 3px solid #ffd75e; outline-offset: -3px; }
 
-#buero { border-radius: 10px; }
+.kopf { position: absolute; left: 12px; top: 12px; padding: 8px 14px; border-radius: 12px; background: #1d3a45; pointer-events: none; }
+h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
+
+.zoom { position: absolute; right: 12px; top: 12px; display: flex; gap: 8px; }
+.zoom button {
+  width: 44px; height: 44px; font: 700 24px/1 "Segoe UI", system-ui, sans-serif; color: #fff;
+  background: #1d3a45; border: 0; border-radius: 12px; cursor: pointer; touch-action: manipulation;
+}
+button:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
+@media (hover: hover) { .zoom button:hover { background: #2a4d5a; } }
+
+.schild {
+  position: absolute; left: 0; top: 0; padding: 6px 11px; border-radius: 8px; background: #1d3a45; color: #fff;
+  font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0;
+}
+.schild.sichtbar { opacity: 1; }
 
 .hinweis {
-  position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 12px); z-index: 2;
-  width: max-content; max-width: min(92vw, 460px); padding: 12px 16px; border-radius: 12px;
+  position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 12px);
+  width: max-content; max-width: min(92%, 460px); padding: 12px 16px; border-radius: 12px;
   background: #12262e; color: #fff; font-size: 15px; line-height: 1.35; text-align: center;
-  box-shadow: 0 6px 24px rgba(0,0,0,.35); opacity: 0; pointer-events: none;
-  transition: opacity .2s, transform .2s;
+  box-shadow: 0 6px 24px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
 }
 .hinweis.sichtbar { opacity: 1; transform: translate(-50%, 0); }
 
-.team {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-  width: 100%; max-width: 900px; margin: 0 auto; padding: 10px;
+/* Minimenü: neben der Figur, am Handy hochkant unten */
+.minimenue {
+  position: absolute; left: 0; top: 0; width: 262px; padding: 14px; border-radius: 16px;
+  background: #1d3a45; color: #fff; border-top: 6px solid var(--abteilung);
+  box-shadow: 0 10px 30px rgba(10,20,26,.45); font-size: 15px;
 }
-.person {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-content: center;
-  min-height: 84px; padding: 10px 12px; text-align: left; font: inherit; font-size: 14px; line-height: 1.3;
-  color: #fff; background: #2a4d5a; border: 2px solid transparent; border-radius: 16px; cursor: pointer;
-  touch-action: manipulation; transition: background .15s, border-color .15s;
-}
-.person canvas { width: 62px; height: 62px; grid-row: 1 / 4; align-self: center; }
-.person .name { font-size: 18px; font-weight: 700; align-self: end; }
-.person .abteilung { color: color-mix(in srgb, var(--abteilung) 45%, #fff); font-weight: 600; }
-.person .status { color: #c7d8de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.person[aria-pressed="true"] { background: #38616f; border-color: #fff; }
-.person:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
-@media (hover: hover) { .person:hover { background: #33596a; } }
+.minimenue[hidden] { display: none; }
+.oben { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.oben canvas { width: 60px; height: 60px; display: block; }
+h2 { font-size: 20px; line-height: 1.2; }
+.abteilung { color: color-mix(in srgb, var(--abteilung) 45%, #fff); font-weight: 600; }
+.zu { width: 44px; height: 44px; margin: -8px -8px auto 0; font: 400 28px/1 "Segoe UI", system-ui, sans-serif; color: #c7d8de; background: none; border: 0; border-radius: 10px; cursor: pointer; }
+@media (hover: hover) { .zu:hover { background: #2a4d5a; color: #fff; } }
+dl { display: grid; gap: 8px; margin-top: 12px; }
+dl > div { display: flex; justify-content: space-between; gap: 12px; }
+dt { color: #a9c0c8; }
+dd { margin: 0; font-weight: 600; text-align: right; }
+dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: hidden; }
+.balken span { border-radius: 4px; background: #5fcf6b; transition: width .4s; }
+[data-stimmung=mittel] .balken span { background: #ffcf3f; }
+[data-stimmung=schlecht] .balken span { background: #f0634f; }
 
-/* Handy hochkant: Bild oben, Text darunter */
-@media (max-width: 560px) {
-  .team { gap: 7px; padding: 8px; }
-  .person { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; padding: 8px 4px; border-radius: 14px; font-size: 13px; }
-  .person canvas { width: 50px; height: 50px; grid-row: auto; margin-bottom: 2px; }
-  .person .name { font-size: 16px; }
-  .person .status { max-width: 100%; }
-}
+/* Nur für Tastatur und Vorleseprogramme, sichtbar sobald man hineinspringt */
+.tasten { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
+.tasten:not(:focus-within) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tasten button { padding: 10px 14px; font: 600 15px "Segoe UI", system-ui, sans-serif; color: #fff; background: #1d3a45; border: 0; border-radius: 10px; }
 
-/* Handy quer: Leiste nach rechts, damit das Büro groß bleibt */
-@media (max-height: 480px) and (orientation: landscape) {
-  body { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 168px; }
-  .kopf { padding: 5px 14px; grid-column: 1; }
-  h1 { font-size: 15px; }
-  .buehne { grid-area: 2 / 1; margin: 0 0 8px 8px; }
-  .team { grid-area: 1 / 2 / 3 / 3; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 8px; }
-  .person { min-height: 0; padding: 4px 8px; column-gap: 8px; border-radius: 12px; font-size: 12px; }
-  .person canvas { width: 44px; height: 44px; }
-  .person .name { font-size: 15px; }
+@media (max-width: 559px) {
+  .minimenue { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; }
+  .hinweis { width: 92%; }
+}
+@media (max-height: 420px) {
+  .minimenue { padding: 8px 12px; font-size: 14px; }
+  .oben canvas { width: 46px; height: 46px; }
+  dl { gap: 5px; margin-top: 6px; }
 }

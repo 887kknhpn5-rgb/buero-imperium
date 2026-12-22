@@ -114,7 +114,7 @@
     M.schatten(g, x, y + 16, 36, 9);
     K(g, x - 4, y - 22, 8, 38, 2, "#5a656a"); M.oval(g, x, y + 16, 16, 5, "#48545a");
     M.oval(g, x, y - 22, 39, 15, "#b98a56"); M.oval(g, x, y - 25, 39, 15, "#e3bd8b");
-    K(g, x - 18, y - 36, 9, 10, 2, "#d9583b"); K(g, x + 8, y - 33, 9, 10, 2, "#3f8fb0");
+    K(g, x - 20, y - 35, 7, 10, 1.5, "#bfe6f3"); K(g, x + 12, y - 33, 7, 10, 1.5, "#bfe6f3");
   }
   function hocker(x, y) {
     M.schatten(g, x, y + 10, 14, 4);
@@ -267,9 +267,9 @@
     g.fillStyle = "#a87a48"; g.fillRect(x - b / 2 + 2, y - 18, b - 4, 3);
   }
 
-  function aufDemTisch(p, abt, aktiv, takt) {
+  function aufDemTisch(p, abt, f) {
     var x = p.tisch.x, y = p.tisch.y;
-    if (aktiv) M.oval(g, x, y - 48, 22, 9, "rgba(190,230,255,.28)");
+    if (f.zustand === "arbeitet") M.oval(g, x, y - 48, 22, 9, "rgba(190,230,255,.28)");
     // Laptop von hinten
     K(g, x - 16, y - 50, 32, 21, 3, M.verlauf(g, 0, y - 50, 0, y - 29, "#c4ced2", "#93a1a7")); M.oval(g, x, y - 40, 2.4, 2.4, "#f4f8f9");
     K(g, x - 18, y - 30, 36, 3, 1.5, "#7b898f");
@@ -277,22 +277,23 @@
     M.oval(g, x - 45, y - 32, 6, 2.6, "#33424a");
     M.linie(g, [[x - 45, y - 33], [x - 49, y - 48], [x - 39, y - 57]], 2, "#33424a");
     M.vieleck(g, [[x - 42, y - 61], [x - 32, y - 55], [x - 36, y - 49], [x - 44, y - 55]], abt.farbe);
-    // Becher mit Dampf, Papier, Stifte
-    K(g, x + 23, y - 39, 8, 9, 2, "#ffffff"); M.oval(g, x + 27, y - 38.5, 3.2, 1.2, "#6b4226");
-    if (aktiv) {
-      g.globalAlpha = 0.35 + 0.15 * Math.sin(takt * 2);
-      M.linie(g, [[x + 27, y - 42], [x + 28 + Math.sin(takt * 2) * 1.5, y - 47], [x + 26 - Math.sin(takt * 2) * 1.5, y - 52]], 1.5, "#ffffff");
-      g.globalAlpha = 1;
+    // Wasserflasche und das, was zuletzt vom Drucker kam
+    if (f.aufTisch.wasser > 0 && f.geste !== "trinken") BI.person.ding(g, "flasche", x + 26, y - 37);
+    var papier = f.aufTisch.papier, i;
+    if (papier === "hefter") { K(g, x + 34, y - 37, 20, 12, 1, "#b3402f"); K(g, x + 33, y - 39, 20, 12, 1, "#d9583b"); K(g, x + 38, y - 36, 9, 4, 0.5, "#fff3e6"); }
+    else if (papier) {
+      var hoch = papier === "stapel" ? 5 : 1;
+      for (i = 0; i < hoch; i++) K(g, x + 34 + (i % 2), y - 38 - i * 2, 19, 12, 1, i % 2 ? "#ccd3d5" : "#f4f6f6");
+      K(g, x + 34, y - 38 - hoch * 2, 19, 12, 1, "#ffffff");
+      g.fillStyle = "#b8c2c6"; g.fillRect(x + 37, y - 35 - hoch * 2, 12, 1); g.fillRect(x + 37, y - 32 - hoch * 2, 9, 1);
     }
-    K(g, x + 34, y - 38, 19, 12, 1, "#dcd8cd"); K(g, x + 35, y - 40, 19, 12, 1, "#ffffff");
-    g.fillStyle = "#b8c2c6"; g.fillRect(x + 38, y - 37, 12, 1); g.fillRect(x + 38, y - 34, 9, 1);
   }
 
   // Freier Platz: gestrichelter Umriss mit Plus. Kaufen kommt später.
-  function freierPlatz(p, abt) {
+  function freierPlatz(p, abt, hell) {
     var x = p.tisch.x, y = p.tisch.y - 16, dunkel = M.dunkler(abt.farbe, 0.25);
     g.save();
-    M.form(g, x - 59, y - 50, 118, 72, 8); g.fillStyle = "rgba(255,255,255,.3)"; g.fill();
+    M.form(g, x - 59, y - 50, 118, 72, 8); g.fillStyle = hell ? "rgba(255,255,255,.65)" : "rgba(255,255,255,.3)"; g.fill();
     g.setLineDash([9, 7]); g.lineWidth = 2.4; g.strokeStyle = dunkel; g.stroke();
     g.restore();
     M.oval(g, x, y - 14, 17, 17, "#ffffff");
@@ -349,7 +350,7 @@
     if (festRaum === raum && festMass === mass) return fest;
     fest = document.createElement("canvas");
     fest.width = Math.ceil(raum.breite * mass); fest.height = Math.ceil(raum.hoehe * mass);
-    g = fest.getContext("2d"); g.scale(mass, mass);
+    g = fest.getContext("2d"); g.scale(fest.width / raum.breite, fest.height / raum.hoehe);
     dielen(0, raum.wand, raum.breite, raum.hoehe - raum.wand, HOLZ);
     kacheln(0, raum.wand, raum.kueche.b, raum.streifen - raum.wand);
     dielen(raum.chef.x, raum.wand, raum.chef.b, raum.streifen - raum.wand, "#7d5233");
@@ -368,7 +369,7 @@
     return fest;
   }
 
-  // zustand: { figuren, gewaehlt, tuerOffen, takt }
+  // zustand: { figuren, gewaehlt, unterMaus, tuerOffen, takt, lupe }
   function alles(ctx, raum, mass, zustand) {
     var hinten = festesBild(raum, mass), takt = zustand.takt, liste = [];
     g = ctx;
@@ -378,17 +379,17 @@
     tuer(raum, zustand.tuerOffen);
 
     function dazu(y, malen) { liste.push({ y: y, malen: malen }); }
-    var figuren = zustand.figuren, wahl = figuren.filter(function (f) { return f.daten.id === zustand.gewaehlt; })[0];
+    var figuren = zustand.figuren, maus = zustand.unterMaus || {};
+    function betont(f) { return f.daten.id === zustand.gewaehlt || maus.figur === f; }
 
     BI.config.abteilungen.forEach(function (a) {
       var z = raum.zonen[a.id];
-      if (wahl && wahl.daten.abteilung === a.id) { M.form(g, z.x + 4, z.y + 2, z.b - 8, z.h - 2, 8); g.lineWidth = 5; g.strokeStyle = "#fff"; g.stroke(); }
       z.wandTeile.forEach(function (t, n) { dazu(z.y + 4, function () { abteilungswand(z, a, n); }); });
       z.plaetze.forEach(function (p, n) {
         var f = figuren.filter(function (k) { return k.daten.abteilung === a.id && k.daten.platz === n; })[0];
-        if (!f) { freierPlatz(p, a); return; }
+        if (!f) { freierPlatz(p, a, maus.platz === p); return; }
         dazu(p.y - 1, function () { stuhl(p); });
-        dazu(p.tisch.y, function () { schreibtisch(p, a); aufDemTisch(p, a, f.zustand === "arbeitet", takt); });
+        dazu(p.tisch.y, function () { schreibtisch(p, a); aufDemTisch(p, a, f); });
       });
       if (raum.quer) {
         dazu(z.y + 40, function () { pflanze(z.x + z.b - 24, z.y + 40, 0.95, takt); });
@@ -396,8 +397,9 @@
       } else dazu(z.y + 30, function () { pflanze(z.x + z.b - 20, z.y + 30, 0.8, takt, "bogenhanf"); });
     });
 
-    var ty = raum.wand + (raum.quer ? 150 : 158);
-    dazu(ty + 16, function () { kuechentisch(raum.kueche.x + (raum.quer ? 170 : 88), ty); });
+    var ti = raum.tisch;
+    dazu(ti.y - 33, function () { hocker(ti.x, ti.y - 24); });
+    dazu(ti.y + 16, function () { kuechentisch(ti.x, ti.y); });
     dazu(raum.wasser.y, function () { wasserspender(raum.wasser); });
     dazu(raum.drucker.y, function () { drucker(raum.drucker, figuren.some(function (f) { return f.zustand === "pause" && f.ort === "drucker"; }), takt); });
     dazu(raum.streifen, function () { chefglas(raum); });
@@ -406,10 +408,12 @@
 
     figuren.forEach(function (f) {
       if (f.zustand === "draussen") return;
-      var sitzt = f.zustand === "arbeitet";
+      var sitzt = BI.figuren.sitzt(f);
       dazu(f.y, function () {
         BI.person.malen(g, f.daten, f.x, f.y + (sitzt ? 30 : 0), {
-          pose: sitzt ? "sitzt" : f.zustand === "laeuft" ? "laeuft" : "steht", ansicht: f.ansicht, blick: f.blick, takt: f.takt
+          pose: sitzt ? "sitzt" : f.zustand === "laeuft" ? "laeuft" : "steht", ansicht: f.ansicht, blick: f.blick, takt: f.takt,
+          beine: f.zustand === "pause", traegt: f.traegt, spricht: BI.figuren.spricht(f), schaut: f.schaut,
+          geste: f.geste, gesteAnteil: f.geste ? f.gesteZeit / BI.config.gesten[f.geste] : 0
         });
       });
     });
@@ -419,8 +423,33 @@
     liste.forEach(function (e) { e.malen(); });
     figuren.forEach(function (f) {
       if (f.zustand === "draussen") return;
-      var y = f.y + (f.zustand === "arbeitet" ? 30 : 0) - 122 + Math.sin(f.takt * 2) * 1.5;
-      BI.person.smiley(g, f.x, y, f === wahl ? 16 : 13, BI.figuren.stimmung(f));
+      var hoch = f.geste === "strecken" ? Math.sin(f.gesteZeit / BI.config.gesten.strecken * Math.PI) * 12 : 0;
+      BI.person.smiley(g, f.x, kopfY(f) - hoch + Math.sin(f.takt * 2) * 1.5, betont(f) ? 17 : 13, BI.figuren.stimmung(f));
+    });
+    figuren.forEach(function (f) {
+      if (BI.figuren.spricht(f)) blase(BI.figuren.satz(f), f.x, kopfY(f) - 20, zustand.lupe, raum);
+    });
+  }
+
+  function kopfY(f) { return f.y + (BI.figuren.sitzt(f) ? 30 : 0) - 122; }
+
+  // Sprechblase. lupe hält die Schrift auch am Handy lesbar.
+  function blase(text, x, y, lupe, raum) {
+    var gr = 15 * lupe, zeilen = [""], breite = 0;
+    g.font = "600 " + gr + "px 'Segoe UI', system-ui, sans-serif";
+    text.split(" ").forEach(function (wort) {
+      var z = zeilen[zeilen.length - 1], neu = z ? z + " " + wort : wort;
+      if (z && g.measureText(neu).width > gr * 11.5) zeilen.push(wort); else zeilen[zeilen.length - 1] = neu;
+    });
+    zeilen.forEach(function (z) { breite = Math.max(breite, g.measureText(z).width); });
+    var b = breite + gr * 1.5, h = zeilen.length * gr * 1.3 + gr * 0.9, oben = y - h - gr * 0.6;
+    var links = Math.max(6, Math.min(raum.breite - b - 6, x - b / 2));
+    M.form(g, links, oben + 3, b, h, gr * 0.7); g.fillStyle = "rgba(20,30,40,.22)"; g.fill();
+    K(g, links, oben, b, h, gr * 0.7, "#ffffff");
+    M.vieleck(g, [[x - gr * 0.5, oben + h - 1], [x + gr * 0.5, oben + h - 1], [x, oben + h + gr * 0.6]], "#ffffff");
+    zeilen.forEach(function (z, i) {
+      g.font = "600 " + gr + "px 'Segoe UI', system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = "#1d2f36"; g.fillText(z, links + b / 2, oben + gr * 0.45 + gr * 1.3 * (i + 0.5));
     });
   }
 

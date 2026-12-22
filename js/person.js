@@ -9,7 +9,7 @@
     var hub = o.pose === "laeuft" ? Math.abs(Math.cos(phase)) * 1.8 : Math.sin(o.takt * 1.8) * 0.4;
     if (o.ansicht === "seite" && o.pose !== "sitzt") {
       g.save(); g.translate(x, y); if (o.blick < 0) g.scale(-1, 1);
-      seite(g, m, s, hub);
+      seite(g, m, s, hub, o);
       g.restore();
     } else {
       g.save(); g.translate(x, y);
@@ -25,7 +25,7 @@
 
   function gerade(g, m, s, hub, o) {
     var hinten = o.ansicht === "hinten", sitzt = o.pose === "sitzt";
-    if (!sitzt) {
+    if (!sitzt || o.beine) {
       bein(g, m, -4.8, -5.2, Math.max(0, s) * 6);
       bein(g, m, 4.8, 5.2, Math.max(0, -s) * 6);
     }
@@ -50,21 +50,65 @@
 
     // Arme
     var aermel = M.dunkler(m.oben, 0.1);
+    var geste = o.geste || "", t = o.gesteAnteil || 0, rein = Math.min(1, t * 6, (1 - t) * 6);   // weich hin und zurück
+    var streckt = geste === "strecken", telefon = geste === "telefon", handy = geste === "handy", denkt = geste === "denken";
+    var trinkt = geste === "trinken" || (o.pose === "sitzt" && o.traegt === "flasche" && !o.spricht && o.takt % 5 > 3);
+    var mund = o.spricht || (telefon && Math.sin(o.takt * 0.9) > -0.3);
+    var gesicht = {
+      neigen: (sitzt && !geste ? Math.sin(o.takt * 0.7) * 1.2 : 0) + (o.schaut || 0) * 2.6,
+      runter: handy ? 1.4 * rein : 0,
+      offen: mund && Math.sin(o.takt * 14) > 0,
+      gaehnt: streckt && rein > 0.9
+    };
+    // Sonst liegt der Kopf vor den Armen. Geht eine Hand zum Gesicht, kommt der Kopf zuerst.
+    var kopfZuerst = streckt || telefon || denkt || trinkt;
+    if (kopfZuerst) kopf(g, m, o.takt, hinten, gesicht);
     [-1, 1].forEach(function (k) {
-      var ell, hand;
+      var ell, hand, dinge = "";
       if (sitzt) {
-        var tipp = Math.sin(o.takt * 15 + k * 1.4) * 1.2;
-        ell = [k * 19, -47]; hand = [k * 9, -38 + tipp];
+        var tippt = o.beine || o.spricht || handy ? 0 : Math.sin(o.takt * 15 + k * 1.4) * 1.2;
+        ell = [k * 19, -47]; hand = [k * 9, -38 + tippt];
       } else if (o.pose === "steht" && hinten) {
         ell = [k * 18, -54]; hand = [k * 10, -58 + Math.sin(o.takt * 3 + k) * 1.5];
       } else {
         ell = [k * 17.5, -50 + s * k * 1.5]; hand = [k * 16, -37 + s * k * 4];
       }
+      function zu(e, h) {
+        ell = [ell[0] + (e[0] - ell[0]) * rein, ell[1] + (e[1] - ell[1]) * rein];
+        hand = [hand[0] + (h[0] - hand[0]) * rein, hand[1] + (h[1] - hand[1]) * rein];
+      }
+      if (streckt) zu([k * 21, -78], [k * 13, -107]);
+      else if (telefon && k < 0) { zu([-20, -55], [-11, -80]); dinge = "handy"; }
+      else if (handy) { zu([k * 18, -50], [k * 3 - 1, -52]); if (k > 0) dinge = "handy"; }
+      else if (denkt && k > 0) zu([18, -53], [5, -73]);
+      else if (geste === "trinken" && k < 0) { zu([-20, -52], [-5, -61]); dinge = "flasche"; }
+      else if (o.traegt && k < 0 && !hinten) {
+        ell = [-19, -51]; hand = trinkt ? [-5, -61] : [-9, -51]; dinge = o.traegt;
+      } else if (o.spricht && k > 0) { ell = [20, -52]; hand = [17, -58 + Math.sin(o.takt * 6) * 3]; }
+      var vorn = dinge === "handy" && handy;
+      if (dinge && !vorn) ding(g, dinge, hand[0] - (telefon ? 1 : 0), hand[1] - 2);
       M.linie(g, [[k * 13, -63.5], ell, hand], 6.6, aermel);
-      M.oval(g, hand[0], hand[1] + 2, 3.2, 3.4, m.haut);
+      M.oval(g, hand[0], hand[1] + (streckt ? 2 - 5 * rein : 2), 3.2, 3.4, m.haut);
+      if (vorn) ding(g, dinge, hand[0] - 2, hand[1] - 1);
     });
+    if (!kopfZuerst) kopf(g, m, o.takt, hinten, gesicht);
+  }
 
-    kopf(g, m, o.takt, hinten, sitzt ? Math.sin(o.takt * 0.7) * 1.2 : 0);
+  // Was man in der Hand hält oder auf dem Tisch abstellt. x, y ist die Stelle, an der man es greift.
+  function ding(g, art, x, y) {
+    var i;
+    if (art === "handy") M.kasten(g, x - 3.5, y - 7, 7, 12, 1.5, "#20282d");
+    else if (art === "flasche") {
+      M.kasten(g, x - 2, y - 15, 4, 4, 1, "#2f7fc0"); M.kasten(g, x - 4, y - 11.5, 8, 18, 3, "#8fd0ec");
+      g.fillStyle = "#ffffff"; g.fillRect(x - 4, y - 4, 8, 5); g.fillStyle = "#2f7fc0"; g.fillRect(x - 4, y - 2.4, 8, 1.8);
+    } else if (art === "hefter") {
+      M.kasten(g, x - 6, y - 12, 16, 20, 1.5, "#b3402f"); M.kasten(g, x - 4, y - 13, 15, 19, 1, "#ffffff"); M.kasten(g, x - 7, y - 11, 16, 20, 1.5, "#d9583b");
+      M.kasten(g, x - 3, y - 7, 9, 5, 0.5, "#fff3e6");
+    } else {
+      if (art === "stapel") for (i = 4; i > 0; i--) M.kasten(g, x - 5 + i * 0.9, y - 11 + i * 0.9, 14, 18, 1, i % 2 ? "#bcc5c8" : "#eef1f1");
+      M.kasten(g, x - 5, y - 11, 14, 18, 1, "#ffffff");
+      g.fillStyle = "#9aa9ad"; for (i = 0; i < 4; i++) g.fillRect(x - 2.5, y - 8 + i * 3.4, 9, 1);
+    }
   }
 
   function haareHinten(g, m) {
@@ -72,7 +116,7 @@
     if (m.frisur === "dutt") M.oval(g, 0, -99, 6, 5.5, m.haare);
   }
 
-  function kopf(g, m, takt, hinten, neigen) {
+  function kopf(g, m, takt, hinten, gesicht) {
     var y = -84, haut = m.haut;
     if (!hinten) {
       M.oval(g, -9.6, y + 1, 2, 3, M.dunkler(haut, 0.1));
@@ -88,15 +132,19 @@
         g.bezierCurveTo(7, y + 6, 4, y + 4, 0, y + 4); g.bezierCurveTo(-4, y + 4, -7, y + 6, -9.3, y + 1);
         g.fillStyle = M.mix(m.haare, haut, 0.4); g.fill();
       }
-      var n = neigen, zu = takt % 4.3 < 0.13;
+      var n = gesicht.neigen, zu = gesicht.gaehnt || takt % 4.3 < 0.13;
+      var braue = takt % 9 > 7.8 ? 1.2 : 0, ab = gesicht.runter;
       [-3.8, 3.8].forEach(function (k) {
-        M.linie(g, [[k - 1.8 + n, y - 4], [k + 1.8 + n, y - 4.3]], 1.1, M.dunkler(m.haare, 0.1));
+        M.linie(g, [[k - 1.8 + n, y - 4 - braue], [k + 1.8 + n, y - 4.3 - braue]], 1.1, M.dunkler(m.haare, 0.1));
         if (zu) M.linie(g, [[k - 1.6 + n, y], [k + 1.6 + n, y]], 1, "#2a2020");
-        else { M.oval(g, k + n, y, 2.1, 1.8, "#ffffff"); M.oval(g, k + n * 1.3, y + 0.1, 1.2, 1.5, "#2a2020"); }
+        else { M.oval(g, k + n, y, 2.1, 1.8, "#ffffff"); M.oval(g, k + n * 1.25, y + 0.1 + ab * 0.6, 1.2, 1.5, "#2a2020"); }
       });
       M.linie(g, [[n + 0.4, y + 1.5], [n + 1.3, y + 4]], 0.9, M.dunkler(haut, 0.25));
-      g.beginPath(); g.arc(n, y + 5.2, 2.8, 0.25, Math.PI - 0.25);
-      g.lineWidth = 1.2; g.strokeStyle = m.bart ? "#7a3f36" : "#a4483f"; g.stroke();
+      if (gesicht.offen || gesicht.gaehnt) M.oval(g, n, y + 6.8, 2.3, gesicht.gaehnt ? 2.7 : 1.7, "#7a2f2c");
+      else {
+        g.beginPath(); g.arc(n, y + 5.2, 2.8, 0.25, Math.PI - 0.25);
+        g.lineWidth = 1.2; g.strokeStyle = m.bart ? "#7a3f36" : "#a4483f"; g.stroke();
+      }
       if (m.brille) {
         g.lineWidth = 0.9; g.strokeStyle = "#1c1c22";
         [-4, 4].forEach(function (k) { M.form(g, k - 3.1 + n, y - 2.4, 6.2, 5, 2); g.stroke(); });
@@ -129,7 +177,7 @@
     }
   }
 
-  function seite(g, m, s, hub) {
+  function seite(g, m, s, hub, o) {
     function schreiten(k, farbe) {   // ein Bein, k = Schwung von -1 bis 1
       var fx = k * 13, heben = Math.max(0, -k) * 3;
       M.linie(g, [[0, -40], [k * 6 + 2, -22], [fx, -5 - heben]], 8.5, farbe);
@@ -151,7 +199,14 @@
     g.quadraticCurveTo(0, -32.5, 8, -35); g.lineTo(8, -50); g.quadraticCurveTo(9.5, -63, 4, -69); g.closePath();
     g.fillStyle = M.verlauf(g, -9, 0, 9, 0, M.dunkler(m.oben, 0.14), M.heller(m.oben, 0.08)); g.fill();
     M.vieleck(g, [[2, -70], [5.5, -68], [7.5, -57]], m.hemd);
-    arm(-s, M.dunkler(m.oben, 0.08));
+    var dunkel = M.dunkler(m.oben, 0.08);
+    if (o.traegt) {   // Unterarm nach vorn, in der Hand Flasche oder Papier
+      ding(g, o.traegt, 15, -53);
+      M.linie(g, [[0, -63], [1, -50], [12, -51]], 6.4, dunkel); M.oval(g, 13.5, -51, 3.1, 3.3, m.haut);
+    } else if (o.spricht) {   // beim Reden die Hand bewegen
+      var w = Math.sin(o.takt * 6) * 3;
+      M.linie(g, [[0, -63], [2, -50], [13, -54 + w]], 6.4, dunkel); M.oval(g, 14.5, -55 + w, 3.1, 3.3, m.haut);
+    } else arm(-s, dunkel);
     // Kopf im Profil
     var y = -84;
     g.beginPath();
@@ -166,7 +221,8 @@
     }
     M.oval(g, 5.6, y, 1.1, 1.6, "#2a2020");
     M.linie(g, [[4, y - 4], [7.4, y - 4]], 1.1, m.haare);
-    M.linie(g, [[5.6, y + 6.6], [8.4, y + 6]], 1.1, "#a4483f");
+    if (o.spricht && Math.sin(o.takt * 14) > 0) M.oval(g, 7, y + 6.4, 1.8, 1.9, "#7a2f2c");
+    else M.linie(g, [[4.8, y + 5.2], [6.3, y + 6.9], [8.4, y + 6.3]], 1.1, "#a4483f");
     if (m.brille) { g.lineWidth = 0.9; g.strokeStyle = "#1c1c22"; M.form(g, 3, y - 2.6, 5.4, 5, 2); g.stroke(); M.linie(g, [[3, y - 0.6], [-3, y - 0.8]], 0.9, "#1c1c22"); }
     g.beginPath();
     g.moveTo(8.6, y - 6); g.bezierCurveTo(9, y - 16, -10, y - 17, -10.5, y - 4);
@@ -191,7 +247,7 @@
     g.lineWidth = r * 0.16; g.lineCap = "round"; g.strokeStyle = "#26333a"; g.stroke();
   }
 
-  // Passfoto für die Leiste unten.
+  // Passfoto für das Minimenü.
   function portraet(leinwand, m, farbe, art) {
     var g = leinwand.getContext("2d"), n = leinwand.width;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n);
@@ -205,5 +261,5 @@
     smiley(g, 81, 80, 15, art);
   }
 
-  BI.person = { malen: person, smiley: smiley, portraet: portraet };
+  BI.person = { malen: person, ding: ding, smiley: smiley, portraet: portraet };
 })();

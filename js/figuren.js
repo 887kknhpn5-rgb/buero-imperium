@@ -1,17 +1,25 @@
 // Die Mitarbeiter: was sie gerade tun und wo sie stehen.
 (function () {
   function zufall(min, max) { return min + Math.random() * (max - min); }
+  function eins(liste) { return liste[Math.floor(Math.random() * liste.length)]; }
 
   function erstellen() {
     var c = BI.config.figuren;
     return BI.config.mitarbeiter.map(function (m, i) {
       return {
         daten: m,
+        lohn: m.lohn,
         zufriedenheit: BI.config.zufriedenheit.start,
-        zustand: "draussen",   // draussen | laeuft | arbeitet | pause
+        zustand: "draussen",   // draussen | laeuft | arbeitet | pause | besuch
         ort: "tuer", ziel: null,
         anteil: 0,             // wie viel vom Weg geschafft ist (0 bis 1)
         warten: 0.9 + i * c.abstandBeimReinkommen,
+        traegt: "",            // was in der Hand ist: "flasche", "blatt", "stapel" oder "hefter"
+        aufTisch: { papier: "", wasser: 0 },   // was am Platz abgestellt ist (wasser = Schlucke)
+        geste: "", gesteZeit: 0, gesteWarten: zufall(1, 3),
+        gast: null,            // wer gerade zu Besuch kommt oder da ist
+        gespraech: null,       // { saetze, nummer, zeit, besuch, gastgeber }
+        schaut: 0,             // Kopf zur Seite: -1 links, 1 rechts
         takt: i * 1.7,         // für Beine, Arme und Blinzeln
         x: 0, y: 0, ansicht: "vorn", blick: 1
       };
@@ -20,36 +28,112 @@
 
   function eigenerPlatz(f) { return f.daten.abteilung + ":" + f.daten.platz; }
 
-  function losgehen(f, ziel) { f.ziel = ziel; f.zustand = "laeuft"; f.anteil = 0; }
+  function losgehen(f, ziel) { f.ziel = ziel; f.zustand = "laeuft"; f.anteil = 0; f.geste = ""; f.schaut = 0; }
 
-  function ankommen(f) {
+  function ankommen(f, alle, raum) {
     var c = BI.config.figuren;
     f.ort = f.ziel; f.ziel = null;
     if (f.ort === eigenerPlatz(f)) {
-      f.zustand = "arbeitet"; f.ansicht = "vorn"; f.warten = zufall(c.arbeitszeitMin, c.arbeitszeitMax);
+      f.zustand = "arbeitet"; f.ansicht = "vorn"; abstellen(f); f.gesteWarten = zufall(1.5, 3);
+      f.warten = zufall(c.arbeitszeitMin, c.arbeitszeitMax);
+    } else if (f.ort.indexOf("besuch:") === 0) {
+      redenAnfangen(f, alle.filter(function (k) { return k.gast === f; })[0], raum);
     } else {
-      f.zustand = "pause"; f.ansicht = "hinten"; f.warten = zufall(c.pauseMin, c.pauseMax);
+      f.zustand = "pause"; f.ansicht = f.ort === "pausentisch" ? "vorn" : "hinten";
+      if (f.ort === "pausentisch") f.traegt = "flasche";
+      f.warten = zufall(c.pauseMin, c.pauseMax) * (f.ort === "pausentisch" ? 2.5 : 1);
     }
+  }
+
+  // Am Drucker und am Wasserspender nimmt man etwas mit ...
+  function mitnehmen(f) {
+    if (f.ort === "drucker") f.traegt = eins(["blatt", "stapel", "hefter"]);
+    if (f.ort === "kueche") f.traegt = "flasche";
+  }
+  // ... und stellt es am eigenen Tisch ab.
+  function abstellen(f) {
+    if (f.traegt === "flasche") f.aufTisch.wasser = BI.config.figuren.schluckeProFlasche;
+    else if (f.traegt) f.aufTisch.papier = f.traegt;
+    f.traegt = "";
   }
 
   function frei(alle, ort) {
     return !alle.some(function (f) { return f.ort === ort || f.ziel === ort; });
   }
 
+  // Kurz weg vom Tisch: Kollegen besuchen oder Küche, Drucker, Pausentisch.
+  function aufstehen(f, alle) {
+    var kollegen = alle.filter(function (k) { return k !== f && k.zustand === "arbeitet" && !k.gast; });
+    if (kollegen.length && Math.random() < BI.config.figuren.gespraechChance) {
+      var k = eins(kollegen);
+      k.gast = f;                       // wartet am Platz, bis der Besuch wieder weg ist
+      losgehen(f, "besuch:" + eigenerPlatz(k));
+      return;
+    }
+    var ziele = ["kueche", "drucker", "pausentisch"].filter(function (o) { return frei(alle, o); });
+    if (ziele.length) losgehen(f, eins(ziele)); else f.warten = 3;
+  }
+
+  // ---------- Gespräche ----------
+  var letztesThema = -1;
+  function redenAnfangen(besuch, gastgeber, raum) {
+    var themen = BI.config.gespraeche, n;
+    do { n = Math.floor(Math.random() * themen.length); } while (n === letztesThema && themen.length > 1);
+    letztesThema = n;
+    var g = { saetze: themen[n], nummer: 0, zeit: 0, besuch: besuch, gastgeber: gastgeber };
+    var rechts = BI.raum.ort(raum, besuch.ort).x > BI.raum.ort(raum, gastgeber.ort).x;
+    besuch.zustand = "besuch"; besuch.ansicht = "seite"; besuch.blick = rechts ? -1 : 1;
+    besuch.gespraech = gastgeber.gespraech = g;
+    gastgeber.geste = ""; gastgeber.schaut = rechts ? 1 : -1;
+  }
+
+  function reden(g, dt) {
+    g.zeit += dt;
+    if (g.zeit < BI.config.figuren.satzDauer) return;
+    g.zeit = 0; g.nummer++;
+    if (g.nummer < g.saetze.length) return;
+    g.besuch.gespraech = g.gastgeber.gespraech = null;
+    g.gastgeber.gast = null; g.gastgeber.schaut = 0; g.gastgeber.gesteWarten = 2;
+    g.gastgeber.warten = Math.max(g.gastgeber.warten, 4);
+    losgehen(g.besuch, eigenerPlatz(g.besuch));
+  }
+
+  function spricht(f) {
+    var g = f.gespraech;
+    return !!g && (g.nummer % 2 ? g.gastgeber : g.besuch) === f;
+  }
+  function satz(f) { return f.gespraech.saetze[f.gespraech.nummer]; }
+
+  // ---------- Gesten am Tisch ----------
+  function gesten(f, dt) {
+    var c = BI.config.figuren;
+    if (f.geste) {
+      f.gesteZeit += dt;
+      if (f.gesteZeit >= BI.config.gesten[f.geste]) {
+        if (f.geste === "trinken") f.aufTisch.wasser--;
+        f.geste = ""; f.gesteWarten = zufall(c.gesteAbstandMin, c.gesteAbstandMax); }
+      return;
+    }
+    f.gesteWarten -= dt;
+    if (f.gesteWarten > 0) return;
+    var andere = Object.keys(BI.config.gesten).filter(function (g) { return g !== f.letzteGeste && (g !== "trinken" || f.aufTisch.wasser > 0); });
+    f.geste = f.letzteGeste = eins(andere); f.gesteZeit = 0;
+  }
+
   function schritt(alle, raum, dt) {
     alle.forEach(function (f) {
       f.takt += dt;
-      if (f.zustand === "laeuft") { laufen(f, raum, dt); return; }
-      f.warten -= dt;
-      if (f.warten <= 0) {
-        if (f.zustand === "arbeitet") {
-          var ziele = ["kueche", "drucker"].filter(function (o) { return frei(alle, o); });
-          if (ziele.length) losgehen(f, ziele[Math.floor(Math.random() * ziele.length)]);
-          else f.warten = 3;
-        } else {
-          losgehen(f, eigenerPlatz(f));
-        }
+      if (f.zustand === "laeuft") { laufen(f, alle, raum, dt); return; }
+      if (f.zustand === "besuch") reden(f.gespraech, dt);
+      else if (f.zustand === "arbeitet") {
+        if (!f.gespraech) gesten(f, dt);
+        if (!f.gast) f.warten -= dt;
+        if (f.warten <= 0 && !f.geste && !f.gast) aufstehen(f, alle);
+      } else {
+        f.warten -= dt;
+        if (f.warten <= 0) { mitnehmen(f); losgehen(f, eigenerPlatz(f)); }
       }
+      if (f.zustand === "laeuft") return;
       var p = BI.raum.ort(raum, f.ort);
       f.x = p.x; f.y = p.y;
     });
@@ -57,7 +141,7 @@
 
   // Gemerkt wird nur der Anteil des Weges, keine feste Position.
   // Dreht jemand das Handy, läuft die Figur auf dem neuen Weg passend weiter.
-  function laufen(f, raum, dt) {
+  function laufen(f, alle, raum, dt) {
     var p = BI.raum.weg(raum, f.ort, f.ziel), laengen = [], gesamt = 0, i;
     for (i = 0; i < p.length - 1; i++) {
       laengen[i] = Math.hypot(p[i + 1].x - p[i].x, p[i + 1].y - p[i].y);
@@ -66,7 +150,7 @@
     f.anteil += BI.config.figuren.tempo * dt / gesamt;
     if (f.anteil >= 1) {
       f.x = p[p.length - 1].x; f.y = p[p.length - 1].y;
-      ankommen(f);
+      ankommen(f, alle, raum);
       return;
     }
     var rest = f.anteil * gesamt;
@@ -85,17 +169,30 @@
     });
   }
 
+  // Sitzt die Figur gerade (am Schreibtisch oder am Pausentisch)?
+  function sitzt(f) { return f.zustand === "arbeitet" || (f.zustand === "pause" && f.ort === "pausentisch"); }
+
   function stimmung(f) {
     var z = BI.config.zufriedenheit;
     return f.zufriedenheit >= z.gutAb ? "gut" : f.zufriedenheit >= z.mittelAb ? "mittel" : "schlecht";
   }
 
   function text(f) {
-    if (f.zustand === "draussen") return "kommt gleich";
-    if (f.zustand === "arbeitet") return "arbeitet";
-    if (f.zustand === "pause") return f.ort === "kueche" ? "holt Wasser" : "druckt";
-    return f.ziel === "kueche" ? "zur Küche" : f.ziel === "drucker" ? "zum Drucker" : "zum Platz";
+    if (f.zustand === "draussen") return "Kommt gleich";
+    if (f.gespraech) {
+      var g = f.gespraech;
+      return "Redet mit " + (g.besuch === f ? g.gastgeber : g.besuch).daten.name;
+    }
+    if (f.zustand === "arbeitet") {
+      return { strecken: "Streckt sich", telefon: "Telefoniert", handy: "Ist am Handy", trinken: "Trinkt Wasser", denken: "Denkt nach" }[f.geste] || "Arbeitet";
+    }
+    if (f.zustand === "pause") return { kueche: "Holt Wasser", drucker: "Druckt etwas aus", pausentisch: "Macht Pause" }[f.ort];
+    if (f.ziel.indexOf("besuch:") === 0) return "Geht zu Kollegen";
+    return { kueche: "Geht in die Küche", drucker: "Geht zum Drucker", pausentisch: "Geht in die Pause" }[f.ziel] || "Geht zum Platz";
   }
 
-  BI.figuren = { erstellen: erstellen, schritt: schritt, text: text, stimmung: stimmung, tuerSollOffen: tuerSollOffen };
+  BI.figuren = {
+    erstellen: erstellen, schritt: schritt, text: text, sitzt: sitzt, stimmung: stimmung,
+    spricht: spricht, satz: satz, tuerSollOffen: tuerSollOffen
+  };
 })();

@@ -1,87 +1,70 @@
-// Start, Bildschirmgröße, Antippen und die Schleife, die alles am Laufen hält.
+// Start, Bildschirmgröße, Maus und Finger und die Schleife, die alles am Laufen hält.
 (function () {
-  var leinwand = document.getElementById("buero");
-  var ctx = leinwand.getContext("2d");
-  var leiste = document.getElementById("team");
-  var figuren = BI.figuren.erstellen();
-  var raum, massstab = 1, randX = 0, randY = 0, dichte = 1;
-  var gewaehlt = null, knoepfe = {}, tuerOffen = 0, takt = 0;
-  var hinweis = document.getElementById("hinweis"), hinweisZeit = 0;
+  var leinwand = document.getElementById("buero"), ctx = leinwand.getContext("2d");
+  var hinweis = document.getElementById("hinweis"), schild = document.getElementById("schild");
+  var figuren = BI.figuren.erstellen(), kamera = BI.kamera.erstellen();
+  var raum, dichte = 1, bildMass = 0, bildAlt = 0;
+  var gewaehlt = null, unterMaus = null, tuerOffen = 0, takt = 0, hinweisZeit = 0;
 
+  // ---------- Bildschirm ----------
   function anpassen() {
     var b = leinwand.parentNode.clientWidth, h = leinwand.parentNode.clientHeight;
     if (!b || !h) return;
-    dichte = Math.min(window.devicePixelRatio || 1, 3);
+    dichte = Math.min(window.devicePixelRatio || 1, 2);
     leinwand.width = Math.round(b * dichte);
     leinwand.height = Math.round(h * dichte);
-    // Die Anordnung nehmen, in der das Büro größer dargestellt wird.
-    var quer = BI.raum.bauen(true), hoch = BI.raum.bauen(false);
-    var mq = Math.min(b / quer.breite, h / quer.hoehe);
-    var mh = Math.min(b / hoch.breite, h / hoch.hoehe);
-    raum = mq >= mh ? quer : hoch;
-    massstab = Math.max(mq, mh);
-    randX = (b - raum.breite * massstab) / 2;
-    randY = (h - raum.hoehe * massstab) / 2;
+    var quer = b > h * 1.05;
+    if (!raum || raum.quer !== quer) raum = BI.raum.bauen(quer);
+    BI.kamera.anpassen(kamera, raum, b, h);
+    bildMass = 0;
   }
 
-  function waehlen(id) {
-    gewaehlt = gewaehlt === id ? null : id;
-    figuren.forEach(function (f) {
-      knoepfe[f.daten.id].knopf.setAttribute("aria-pressed", String(f.daten.id === gewaehlt));
-    });
+  // Der Hintergrund wird erst neu gemalt, wenn das Zoomen kurz zur Ruhe kommt.
+  function hintergrundMass(jetzt) {
+    var ziel = Math.min(BI.kamera.mass(kamera) * dichte, Math.sqrt(9e6 / (raum.breite * raum.hoehe)));
+    if (!bildMass) { bildMass = ziel; bildAlt = jetzt; }
+    if (Math.abs(ziel - bildMass) < 0.001) bildAlt = jetzt;
+    else if (jetzt - bildAlt > 250) { bildMass = ziel; bildAlt = jetzt; }
+    return bildMass;
   }
 
-  function leisteBauen() {
-    figuren.forEach(function (f) {
-      var abt = BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0];
-      var knopf = document.createElement("button");
-      knopf.type = "button";
-      knopf.className = "person";
-      knopf.style.setProperty("--abteilung", abt.farbe);
-      knopf.setAttribute("aria-pressed", "false");
-      var foto = document.createElement("canvas");
-      foto.width = foto.height = 168;
-      foto.setAttribute("aria-hidden", "true");
-      knopf.appendChild(foto);
-      var texte = ["name", "abteilung", "status"].map(function (klasse) {
-        var s = document.createElement("span");
-        s.className = klasse;
-        knopf.appendChild(s);
-        return s;
-      });
-      texte[0].textContent = f.daten.name;
-      texte[1].textContent = abt.name;
-      knopf.addEventListener("click", function () { waehlen(f.daten.id); });
-      leiste.appendChild(knopf);
-      knoepfe[f.daten.id] = { knopf: knopf, status: texte[2], foto: foto, farbe: abt.farbe, stimmung: "" };
-    });
-  }
-
-  leinwand.addEventListener("click", function (e) {
-    var r = leinwand.getBoundingClientRect();
-    var x = (e.clientX - r.left - randX) / massstab, y = (e.clientY - r.top - randY) / massstab;
-    // Zuerst die Figur selbst, sonst die Abteilung, die angetippt wurde.
-    var treffer = figuren.filter(function (f) {
-      return f.zustand !== "draussen" && Math.abs(x - f.x) < 28 && y < f.y + 12 && y > f.y - 125;
+  // ---------- Was liegt unter dem Zeiger? ----------
+  function treffer(px, py) {
+    var e = BI.kamera.ecke(kamera), m = BI.kamera.mass(kamera), x = e.x + px / m, y = e.y + py / m;
+    var luft = Math.max(0, 22 / m - 24);   // am Handy etwas großzügiger
+    var figur = figuren.filter(function (f) {
+      var unten = f.y + (BI.figuren.sitzt(f) ? 30 : 0);
+      return f.zustand !== "draussen" && Math.abs(x - f.x) < 24 + luft && y < unten + 8 && y > unten - 138;
     }).sort(function (a, b) { return b.y - a.y; })[0];
-    if (!treffer && freierPlatz(x, y)) {
-      melden("Hier ist Platz für neue Mitarbeiter. Einstellen kannst du sie in einer späteren Version.");
-      return;
-    }
-    if (!treffer) treffer = figuren.filter(function (f) {
-      var z = raum.zonen[f.daten.abteilung];
-      return x > z.x && x < z.x + z.b && y > z.y && y < z.y + z.h;
-    })[0];
-    if (treffer) waehlen(treffer.daten.id);
-  });
-
-  function freierPlatz(x, y) {
-    return Object.keys(raum.zonen).some(function (id) {
-      return raum.zonen[id].plaetze.some(function (p, n) {
-        var besetzt = figuren.some(function (f) { return f.daten.abteilung === id && f.daten.platz === n; });
-        return !besetzt && Math.abs(x - p.tisch.x) < 60 && y > p.tisch.y - 66 && y < p.tisch.y + 8;
+    if (figur) return { art: "figur", figur: figur };
+    var fund = null;
+    BI.config.abteilungen.forEach(function (a) {
+      raum.zonen[a.id].plaetze.forEach(function (p, n) {
+        if (Math.abs(x - p.tisch.x) > 60 || y < p.tisch.y - 66 || y > p.tisch.y + 8) return;
+        var f = figuren.filter(function (k) { return k.daten.abteilung === a.id && k.daten.platz === n; })[0];
+        if (!f) fund = { art: "frei", platz: p, abt: a };
+        else if (f.zustand === "arbeitet") fund = { art: "figur", figur: f };
       });
     });
+    return fund;
+  }
+
+  function beschriftung(t) {
+    return t.art === "figur" ? t.figur.daten.name + ": " + BI.figuren.text(t.figur) : "Freier Platz in " + t.abt.name;
+  }
+
+  function antippen(px, py) {
+    var t = treffer(px, py);
+    if (t && t.art === "figur" && t.figur !== gewaehlt) waehlen(t.figur);
+    else waehlen(null);
+    if (t && t.art === "frei") melden("Hier ist Platz für neue Mitarbeiter. Einstellen kannst du sie in einer späteren Version.");
+  }
+
+  function waehlen(f) {
+    gewaehlt = f;
+    // Am Handy begleitet die Ansicht die Person, damit das Minimenü sie nicht verdeckt.
+    kamera.folgt = f && kamera.b < 560 ? f : null;
+    if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); } else BI.minimenue.schliessen();
   }
 
   function melden(text) {
@@ -91,6 +74,88 @@
     hinweisZeit = setTimeout(function () { hinweis.classList.remove("sichtbar"); }, 3500);
   }
 
+  // ---------- Maus und Finger ----------
+  var finger = {}, gezogen = false, start = null;
+  function punkt(e) { var r = leinwand.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  function liste() { return Object.keys(finger).map(function (k) { return finger[k]; }); }
+
+  leinwand.addEventListener("pointerdown", function (e) {
+    if (e.button) return;
+    finger[e.pointerId] = punkt(e);
+    if (liste().length === 1) { gezogen = false; start = punkt(e); } else gezogen = true;
+    leinwand.setPointerCapture(e.pointerId);
+  });
+
+  leinwand.addEventListener("pointermove", function (e) {
+    var p = punkt(e), alt = finger[e.pointerId];
+    if (e.pointerType === "mouse") {
+      kamera.mausX = p.x / kamera.b * 2 - 1; kamera.mausY = p.y / kamera.h * 2 - 1;
+      zeiger = p;
+    }
+    if (!alt) return;
+    var alle = liste();
+    if (alle.length === 1) {
+      if (!gezogen && Math.hypot(p.x - start.x, p.y - start.y) < 7) return;
+      if (!gezogen) { gezogen = true; alt = start; }
+      BI.kamera.schieben(kamera, p.x - alt.x, p.y - alt.y);
+    } else if (alle.length === 2) {
+      var q = alle[0] === alt ? alle[1] : alle[0];
+      var vorher = Math.hypot(alt.x - q.x, alt.y - q.y), nachher = Math.hypot(p.x - q.x, p.y - q.y);
+      BI.kamera.schieben(kamera, (p.x - alt.x) / 2, (p.y - alt.y) / 2);
+      if (vorher > 10) BI.kamera.zoomen(kamera, nachher / vorher, (p.x + q.x) / 2, (p.y + q.y) / 2);
+    }
+    finger[e.pointerId] = p;
+  });
+
+  leinwand.addEventListener("pointerup", function (e) {
+    var war = finger[e.pointerId];
+    delete finger[e.pointerId];
+    if (war && !gezogen) { var p = punkt(e); antippen(p.x, p.y); }
+  });
+  leinwand.addEventListener("pointercancel", function (e) { delete finger[e.pointerId]; });
+
+  var zeiger = null;
+  leinwand.addEventListener("pointerleave", function () { zeiger = null; kamera.mausX = kamera.mausY = 0; });
+  leinwand.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    var p = punkt(e);
+    BI.kamera.zoomen(kamera, Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) * 0.0016), p.x, p.y);
+  }, { passive: false });
+  leinwand.addEventListener("keydown", function (e) {
+    var w = { ArrowLeft: [70, 0], ArrowRight: [-70, 0], ArrowUp: [0, 70], ArrowDown: [0, -70] }[e.key];
+    if (w) { BI.kamera.schieben(kamera, w[0], w[1]); e.preventDefault(); }
+    if (e.key === "+" || e.key === "-") zoomKnopf(e.key === "+" ? 1.25 : 0.8);
+  });
+  function zoomKnopf(f) { BI.kamera.zoomen(kamera, f, kamera.b / 2, kamera.h / 2); }
+  document.getElementById("naeher").addEventListener("click", function () { zoomKnopf(1.25); });
+  document.getElementById("weiter").addEventListener("click", function () { zoomKnopf(0.8); });
+
+  function mausZeigen() {
+    var ziehtGerade = liste().length > 0 && gezogen;
+    unterMaus = zeiger && !ziehtGerade ? treffer(zeiger.x, zeiger.y) : null;
+    if (unterMaus && unterMaus.figur && unterMaus.figur === gewaehlt) { leinwand.style.cursor = "pointer"; schild.classList.remove("sichtbar"); return; }
+    leinwand.style.cursor = ziehtGerade ? "grabbing" : unterMaus ? "pointer" : "grab";
+    schild.classList.toggle("sichtbar", !!unterMaus);
+    if (!unterMaus) return;
+    var t = beschriftung(unterMaus);
+    if (schild.textContent !== t) schild.textContent = t;
+    var x = Math.min(zeiger.x + 16, kamera.b - schild.offsetWidth - 8), y = Math.min(zeiger.y + 20, kamera.h - 40);
+    schild.style.transform = "translate(" + x + "px," + y + "px)";
+  }
+
+  // ---------- Tastatur und Vorlesehilfe ----------
+  // Unsichtbare Knöpfe, damit man die Mitarbeiter auch mit der Tab-Taste erreicht.
+  figuren.forEach(function (f) {
+    var knopf = document.createElement("button");
+    knopf.type = "button";
+    knopf.textContent = f.daten.name + " anzeigen";
+    knopf.addEventListener("click", function () { waehlen(f); kamera.folgt = f; });
+    document.getElementById("team").appendChild(knopf);
+  });
+  document.getElementById("zu").addEventListener("click", function () { waehlen(null); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") waehlen(null); });
+
+  // ---------- Schleife ----------
   var vorher = 0;
   function schleife(jetzt) {
     var dt = Math.min((jetzt - vorher) / 1000, 0.1);   // nach einem Tab-Wechsel nicht springen
@@ -100,20 +165,27 @@
       BI.figuren.schritt(figuren, raum, dt);
       var ziel = BI.figuren.tuerSollOffen(figuren, raum) ? 1 : 0;
       tuerOffen += (ziel - tuerOffen) * Math.min(1, dt * 7);
+      BI.kamera.schritt(kamera, dt);
+      mausZeigen();
+      var e = BI.kamera.ecke(kamera), m = BI.kamera.mass(kamera) * dichte;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, leinwand.width, leinwand.height);
-      ctx.setTransform(massstab * dichte, 0, 0, massstab * dichte, randX * dichte, randY * dichte);
-      BI.zeichnen(ctx, raum, massstab * dichte, { figuren: figuren, gewaehlt: gewaehlt, tuerOffen: tuerOffen, takt: takt });
-      figuren.forEach(function (f) {
-        var k = knoepfe[f.daten.id], t = BI.figuren.text(f), art = BI.figuren.stimmung(f);
-        if (k.status.textContent !== t) k.status.textContent = t;
-        if (k.stimmung !== art) { k.stimmung = art; BI.person.portraet(k.foto, f.daten, k.farbe, art); }
+      ctx.setTransform(m, 0, 0, m, -e.x * m, -e.y * m);
+      BI.zeichnen(ctx, raum, hintergrundMass(jetzt), {
+        figuren: figuren, gewaehlt: gewaehlt && gewaehlt.daten.id, unterMaus: unterMaus, tuerOffen: tuerOffen, takt: takt,
+        lupe: Math.max(1, 0.93 / BI.kamera.mass(kamera))
       });
+      if (gewaehlt) {
+        var mm = BI.kamera.mass(kamera), mitte = gewaehlt.y - (BI.figuren.sitzt(gewaehlt) ? 25 : 55);
+        // Steht Besuch daneben, rückt das Fenster weiter weg.
+        var luft = gewaehlt.gespraech ? 112 : gewaehlt.zustand === "arbeitet" ? 66 : 34;
+        BI.minimenue.zeigen();
+        BI.minimenue.platzieren((gewaehlt.x - e.x) * mm, (mitte - e.y) * mm, luft * mm, kamera.b, kamera.h);
+      }
     }
     requestAnimationFrame(schleife);
   }
 
-  leisteBauen();
   anpassen();
   window.addEventListener("resize", anpassen);
   requestAnimationFrame(function (t) { vorher = t; schleife(t); });

@@ -12,10 +12,33 @@
   <h1>Büro-Imperium</h1>
 </header>
 <main class="buehne">
-  <canvas id="buero" role="img" aria-label="Blick in dein Büro mit drei Abteilungen"></canvas>
+  <canvas id="buero" tabindex="0" role="img" aria-label="Blick in dein Büro. Mit den Pfeiltasten verschieben, mit Plus und Minus zoomen."></canvas>
+  <header class="kopf"><h1>Büro-Imperium</h1></header>
+  <div class="zoom">
+    <button type="button" id="naeher" aria-label="Näher ran">+</button>
+    <button type="button" id="weiter" aria-label="Weiter weg">−</button>
+  </div>
+  <div class="schild" id="schild" aria-hidden="true"></div>
   <div class="hinweis" id="hinweis" role="status"></div>
+
+  <section class="minimenue" id="minimenue" aria-label="Mitarbeiter" hidden>
+    <div class="oben">
+      <canvas data-teil="foto" width="168" height="168" aria-hidden="true"></canvas>
+      <div>
+        <h2 data-teil="name"></h2>
+        <p class="abteilung" data-teil="abteilung"></p>
+      </div>
+      <button type="button" class="zu" id="zu" aria-label="Schließen">×</button>
+    </div>
+    <dl>
+      <div><dt>Gerade</dt><dd data-teil="status"></dd></div>
+      <div><dt>Motivation</dt><dd data-teil="motivation"></dd></div>
+      <div class="balken"><span data-teil="balken"></span></div>
+      <div><dt>Lohn</dt><dd data-teil="lohn"></dd></div>
+    </dl>
+  </section>
+  <nav class="tasten" id="team" aria-label="Deine Mitarbeiter"></nav>
 </main>
-<nav class="team" id="team" aria-label="Deine Mitarbeiter"></nav>
 
 <!-- Reihenfolge ist wichtig: erst die Zahlen, dann die Logik, dann das Bild, zuletzt der Start. -->
 <script src="config.js"></script>
@@ -24,6 +47,8 @@
 <script src="js/malen.js"></script>
 <script src="js/person.js"></script>
 <script src="js/zeichnen.js"></script>
+<script src="js/kamera.js"></script>
+<script src="js/minimenue.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
