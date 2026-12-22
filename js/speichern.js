@@ -122,7 +122,7 @@
 
   // ---------- Einstellungen: bleiben auch bei einem neuen Spiel ----------
   function wahlLesen() { var w = lesen(WAHL); return w && typeof w === "object" ? w : {}; }
-  function wahlSchreiben(w) { schreiben(WAHL, w); }
+  function wahlSchreiben(w) { if (!aus) schreiben(WAHL, w); }
 
   BI.speichern = { speichern: speichern, laden: laden, neuesSpiel: neuesSpiel, wahlLesen: wahlLesen, wahlSchreiben: wahlSchreiben,
     zustand: function () { return aus ? "test" : geht ? "gut" : "fehler"; } };

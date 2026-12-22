@@ -267,6 +267,26 @@
       b.platz = BI.bewerber.freierPlatz(figuren, a);
       BI.figuren.dazu(figuren, b).warten = 1 + i * 0.7;
     }
+    if (t.voll) testVoll();
+  }
+  // Leistungstest: jeder Platz, der Laden und jeder Mitarbeiter auf der höchsten Stufe, dazu alle Manager.
+  function testVoll() {
+    var plaetze = {}, laden = {};
+    BI.config.upgrades.forEach(function (u) { laden[u.id] = u.stufen.length; });
+    BI.upgrades.setzen(laden);
+    figuren.forEach(function (f) {
+      var p = plaetze[f.daten.abteilung + "-" + f.daten.platz] = {};
+      BI.config.ausstattung.forEach(function (t) { p[t.id] = t.stufen.length; });
+      BI.figuren.hinsetzen(f);
+      while (BI.chef.erhoehen(f, 0)) { /* bis zum Maximum */ }
+      f.spruch = null;
+      if (f.daten.abteilung !== BI.config.abteilungen[0].id) f.stapel = BI.arbeit.neueFaelle(3);
+    });
+    BI.platz.setzen(plaetze);
+    for (var e = 0; e < BI.etagen.anzahl(); e++) BI.config.abteilungen.forEach(function (a) {
+      if (!BI.manager.von(a.id, e)) BI.manager.einstellen(BI.manager.bewerber(spiel.saat, kasse.monat, figuren, a.id, e)[0], figuren, arbeit, kasse, zeit);
+    });
+    kasse.zielErreicht = true;   // sonst hält am ersten Zahltag das Fenster zum nächsten Gebäude alles an
   }
 
   function holen() { return spiel; }
