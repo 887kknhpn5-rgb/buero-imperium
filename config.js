@@ -15,7 +15,8 @@ BI.config = {
 
   geld: {
     start: 5000,
-    proVertrag: 480       // kommt, sobald Finance einen Vertrag abgerechnet hat
+    proVertrag: 480,      // kommt, sobald Finance einen Vertrag abgerechnet hat
+    ziel: 10000           // so viel muss am Zahltag übrig sein, nachdem alle Löhne bezahlt sind
   },
 
   arbeit: {
@@ -40,6 +41,7 @@ BI.config = {
   zeit: {
     sekundenProTag: 20,   // so lange dauert ein Tag im Spiel
     tageProWoche: 5,
+    wochenProMonat: 4,    // danach ist Zahltag
     schnellFaktor: 2      // Tempo, wenn der 2x-Knopf an ist
   },
 
@@ -85,5 +87,19 @@ BI.config = {
     startZoomHandy: 1.2,   // am Handy hochkant etwas näher dran
     maxZoom: 3,
     mausSchwenk: 18        // wie weit das Bild der Maus folgt (0 = aus)
+  },
+
+  // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
+  tests: {
+    ziel:   { start: 17000, wochenProMonat: 1 },
+    offen:  { start: 4800,  wochenProMonat: 1 },
+    pleite: { start: 1000,  wochenProMonat: 1 }
   }
 };
+
+(function () {
+  var t = BI.config.tests[(/[?&]test=(\w+)/.exec(window.location ? window.location.search : "") || [])[1]];
+  if (!t) return;
+  BI.config.geld.start = t.start;
+  BI.config.zeit.wochenProMonat = t.wochenProMonat;
+})();

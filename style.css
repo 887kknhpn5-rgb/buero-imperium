@@ -23,9 +23,16 @@ h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
   width: 44px; height: 44px; font: 700 24px/1 "Segoe UI", system-ui, sans-serif; color: #fff;
   background: #2f5563; border: 0; border-radius: 12px; cursor: pointer; touch-action: manipulation;
 }
-.geld { padding: 6px 12px; border-radius: 10px; background: #12262e; color: #ffd75e; font-size: 18px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.geld.neu { animation: geld .7s; }
-@keyframes geld { 30% { background: #2f8f63; color: #fff; } }
+.konto { padding: 5px 12px; border-radius: 10px; background: #12262e; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.konto span { display: block; font-size: 18px; font-weight: 800; color: #ffd75e; }
+.konto small { display: block; font-size: 13px; color: #c7d8de; }
+.konto.lohn span { color: #fff; }
+.konto.neu { animation: neu .7s; }
+.konto.weg { animation: weg 1.2s; }
+@keyframes neu { 30% { background: #2f8f63; } }
+@keyframes weg { 30% { background: #a5382a; } }
+.konto.offen { background: #a5382a; }
+.konto.offen small { color: #fff; }
 .zeit { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .zeit + .zoom { margin-left: 0; }
 .datum { min-width: 132px; margin-right: 4px; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -77,6 +84,20 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 [data-stimmung=mittel] .balken span { background: #ffcf3f; }
 [data-stimmung=schlecht] .balken span { background: #f0634f; }
 
+/* Großes Fenster: pleite oder Ziel erreicht */
+.meldung {
+  margin: auto; width: min(420px, 92vw); padding: 24px; border: 0; border-top: 8px solid #2f8f63; border-radius: 18px;
+  background: #1d3a45; color: #fff; text-align: center; box-shadow: 0 16px 50px rgba(10,20,26,.6);
+}
+.meldung::backdrop { background: rgba(10,20,26,.6); }
+.meldung[data-art=pleite] { border-top-color: #d9583b; }
+.meldung h2 { font-size: 28px; }
+.meldung p { margin-top: 10px; font-size: 17px; line-height: 1.45; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.knoepfe button { flex: 1 1 150px; min-height: 48px; font: 700 17px "Segoe UI", system-ui, sans-serif; color: #fff; background: #2f5563; border: 0; border-radius: 12px; cursor: pointer; }
+.knoepfe button:not([hidden]):first-child, [data-art=pleite] #neustart { background: #ffd75e; color: #1d3a45; }
+.knoepfe button[hidden] { display: none; }
+
 /* Nur für Tastatur und Vorleseprogramme, sichtbar sobald man hineinspringt */
 .tasten { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
 .tasten:not(:focus-within) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -84,17 +105,25 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 
 @media (max-width: 559px) {
   /* Zu schmal für eine Reihe: oben Name und Zoom, darunter die Zeit. */
-  .kopf { flex-wrap: wrap; }
+  .kopf { flex-wrap: wrap; column-gap: 8px; }
+  h1 { position: absolute; clip-path: inset(50%); }
+  .konto { flex: 1 1 0; min-width: 0; padding: 5px 9px; }
   .zoom, .zeit + .zoom { margin-left: auto; }
   .zeit { order: 1; width: 100%; margin: 0; }
   .datum { flex: 1; }
   .minimenue { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; }
   .hinweis { width: 92%; }
 }
-@media (max-width: 379px) { h1 { position: absolute; clip-path: inset(50%); } }
 @media (max-height: 420px) {
   .kopf { padding-top: 4px; padding-bottom: 4px; }
+  .konto { padding-top: 2px; padding-bottom: 2px; }
   .minimenue { padding: 8px 12px; font-size: 14px; }
   .oben canvas { width: 46px; height: 46px; }
   dl { gap: 5px; margin-top: 6px; }
 }
+@media (max-width: 379px) {
+  .konto { padding: 5px 6px; }
+  .konto span { font-size: 16px; }
+  .konto small { font-size: 11px; letter-spacing: -.2px; }
+}
+@media (min-width: 560px) and (max-width: 860px) { h1 { position: absolute; clip-path: inset(50%); } }

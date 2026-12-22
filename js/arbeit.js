@@ -37,7 +37,7 @@
   function fertig(a, i, f) {
     var naechste = kette[i + 1];
     if (!naechste) { a.geld += BI.config.geld.proVertrag; a.erledigt++; }
-    a.fluege.push({ von: f.daten, nach: naechste ? naechste.id : null, art: kette[i].ergebnis, zeit: 0 });
+    a.fluege.push({ von: f.daten, nach: naechste ? naechste.id : null, art: kette[i].ergebnis, betrag: naechste ? 0 : BI.config.geld.proVertrag, zeit: 0 });
   }
 
   function stau(a, id) { return a.wartet[id] >= BI.config.arbeit.stauAb; }

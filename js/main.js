@@ -3,7 +3,7 @@
   var leinwand = document.getElementById("buero"), ctx = leinwand.getContext("2d");
   var hinweis = document.getElementById("hinweis"), schild = document.getElementById("schild");
   var figuren = BI.figuren.erstellen(), kamera = BI.kamera.erstellen();
-  var zeit = BI.zeit.erstellen(), arbeit = BI.arbeit.erstellen();
+  var zeit = BI.zeit.erstellen(), arbeit = BI.arbeit.erstellen(), kasse = BI.kasse.erstellen();
   var raum, dichte = 1, bildMass = 0, bildAlt = 0;
   var gewaehlt = null, unterMaus = null, tuerOffen = 0, takt = 0, hinweisZeit = 0;
 
@@ -68,11 +68,28 @@
     if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); BI.minimenue.zeigen(arbeit); } else BI.minimenue.schliessen();
   }
 
-  function melden(text) {
+  // ---------- Zahltag ----------
+  function tagVorbei() {
+    var was = BI.kasse.tagVorbei(kasse, arbeit, figuren, zeit), m = kasse.letzterMonat, euro = BI.leiste.euro;
+    if (!was) return;
+    if (was === "bezahlt") melden("Zahltag! Monat " + m.nummer + ": " + euro.format(m.einnahmen) + " eingenommen, " + euro.format(m.loehne) + " Löhne bezahlt.", 7000);
+    if (was === "offen") melden("Zahltag, aber das Geld reicht nicht! Verdiene bis zum nächsten Zahltag genug, sonst bist du pleite.", 9000);
+    if (was === "ziel") {
+      zeit.pause = true;
+      BI.meldung.zeigen({ art: "ziel", titel: "Ziel erreicht!", text: "Nach " + m.nummer + (m.nummer === 1 ? " Monat" : " Monaten") + " sind alle Löhne bezahlt, und du hast " + euro.format(arbeit.geld) + " auf dem Konto.",
+        weiter: function () { zeit.pause = false; } });
+    }
+    if (was === "pleite") {
+      waehlen(null);
+      BI.meldung.zeigen({ art: "pleite", titel: "Pleite", text: "Du konntest die Löhne von " + euro.format(kasse.offen) + " einen ganzen Monat lang nicht bezahlen. Auf dem Konto waren nur noch " + euro.format(arbeit.geld) + "." });
+    }
+  }
+
+  function melden(text, dauer) {
     hinweis.textContent = text;
     hinweis.classList.add("sichtbar");
     clearTimeout(hinweisZeit);
-    hinweisZeit = setTimeout(function () { hinweis.classList.remove("sichtbar"); }, 3500);
+    hinweisZeit = setTimeout(function () { hinweis.classList.remove("sichtbar"); }, dauer || 3500);
   }
 
   // ---------- Maus und Finger ----------
@@ -162,12 +179,19 @@
     var dt = Math.min((jetzt - vorher) / 1000, 0.1);   // nach einem Tab-Wechsel nicht springen
     vorher = jetzt;
     if (raum) {
-      var spiel = BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
+      var spiel = kasse.ende ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
-      BI.zeit.schritt(zeit, spiel);
+      if (spiel) {
+        var vorhin = arbeit.geld;
+        BI.arbeit.schritt(arbeit, figuren, spiel);
+        kasse.einnahmen += arbeit.geld - vorhin;
+        BI.figuren.schritt(figuren, raum, spiel);
+        if (BI.kasse.nachzahlen(kasse, arbeit, figuren)) melden("Geschafft! Die offenen Löhne sind bezahlt.", 6000);
+        if (BI.zeit.schritt(zeit, spiel)) tagVorbei();
+      }
       BI.leiste.zeigen(zeit);
-      if (spiel) { BI.arbeit.schritt(arbeit, figuren, spiel); BI.figuren.schritt(figuren, raum, spiel); }
       BI.leiste.geldZeigen(arbeit.geld);
+      BI.leiste.lohnZeigen(kasse, BI.kasse.lohnsumme(figuren), BI.kasse.tageBisZahltag(zeit));
       var ziel = BI.figuren.tuerSollOffen(figuren, raum) ? 1 : 0;
       tuerOffen += (ziel - tuerOffen) * Math.min(1, spiel * 7);
       BI.kamera.schritt(kamera, dt);

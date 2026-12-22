@@ -381,14 +381,18 @@
   };
 
   // ---------- Fälle, die zum nächsten Tisch fliegen, und das Geld ----------
-  function flug(w, lupe) {
+  function flug(w, lupe, figuren) {
     var a = raumJetzt.zonen[w.von.abteilung].plaetze[w.von.platz].tisch, ax = a.x, ay = a.y - 44, gr = Math.min(1.7, lupe * 1.15);
     if (!w.nach) {
-      var t = w.zeit / BI.config.arbeit.geldDauer, text = "+" + BI.config.geld.proVertrag + " €";
+      var t = w.zeit / BI.config.arbeit.geldDauer, lohn = w.betrag < 0, text = (lohn ? "−" : "+") + Math.abs(w.betrag).toLocaleString("de-DE") + " €";
+      if (lohn) {   // über der Person, die ihn bekommt
+        var f = figuren.filter(function (k) { return k.daten === w.von; })[0];
+        ax = f.x; ay = kopfY(f) + 74;
+      }
       g.save(); g.globalAlpha = Math.min(1, (1 - t) * 3); g.translate(ax, ay - 104 - t * 34); g.scale(gr, gr);
       g.font = "800 20px 'Segoe UI', system-ui, sans-serif";
       var b = g.measureText(text).width + 40;
-      K(g, -b / 2, -15, b, 30, 15, "#1d3a45"); M.oval(g, -b / 2 + 16, 0, 9, 9, "#e0a02a"); M.oval(g, -b / 2 + 16, 0, 6.5, 6.5, "#ffd75e");
+      K(g, -b / 2, -15, b, 30, 15, lohn ? "#8f2f22" : "#1d3a45"); M.oval(g, -b / 2 + 16, 0, 9, 9, "#e0a02a"); M.oval(g, -b / 2 + 16, 0, 6.5, 6.5, "#ffd75e");
       g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = "#ffffff"; g.fillText(text, -b / 2 + 30, 1);
       g.restore();
       return;
@@ -555,7 +559,7 @@
       BI.person.smiley(g, f.x, kopfY(f) - hoch + Math.sin(f.takt * 2) * 1.5, betont(f) ? 17 : 13, BI.figuren.stimmung(f));
     });
     BI.config.abteilungen.forEach(function (a) { stapelZahl(a.id, arbeit, zustand.lupe); });
-    arbeit.fluege.forEach(function (w) { flug(w, zustand.lupe); });
+    arbeit.fluege.forEach(function (w) { flug(w, zustand.lupe, figuren); });
     figuren.forEach(function (f) {
       if (BI.figuren.spricht(f)) blase(BI.figuren.satz(f), f.x, kopfY(f) - 20, zustand.lupe, raum);
     });
