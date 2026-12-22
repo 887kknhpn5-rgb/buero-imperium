@@ -1,0 +1,84 @@
+// Der Raum: wo Zimmer, Tür, Tische und Wege liegen.
+// Es gibt zwei Anordnungen: "quer" (PC, Handy quer) und "hoch" (Handy hochkant).
+(function () {
+  var WAND = 140;   // Höhe der Rückwand
+
+  function bauen(quer) {
+    var r = quer ? {
+      breite: 1560, hoehe: 766, streifen: 362, gangY: 396,
+      kueche: { x: 0, b: 420 }, halle: { x: 420, b: 690 }, chef: { x: 1110, b: 450 },
+      tuer: { x: 765, y: WAND }, drucker: { x: 935, y: WAND + 30 }, wasser: { x: 378, y: WAND + 28 },
+      sofa: { x: 560, y: WAND + 58 }, regal: { x: 1046, y: WAND + 18 },
+      fenster: [470, 580, 860, 1194, 1396], uhr: { x: 700, y: 48 }
+    } : {
+      breite: 700, hoehe: 1122, streifen: 362, gangY: 392,
+      kueche: { x: 0, b: 255 }, halle: { x: 255, b: 170 }, chef: { x: 425, b: 275 },
+      tuer: { x: 312, y: WAND }, drucker: { x: 390, y: WAND + 30 }, wasser: { x: 226, y: WAND + 28 },
+      sofa: null, regal: null,
+      fenster: [504], uhr: { x: 388, y: 48 }
+    };
+    r.quer = quer;
+    r.wand = WAND;
+    r.flurX = 42;
+    r.zonen = {};
+
+    var anzahl = BI.config.plaetzeProAbteilung;
+    BI.config.abteilungen.forEach(function (a, i) {
+      r.zonen[a.id] = quer ? zoneQuer(i, anzahl) : zoneHoch(r, i, anzahl);
+    });
+    return r;
+  }
+
+  // Quer: Tische in zwei Spalten, dazwischen ein Weg.
+  function zoneQuer(i, anzahl) {
+    var b = 500, x = 20 + i * 510, y = 432, mitte = x + b / 2;
+    var z = { x: x, y: y, b: b, h: 322, wandTeile: [[x, mitte - 52], [mitte + 52, x + b]], plaetze: [] };
+    for (var n = 0; n < anzahl; n++) {
+      var px = mitte + (n % 2 ? 142 : -142), py = y + 110 + Math.floor(n / 2) * 152;
+      z.plaetze.push({
+        x: px, y: py, tisch: { x: px, y: py + 42 },
+        zugang: [{ x: mitte, y: 396 }, { x: mitte, y: py - 6 }, { x: px, y: py - 6 }, { x: px, y: py }]
+      });
+    }
+    return z;
+  }
+
+  // Hoch: Tische nebeneinander, der Weg läuft hinter den Stühlen.
+  function zoneHoch(r, i, anzahl) {
+    var x = 84, b = 606, y = 434 + i * 230, zelle = b / anzahl;
+    var z = { x: x, y: y, b: b, h: 184, wandTeile: [[x, x + b]], plaetze: [] };
+    for (var n = 0; n < anzahl; n++) {
+      var px = x + zelle * (n + 0.5), py = y + 116, gasse = y + 90;
+      z.plaetze.push({
+        x: px, y: py, tisch: { x: px, y: py + 42 },
+        zugang: [{ x: r.flurX, y: gasse }, { x: px, y: gasse }, { x: px, y: py }]
+      });
+    }
+    return z;
+  }
+
+  // Zugang = Punkte vom Flur bis zum Ort. Ein Ort ist "tuer", "kueche", "drucker"
+  // oder "marketing:0" (Abteilung und Platznummer).
+  function zugang(r, name) {
+    if (name === "tuer") return [{ x: r.tuer.x, y: r.gangY }, { x: r.tuer.x, y: r.tuer.y + 6 }];
+    if (name === "kueche") return [{ x: r.wasser.x - 8, y: r.gangY }, { x: r.wasser.x - 8, y: r.wasser.y + 20 }];
+    if (name === "drucker") return [{ x: r.drucker.x, y: r.gangY }, { x: r.drucker.x, y: r.drucker.y + 20 }];
+    var t = name.split(":");
+    return r.zonen[t[0]].plaetze[+t[1]].zugang;
+  }
+
+  function ort(r, name) {
+    var z = zugang(r, name);
+    return z[z.length - 1];
+  }
+
+  // Weg als Liste von Punkten: raus auf den Flur, am Flur entlang, rein zum Ziel.
+  function weg(r, von, nach) {
+    var a = zugang(r, von).slice().reverse(), b = zugang(r, nach);
+    var ende = a[a.length - 1], anfang = b[0];
+    var ecke = ende.x !== anfang.x && ende.y !== anfang.y ? [{ x: r.flurX, y: r.gangY }] : [];
+    return a.concat(ecke, b);
+  }
+
+  BI.raum = { bauen: bauen, ort: ort, weg: weg };
+})();

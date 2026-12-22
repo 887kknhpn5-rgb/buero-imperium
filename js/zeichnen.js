@@ -1,0 +1,428 @@
+// Zeichnet das Büro. Hier wird nur gemalt, nichts entschieden.
+// Boden, Wände und feste Möbel werden einmal gemalt und gemerkt (schnell auf dem Handy).
+(function () {
+  var M = BI.malen, K = M.kasten, g;
+  var HOLZ = "#c99a66", WAND = "#e9e4da", RAHMEN = "#33464f", LEISTE = "#fbfaf7";
+
+  function kanten(z) { return z.x + z.b; }
+
+  // ---------- Boden und Wände ----------
+  function dielen(x, y, b, h, farbe) {
+    g.save(); g.beginPath(); g.rect(x, y, b, h); g.clip();
+    g.fillStyle = farbe; g.fillRect(x, y, b, h);
+    for (var r = 0, yy = y; yy < y + h; yy += 15, r++) {
+      for (var s = 0, xx = x - (r * 67) % 140; xx < x + b; xx += 140, s++) {
+        var ton = ((r * 7 + s * 13) % 5) / 5;
+        g.fillStyle = ton > 0.5 ? M.heller(farbe, (ton - 0.5) * 0.22) : M.dunkler(farbe, (0.5 - ton) * 0.11);
+        g.fillRect(xx, yy, 139, 14);
+      }
+    }
+    g.restore();
+  }
+
+  function kacheln(x, y, b, h) {
+    g.save(); g.beginPath(); g.rect(x, y, b, h); g.clip();
+    for (var r = 0; r * 22 < h; r++) for (var s = 0; s * 32 < b; s++) {
+      g.fillStyle = (r + s) % 2 ? "#dfe6e4" : "#f3f5f2"; g.fillRect(x + s * 32, y + r * 22, 32, 22);
+    }
+    g.restore();
+  }
+
+  function rueckwand(r) {
+    var w = r.wand;
+    [[r.kueche, "#a9c9c4"], [r.halle, WAND], [r.chef, "#3f5c6b"]].forEach(function (p) {
+      g.fillStyle = M.verlauf(g, 0, 0, 0, w, M.heller(p[1], 0.12), M.dunkler(p[1], 0.05));
+      g.fillRect(p[0].x, 0, p[0].b, w);
+    });
+    g.fillStyle = LEISTE; g.fillRect(0, w - 7, r.breite, 7);
+    g.fillStyle = "rgba(30,20,10,.14)"; g.fillRect(0, w, r.breite, 7);
+  }
+
+  function sonne(r) {
+    r.fenster.forEach(function (x) {
+      M.vieleck(g, [[x + 6, r.wand + 6], [x + 78, r.wand + 6], [x + 38, r.wand + 118], [x - 42, r.wand + 118]], "rgba(255,238,180,.24)");
+    });
+  }
+
+  // Trennwand zwischen zwei Zimmern, von vorn gesehen nur ein schmaler Streifen.
+  function trennwand(x, r) {
+    var ende = r.streifen;
+    g.fillStyle = "rgba(30,20,10,.13)"; g.fillRect(x + 5, r.wand, 10, ende - r.wand);
+    g.fillStyle = "#f6f3ec"; g.fillRect(x - 5, 0, 10, ende - 62);
+    g.fillStyle = "#c9c3b7"; g.fillRect(x - 5, ende - 62, 10, 62);
+  }
+
+  function teppich(z, farbe) {
+    var c = M.mix(farbe, "#e4dccf", 0.62);
+    K(g, z.x + 4, z.y + 6, z.b - 8, z.h - 2, 8, "rgba(38,24,12,.16)");
+    K(g, z.x + 4, z.y + 2, z.b - 8, z.h - 2, 8, c);
+    g.save(); M.form(g, z.x + 4, z.y + 2, z.b - 8, z.h - 2, 8); g.clip();
+    g.fillStyle = M.heller(c, 0.12);
+    for (var y = 0; y < z.h; y += 10) for (var x = (y % 20) / 2; x < z.b; x += 10) g.fillRect(z.x + x, z.y + y, 2, 2);
+    g.restore();
+    M.form(g, z.x + 12, z.y + 10, z.b - 24, z.h - 18, 5);
+    g.lineWidth = 2; g.strokeStyle = M.mix(farbe, "#e4dccf", 0.3); g.stroke();
+  }
+
+  // ---------- Küche ----------
+  function kueche(r) {
+    var w = r.wand, x = r.kueche.x + 14, frei = r.wasser.x - 26 - x;   // Platz bis zum Wasserspender
+    var zx = x + 50, zb = frei - 54;
+    // Fliesenspiegel und Hängeschränke
+    g.fillStyle = "#f4f7f5"; g.fillRect(zx, 62, zb, 56);
+    g.fillStyle = "#cfdcd8";
+    for (var i = 0; i * 14 < zb; i++) g.fillRect(zx + i * 14, 62, 1, 56);
+    for (i = 0; i < 4; i++) g.fillRect(zx, 62 + i * 14, zb, 1);
+    schraenke(zx, 16, zb, 44, "#f8f6f0");
+    // Zeile
+    M.schatten(g, zx + zb / 2, w + 30, zb / 2 + 4, 6);
+    schraenke(zx, w - 16, zb, 44, "#3f6f6b");
+    K(g, zx - 3, w - 30, zb + 6, 17, 3, "#d9b88c");
+    g.fillStyle = "#c19a68"; g.fillRect(zx - 3, w - 16, zb + 6, 3);
+    // Spüle mit Hahn
+    K(g, zx + 14, w - 27, 34, 9, 3, "#9aa9ad");
+    M.linie(g, [[zx + 31, w - 28], [zx + 31, w - 42], [zx + 39, w - 42], [zx + 39, w - 37]], 3, "#7d8c91");
+    // Wasserkocher, Obstschale, bei viel Platz auch eine Mikrowelle
+    if (zb > 150) {
+      K(g, zx + 74, w - 56, 48, 29, 3, "#48555b"); K(g, zx + 78, w - 52, 31, 21, 2, "#1d282d");
+      M.oval(g, zx + 116, w - 46, 2, 2, "#d7e2e5");
+      for (i = 0; i < 4; i++) { K(g, zx + 180 + i * 13, w - 38, 9, 11, 2, ["#d9583b", "#f0b93a", "#3f8fb0", "#ffffff"][i]); }
+    }
+    var ox = zx + (zb > 150 ? 148 : zb - 24);
+    M.oval(g, ox - 5, w - 33, 6, 6, "#d8452f"); M.oval(g, ox + 5, w - 33, 6, 6, "#e98b25"); M.oval(g, ox, w - 38, 6, 6, "#93b83c");
+    K(g, ox - 14, w - 32, 28, 8, 4, "#ffffff");
+    // Kühlschrank
+    M.schatten(g, x + 22, w + 30, 26, 6);
+    K(g, x, w - 92, 44, 120, 5, M.verlauf(g, x, 0, x + 44, 0, "#f4f7f8", "#c5d0d4"));
+    g.fillStyle = "#9fb0b6"; g.fillRect(x, w - 52, 44, 2);
+    K(g, x + 5, w - 78, 3, 20, 1.5, "#7d8c91"); K(g, x + 5, w - 44, 3, 30, 1.5, "#7d8c91");
+    K(g, x + 20, w - 38, 13, 15, 1, "#ffe27a"); K(g, x + 26, w - 80, 9, 9, 1, "#e27a63");
+  }
+
+  function schraenke(x, y, b, h, farbe) {
+    var n = Math.max(2, Math.round(b / 46)), t = b / n;
+    K(g, x, y, b, h, 3, farbe);
+    for (var i = 0; i < n; i++) {
+      M.form(g, x + i * t + 3, y + 3, t - 6, h - 6, 2);
+      g.lineWidth = 1.2; g.strokeStyle = M.dunkler(farbe, 0.2); g.stroke();
+      K(g, x + i * t + t / 2 - 6, y + 8, 12, 2.4, 1, "#d8b45a");
+    }
+  }
+
+  function kuechentisch(x, y) {
+    hocker(x - 50, y + 6); hocker(x + 50, y + 6);
+    M.schatten(g, x, y + 16, 36, 9);
+    K(g, x - 4, y - 22, 8, 38, 2, "#5a656a"); M.oval(g, x, y + 16, 16, 5, "#48545a");
+    M.oval(g, x, y - 22, 39, 15, "#b98a56"); M.oval(g, x, y - 25, 39, 15, "#e3bd8b");
+    K(g, x - 18, y - 36, 9, 10, 2, "#d9583b"); K(g, x + 8, y - 33, 9, 10, 2, "#3f8fb0");
+  }
+  function hocker(x, y) {
+    M.schatten(g, x, y + 10, 14, 4);
+    M.linie(g, [[x - 7, y - 10], [x - 9, y + 9]], 3, "#7a5636"); M.linie(g, [[x + 7, y - 10], [x + 9, y + 9]], 3, "#7a5636");
+    M.oval(g, x, y - 11, 14, 6, "#d8a23a");
+  }
+
+  function wasserspender(p) {
+    M.schatten(g, p.x, p.y + 1, 18, 5);
+    K(g, p.x - 14, p.y - 52, 28, 53, 4, M.verlauf(g, p.x - 14, 0, p.x + 14, 0, "#ffffff", "#cfd9dc"));
+    K(g, p.x - 9, p.y - 42, 18, 15, 2, "#5e7078");
+    K(g, p.x - 6, p.y - 41, 3, 5, 1, "#4aa3e0"); K(g, p.x + 3, p.y - 41, 3, 5, 1, "#e05a4a");
+    K(g, p.x - 11, p.y - 86, 22, 35, 7, "rgba(94,178,220,.88)"); K(g, p.x - 7, p.y - 81, 4, 24, 2, "rgba(255,255,255,.6)");
+  }
+
+  // ---------- Halle ----------
+  function drucker(p, druckt, takt) {
+    M.schatten(g, p.x, p.y + 1, 29, 6);
+    K(g, p.x - 26, p.y - 30, 52, 31, 3, "#dfe5e6"); K(g, p.x - 21, p.y - 24, 42, 8, 2, "#c3cdd0"); K(g, p.x - 21, p.y - 12, 42, 8, 2, "#c3cdd0");
+    if (druckt) { var l = (takt * 9) % 15; K(g, p.x - 13, p.y - 40 - 2, 26, 6 + l * 0.6, 1, "#ffffff"); }
+    K(g, p.x - 28, p.y - 58, 56, 20, 5, "#46565e"); K(g, p.x - 25, p.y - 63, 40, 7, 3, "#5d6f78");
+    M.oval(g, p.x + 20, p.y - 48, 2.4, 2.4, druckt && takt % 0.6 < 0.3 ? "#c8ff9a" : "#5fcf6b");
+  }
+
+  function sofa(x, y) {
+    M.schatten(g, x, y + 2, 62, 9);
+    K(g, x - 58, y - 44, 116, 34, 10, "#3f6f86"); K(g, x - 52, y - 26, 52, 20, 6, "#5688a0"); K(g, x + 1, y - 26, 52, 20, 6, "#5688a0");
+    K(g, x - 62, y - 32, 14, 32, 6, "#376377"); K(g, x + 48, y - 32, 14, 32, 6, "#376377"); K(g, x - 50, y - 10, 100, 9, 3, "#305768");
+    g.save(); g.translate(x - 32, y - 28); g.rotate(-0.25); K(g, -11, -10, 22, 20, 4, "#eeb032"); g.restore();
+  }
+
+  function regal(x, y, b, h) {
+    M.schatten(g, x, y + 1, b / 2 + 3, 6);
+    K(g, x - b / 2, y - h, b, h, 3, "#8a5e3b"); K(g, x - b / 2 + 4, y - h + 4, b - 8, h - 8, 1, "#5f3f27");
+    var farben = ["#d9583b", "#f0e6d2", "#3f8fb0", "#eeb032", "#2f8f63", "#7c5a86"], faecher = Math.round(h / 32), t = (h - 8) / faecher;
+    for (var f = 0; f < faecher; f++) {
+      var unten = y - h + 4 + (f + 1) * t - 3, xx = x - b / 2 + 7, i = f * 3;
+      while (xx < x + b / 2 - 14) {
+        var bb = 5 + (i * 7) % 4, hh = t - 9 - (i * 5) % 6;
+        if ((i + f) % 7 !== 5) K(g, xx, unten - hh, bb, hh, 1, farben[i % 6]);
+        xx += bb + 1.5; i++;
+      }
+      g.fillStyle = "#a87549"; g.fillRect(x - b / 2 + 3, unten, b - 6, 3);
+    }
+  }
+
+  function bild(x, y, b, h, art) {
+    K(g, x + 2, y + 3, b, h, 2, "rgba(30,20,10,.2)"); K(g, x, y, b, h, 2, "#2b3a42"); K(g, x + 3, y + 3, b - 6, h - 6, 1, "#fbf8f0");
+    if (art === "kurve") {
+      M.linie(g, [[x + 9, y + h - 10], [x + b * 0.35, y + h - 18], [x + b * 0.55, y + h - 15], [x + b - 10, y + 11]], 2.6, "#2f8f63");
+    } else {
+      M.oval(g, x + b * 0.66, y + h * 0.36, 5, 5, "#eeb032");
+      M.vieleck(g, [[x + 3, y + h - 3], [x + b * 0.4, y + h * 0.4], [x + b * 0.65, y + h - 3]], "#5688a0");
+      M.vieleck(g, [[x + b * 0.4, y + h - 3], [x + b * 0.7, y + h * 0.56], [x + b - 3, y + h - 3]], "#3f6f86");
+    }
+  }
+
+  function pflanze(x, y, gr, takt, art) {
+    g.save(); g.translate(x, y); g.scale(gr, gr);
+    M.schatten(g, 0, 0, 15, 5);
+    var i, w = Math.sin(takt * 0.9 + x) * 0.025;
+    if (art === "bogenhanf") {
+      for (i = 0; i < 7; i++) blatt((i - 3) * 0.13 + w, 46 + (i * 11) % 17, 5.5, i % 2 ? "#3d7d4c" : "#5a9c58", "#b9cf7a", -20);
+    } else {
+      // Zimmerpalme: hinten dunkle, vorn helle Blätter
+      [[-1.25, 36], [1.25, 36], [-0.85, 48], [0.85, 48], [-0.42, 56], [0.42, 56], [0, 60], [-1.05, 30], [1.0, 31], [-0.25, 42], [0.3, 40]].forEach(function (b, n) {
+        blatt(b[0] + w * (1 + n % 3), b[1], 8, n < 7 ? M.mix("#24633f", "#3c8a52", n / 7) : "#5fae62", "#8fce86", -20);
+      });
+    }
+    M.vieleck(g, [[-13, -25], [13, -25], [9.5, 1], [-9.5, 1]], M.verlauf(g, -13, 0, 13, 0, "#fbf8f2", "#cfc6b8"));
+    K(g, -14.5, -28, 29, 6, 2, "#f6f2ea"); M.oval(g, 0, -27.5, 12, 2, "#4a3426");
+    g.restore();
+  }
+  function blatt(winkel, laenge, breite, farbe, ader, unten) {
+    g.save(); g.translate(0, unten - 7); g.rotate(winkel);
+    g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-breite, -laenge * 0.35, -breite * 0.8, -laenge * 0.75, 0, -laenge);
+    g.bezierCurveTo(breite * 0.8, -laenge * 0.75, breite, -laenge * 0.35, 0, 0);
+    g.fillStyle = farbe; g.fill();
+    M.linie(g, [[0, -4], [0, -laenge * 0.86]], 0.9, ader);
+    g.restore();
+  }
+
+  // ---------- Chefbüro ----------
+  function chefbuero(r) {
+    var c = r.chef, mx = c.x + c.b / 2, y = r.wand + 128;
+    M.oval(g, mx, y + 8, c.b * 0.36, 56, "#7c2f36"); M.oval(g, mx, y + 8, c.b * 0.36 - 7, 50, "#94424a"); M.oval(g, mx, y + 8, c.b * 0.36 - 11, 46, "#8a373f");
+    regal(c.x + 44, r.wand + 18, 54, 98);
+    // Pokal und Lampe
+    var lx = kanten(c) - 34;
+    M.schatten(g, lx, r.wand + 34, 13, 4);
+    M.linie(g, [[lx, r.wand + 32], [lx, r.wand - 50]], 3, "#3a3f45"); M.oval(g, lx, r.wand + 33, 11, 4, "#3a3f45");
+    M.oval(g, lx, r.wand - 46, 34, 26, "rgba(255,226,150,.25)");
+    M.vieleck(g, [[lx - 10, r.wand - 72], [lx + 10, r.wand - 72], [lx + 18, r.wand - 46], [lx - 18, r.wand - 46]], "#ffe3a1");
+    // Chefsessel
+    var s = y - 34;
+    M.schatten(g, mx, s + 26, 30, 8);
+    K(g, mx - 25, s - 66, 50, 84, 15, M.verlauf(g, mx - 25, 0, mx + 25, 0, "#7a4a2c", "#4a2a18"));
+    K(g, mx - 19, s - 60, 38, 24, 9, "#8d5836"); K(g, mx - 19, s - 33, 38, 30, 8, "#83502f");
+    [[-9, -48], [9, -48], [-9, -20], [9, -20]].forEach(function (p) { M.oval(g, mx + p[0], s + p[1], 1.6, 1.6, "#4a2a18"); });
+    K(g, mx - 31, s - 22, 11, 26, 5, "#5a3520"); K(g, mx + 20, s - 22, 11, 26, 5, "#5a3520");
+    // Schreibtisch
+    var b = Math.min(190, c.b - 90);
+    M.schatten(g, mx, y + 34, b / 2 + 6, 9);
+    K(g, mx - b / 2 + 5, y - 2, b - 10, 36, 3, M.verlauf(g, 0, y, 0, y + 34, "#6b3f25", "#4d2b18"));
+    K(g, mx - b / 2, y - 26, b, 27, 4, M.verlauf(g, 0, y - 26, 0, y, "#9a6238", "#84502c"));
+    g.fillStyle = "#4d2b18"; g.fillRect(mx - b / 2 + 2, y - 1, b - 4, 3);
+    K(g, mx - 32, y + 7, 64, 21, 3, "#d8b45a"); M.schrift(g, "CHEF", mx, y + 18, 16, "#3d2412");
+    K(g, mx - 26, y - 21, 40, 15, 2, "#2c3a41"); K(g, mx - 23, y - 19, 34, 10, 1, "#5d7a88");
+    // Pokal
+    var px = mx + b / 2 - 22;
+    K(g, px - 7, y - 16, 14, 6, 1, "#3d2412"); M.vieleck(g, [[px - 8, y - 38], [px + 8, y - 38], [px + 2, y - 20], [px + 2, y - 16], [px - 2, y - 16], [px - 2, y - 20]], "#f3c94b");
+    K(g, mx - b / 2 + 12, y - 23, 24, 14, 1, "#fbfaf5");
+  }
+
+  function chefglas(r) {
+    var c = r.chef, y = r.streifen, tuer = 64, a = c.x + 5, e = r.breite;
+    [[a, a + (c.b - tuer) * 0.28], [a + (c.b - tuer) * 0.28 + tuer, e]].forEach(function (t) { glas(t[0], t[1], y, 58, "rgba(190,226,238,.26)"); });
+  }
+  function glas(a, e, y, h, farbe) {
+    g.fillStyle = "rgba(38,24,12,.16)"; g.fillRect(a, y, e - a, 6);
+    g.fillStyle = farbe; g.fillRect(a, y - h, e - a, h);
+    M.vieleck(g, [[a + 14, y - h], [a + 30, y - h], [a + 12, y], [a, y], [a, y - h * 0.3]], "rgba(255,255,255,.18)");
+    g.fillStyle = RAHMEN; g.fillRect(a, y - h - 3, e - a, 4); g.fillRect(a, y - 4, e - a, 4);
+    for (var x = a; x < e - 20; x += Math.max(60, (e - a) / Math.round((e - a) / 95))) g.fillRect(x, y - h, 3, h);
+    g.fillRect(e - 3, y - h, 3, h);
+  }
+
+  // ---------- Abteilungen ----------
+  function abteilungswand(z, abt, n) {
+    var t = z.wandTeile[n];
+    glas(t[0], t[1], z.y + 4, 38, M.mix(abt.farbe, "#ffffff", 0.55) + "88");
+    if (n) return;
+    var b = 164;
+    K(g, t[0] + 14, z.y - 38, b, 36, 6, M.dunkler(abt.farbe, 0.3)); K(g, t[0] + 14, z.y - 41, b, 36, 6, abt.farbe);
+    M.schrift(g, abt.name, t[0] + 14 + b / 2, z.y - 22, 25, "#ffffff");
+  }
+
+  function stuhl(p) {
+    M.schatten(g, p.x, p.y + 4, 21, 6);
+    M.linie(g, [[p.x, p.y - 8], [p.x, p.y + 2]], 5, "#2a353b");
+    K(g, p.x - 18, p.y - 45, 36, 42, 10, M.verlauf(g, p.x - 18, 0, p.x + 18, 0, "#53646d", "#36444b"));
+  }
+
+  function schreibtisch(p, abt) {
+    var x = p.tisch.x, y = p.tisch.y, b = 118;
+    M.schatten(g, x, y + 8, b / 2 + 4, 7);
+    K(g, x - b / 2 + 4, y - 17, 5, 25, 1, "#3d4a50"); K(g, x + b / 2 - 9, y - 17, 5, 25, 1, "#3d4a50");
+    K(g, x - b / 2 + 9, y - 18, b - 18, 20, 2, M.verlauf(g, 0, y - 18, 0, y + 2, M.heller(abt.farbe, 0.2), abt.farbe));
+    K(g, x - b / 2, y - 42, b, 26, 4, M.verlauf(g, 0, y - 42, 0, y - 16, "#e8c698", "#d3a66f"));
+    g.fillStyle = "#a87a48"; g.fillRect(x - b / 2 + 2, y - 18, b - 4, 3);
+  }
+
+  function aufDemTisch(p, abt, aktiv, takt) {
+    var x = p.tisch.x, y = p.tisch.y;
+    if (aktiv) M.oval(g, x, y - 48, 22, 9, "rgba(190,230,255,.28)");
+    // Laptop von hinten
+    K(g, x - 16, y - 50, 32, 21, 3, M.verlauf(g, 0, y - 50, 0, y - 29, "#c4ced2", "#93a1a7")); M.oval(g, x, y - 40, 2.4, 2.4, "#f4f8f9");
+    K(g, x - 18, y - 30, 36, 3, 1.5, "#7b898f");
+    // Lampe
+    M.oval(g, x - 45, y - 32, 6, 2.6, "#33424a");
+    M.linie(g, [[x - 45, y - 33], [x - 49, y - 48], [x - 39, y - 57]], 2, "#33424a");
+    M.vieleck(g, [[x - 42, y - 61], [x - 32, y - 55], [x - 36, y - 49], [x - 44, y - 55]], abt.farbe);
+    // Becher mit Dampf, Papier, Stifte
+    K(g, x + 23, y - 39, 8, 9, 2, "#ffffff"); M.oval(g, x + 27, y - 38.5, 3.2, 1.2, "#6b4226");
+    if (aktiv) {
+      g.globalAlpha = 0.35 + 0.15 * Math.sin(takt * 2);
+      M.linie(g, [[x + 27, y - 42], [x + 28 + Math.sin(takt * 2) * 1.5, y - 47], [x + 26 - Math.sin(takt * 2) * 1.5, y - 52]], 1.5, "#ffffff");
+      g.globalAlpha = 1;
+    }
+    K(g, x + 34, y - 38, 19, 12, 1, "#dcd8cd"); K(g, x + 35, y - 40, 19, 12, 1, "#ffffff");
+    g.fillStyle = "#b8c2c6"; g.fillRect(x + 38, y - 37, 12, 1); g.fillRect(x + 38, y - 34, 9, 1);
+  }
+
+  // Freier Platz: gestrichelter Umriss mit Plus. Kaufen kommt später.
+  function freierPlatz(p, abt) {
+    var x = p.tisch.x, y = p.tisch.y - 16, dunkel = M.dunkler(abt.farbe, 0.25);
+    g.save();
+    M.form(g, x - 59, y - 50, 118, 72, 8); g.fillStyle = "rgba(255,255,255,.3)"; g.fill();
+    g.setLineDash([9, 7]); g.lineWidth = 2.4; g.strokeStyle = dunkel; g.stroke();
+    g.restore();
+    M.oval(g, x, y - 14, 17, 17, "#ffffff");
+    M.linie(g, [[x - 8, y - 14], [x + 8, y - 14]], 3.6, dunkel); M.linie(g, [[x, y - 22], [x, y - 6]], 3.6, dunkel);
+  }
+
+  // ---------- Was sich bewegt ----------
+  function fenster(x, takt) {
+    var y = 24, b = 84, h = 66;
+    K(g, x - 2, y - 2, b + 4, h + 6, 3, "rgba(30,20,10,.18)"); K(g, x - 3, y - 4, b + 6, h + 7, 3, LEISTE);
+    g.save(); g.beginPath(); g.rect(x + 2, y + 1, b - 4, h - 4); g.clip();
+    g.fillStyle = M.verlauf(g, 0, y, 0, y + h, "#7fc3ea", "#dff2fa"); g.fillRect(x, y, b, h);
+    for (var i = 0; i < 2; i++) {   // Wolken ziehen über alle Fenster hinweg
+      var wx = ((takt * 5 + i * 95 - x) % 190 + 190) % 190 - 40;
+      g.globalAlpha = 0.9;
+      M.oval(g, x + wx, y + 15 + i * 9, 13, 5, "#fff"); M.oval(g, x + wx + 8, y + 11 + i * 9, 9, 6, "#fff");
+      g.globalAlpha = 1;
+    }
+    [[0, 26, 18, "#9dbccb"], [20, 40, 13, "#86a9ba"], [35, 22, 17, "#a7c4d1"], [53, 34, 14, "#7d9fb1"], [68, 25, 18, "#9dbccb"]].forEach(function (k, n) {
+      g.fillStyle = k[3]; g.fillRect(x + k[0], y + h - k[1], k[2], k[1]);
+      g.fillStyle = "rgba(255,246,200,.75)";
+      for (var f = 0; f < 6; f++) if ((f + n) % 3) g.fillRect(x + k[0] + 3 + (f % 2) * 6, y + h - k[1] + 4 + Math.floor(f / 2) * 7, 3, 3);
+    });
+    g.restore();
+    g.fillStyle = LEISTE; g.fillRect(x + b / 2 - 1.5, y, 3, h);
+    K(g, x - 6, y + h, b + 12, 6, 2, LEISTE);
+  }
+
+  function uhr(p, takt) {
+    M.oval(g, p.x + 1, p.y + 2, 17, 17, "rgba(30,20,10,.2)"); M.oval(g, p.x, p.y, 17, 17, "#2b3a42"); M.oval(g, p.x, p.y, 14, 14, "#fff");
+    function zeiger(w, l, b, f) { M.linie(g, [[p.x, p.y], [p.x + Math.sin(w) * l, p.y - Math.cos(w) * l]], b, f); }
+    zeiger(takt * 0.05 + 4.6, 7, 2.2, "#2b3a42"); zeiger(takt * 0.6, 11, 1.6, "#2b3a42");
+  }
+
+  function tuer(r, offen) {
+    var x = r.tuer.x - 27, w = r.wand, h = 112, b = 54;
+    K(g, x - 7, w - h - 7, b + 14, h + 7, 3, RAHMEN);
+    g.fillStyle = M.verlauf(g, 0, w - h, 0, w, "#fdf3d8", "#cdb893"); g.fillRect(x, w - h, b, h);   // Treppenhaus
+    g.fillStyle = "#a98e66"; g.fillRect(x, w - 12, b, 12);
+    var breit = b * (1 - 0.8 * offen), tief = 9 * offen;
+    M.vieleck(g, [[x, w - h], [x + breit, w - h + tief * 0.6], [x + breit, w + tief], [x, w]], M.verlauf(g, x, 0, x + breit, 0, "#b9693c", "#99512b"));
+    if (offen < 0.6) {
+      var i = breit / b;
+      M.form(g, x + 9 * i, w - h + 10, 36 * i, 44, 3); g.fillStyle = "rgba(205,232,240,.85)"; g.fill();
+      M.form(g, x + 9 * i, w - 46, 36 * i, 34, 3); g.lineWidth = 1.5; g.strokeStyle = "#7c3f20"; g.stroke();
+    }
+    M.oval(g, x + breit * 0.87, w - 50 + tief * 0.5, 2.8, 2.8, "#f3d27a");
+  }
+
+  // ---------- Zusammenbau ----------
+  var fest = null, festRaum = null, festMass = 0;
+
+  function festesBild(raum, mass) {
+    if (festRaum === raum && festMass === mass) return fest;
+    fest = document.createElement("canvas");
+    fest.width = Math.ceil(raum.breite * mass); fest.height = Math.ceil(raum.hoehe * mass);
+    g = fest.getContext("2d"); g.scale(mass, mass);
+    dielen(0, raum.wand, raum.breite, raum.hoehe - raum.wand, HOLZ);
+    kacheln(0, raum.wand, raum.kueche.b, raum.streifen - raum.wand);
+    dielen(raum.chef.x, raum.wand, raum.chef.b, raum.streifen - raum.wand, "#7d5233");
+    rueckwand(raum);
+    K(g, raum.tuer.x - 34, raum.wand + 12, 68, 24, 4, "#5d4a40"); M.form(g, raum.tuer.x - 30, raum.wand + 15, 60, 18, 3); g.lineWidth = 1.5; g.strokeStyle = "#8a7060"; g.stroke();
+    if (raum.sofa) M.oval(g, raum.sofa.x + 6, raum.sofa.y + 22, 96, 30, "#d9cdb8");
+    sonne(raum);
+    kueche(raum);
+    chefbuero(raum);
+    if (raum.quer) { bild(1302, 28, 70, 52, "kurve"); }
+    else bild(598, 32, 46, 40, "kurve");
+    if (raum.sofa) { bild(954, 32, 46, 40, "berg"); sofa(raum.sofa.x, raum.sofa.y); regal(raum.regal.x, raum.regal.y, 78, 92); }
+    trennwand(raum.halle.x, raum); trennwand(raum.chef.x, raum);
+    BI.config.abteilungen.forEach(function (a) { teppich(raum.zonen[a.id], a.farbe); });
+    festRaum = raum; festMass = mass;
+    return fest;
+  }
+
+  // zustand: { figuren, gewaehlt, tuerOffen, takt }
+  function alles(ctx, raum, mass, zustand) {
+    var hinten = festesBild(raum, mass), takt = zustand.takt, liste = [];
+    g = ctx;
+    g.drawImage(hinten, 0, 0, raum.breite, raum.hoehe);
+    raum.fenster.forEach(function (x) { fenster(x, takt); });
+    uhr(raum.uhr, takt);
+    tuer(raum, zustand.tuerOffen);
+
+    function dazu(y, malen) { liste.push({ y: y, malen: malen }); }
+    var figuren = zustand.figuren, wahl = figuren.filter(function (f) { return f.daten.id === zustand.gewaehlt; })[0];
+
+    BI.config.abteilungen.forEach(function (a) {
+      var z = raum.zonen[a.id];
+      if (wahl && wahl.daten.abteilung === a.id) { M.form(g, z.x + 4, z.y + 2, z.b - 8, z.h - 2, 8); g.lineWidth = 5; g.strokeStyle = "#fff"; g.stroke(); }
+      z.wandTeile.forEach(function (t, n) { dazu(z.y + 4, function () { abteilungswand(z, a, n); }); });
+      z.plaetze.forEach(function (p, n) {
+        var f = figuren.filter(function (k) { return k.daten.abteilung === a.id && k.daten.platz === n; })[0];
+        if (!f) { freierPlatz(p, a); return; }
+        dazu(p.y - 1, function () { stuhl(p); });
+        dazu(p.tisch.y, function () { schreibtisch(p, a); aufDemTisch(p, a, f.zustand === "arbeitet", takt); });
+      });
+      if (raum.quer) {
+        dazu(z.y + 40, function () { pflanze(z.x + z.b - 24, z.y + 40, 0.95, takt); });
+        dazu(z.y + z.h - 6, function () { pflanze(z.x + 26, z.y + z.h - 8, 0.8, takt, "bogenhanf"); });
+      } else dazu(z.y + 30, function () { pflanze(z.x + z.b - 20, z.y + 30, 0.8, takt, "bogenhanf"); });
+    });
+
+    var ty = raum.wand + (raum.quer ? 150 : 158);
+    dazu(ty + 16, function () { kuechentisch(raum.kueche.x + (raum.quer ? 170 : 88), ty); });
+    dazu(raum.wasser.y, function () { wasserspender(raum.wasser); });
+    dazu(raum.drucker.y, function () { drucker(raum.drucker, figuren.some(function (f) { return f.zustand === "pause" && f.ort === "drucker"; }), takt); });
+    dazu(raum.streifen, function () { chefglas(raum); });
+    dazu(raum.wand + 66, function () { pflanze(kanten(raum.chef) - 34, raum.wand + (raum.quer ? 120 : 96), 1.05, takt); });
+    if (raum.quer) dazu(raum.wand + 50, function () { pflanze(692, raum.wand + 42, 1.1, takt); });
+
+    figuren.forEach(function (f) {
+      if (f.zustand === "draussen") return;
+      var sitzt = f.zustand === "arbeitet";
+      dazu(f.y, function () {
+        BI.person.malen(g, f.daten, f.x, f.y + (sitzt ? 30 : 0), {
+          pose: sitzt ? "sitzt" : f.zustand === "laeuft" ? "laeuft" : "steht", ansicht: f.ansicht, blick: f.blick, takt: f.takt
+        });
+      });
+    });
+
+    // Was weiter vorne steht, wird später gemalt. Smileys liegen über allem.
+    liste.sort(function (p, q) { return p.y - q.y; });
+    liste.forEach(function (e) { e.malen(); });
+    figuren.forEach(function (f) {
+      if (f.zustand === "draussen") return;
+      var y = f.y + (f.zustand === "arbeitet" ? 30 : 0) - 122 + Math.sin(f.takt * 2) * 1.5;
+      BI.person.smiley(g, f.x, y, f === wahl ? 16 : 13, BI.figuren.stimmung(f));
+    });
+  }
+
+  BI.zeichnen = alles;
+})();
