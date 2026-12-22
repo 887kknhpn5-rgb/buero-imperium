@@ -32,6 +32,7 @@
       zeit: { tage: s.zeit.tage, anteil: s.zeit.anteil, schnell: s.zeit.schnell },
       arbeit: { geld: s.arbeit.geld, erledigt: s.arbeit.erledigt },
       kasse: { offen: s.kasse.offen, zielErreicht: s.kasse.zielErreicht, ziel: zielPreis(), letzterMonat: s.kasse.letzterMonat, monat: s.kasse.monat, einnahmen: s.kasse.einnahmen },
+      gebaeude: BI.gebaeude.jetzt().id,
       upgrades: BI.upgrades.stand(),
       plaetze: BI.platz.stand(),
       manager: BI.manager.stand(),
@@ -71,6 +72,7 @@
   function laden(s) {
     var d = aus ? null : lesen(SPIEL);
     if (!d || typeof d !== "object" || !(d.version <= VERSION) || !d.zeit || !d.arbeit || !d.kasse) return false;
+    BI.gebaeude.setzen(d.gebaeude);   // zuerst, davon hängt ab, wie viele Plätze es gibt
     s.zeit.tage = ganz(d.zeit.tage, 0, 0); s.zeit.anteil = zahl(d.zeit.anteil, 0, 0, 0.999); s.zeit.schnell = d.zeit.schnell === true;
     s.arbeit.geld = Math.round(zahl(d.arbeit.geld, s.arbeit.geld)); s.arbeit.erledigt = ganz(d.arbeit.erledigt, 0, 0);
     s.kasse.offen = zahl(d.kasse.offen, 0, 0); s.kasse.zielErreicht = d.kasse.zielErreicht === true && d.kasse.ziel === zielPreis();   // ein neues Ziel gilt wieder

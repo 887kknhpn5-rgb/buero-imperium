@@ -23,13 +23,15 @@ BI.config = {
   },
 
   // Dein Weg vom Büro zum Imperium, in dieser Reihenfolge. Plätze = Etagen x 3 Abteilungen x plaetzeProAbteilung.
-  // auftrag = so viel Euro bringt ein Auftrag in diesem Gebäude, für die letzten beiden fehlt der Wert noch.
-  // Der Preis muss am Zahltag da sein, nachdem alle Löhne bezahlt sind.
+  // auftrag = so viel Euro bringt ein Auftrag dort (ohne Angabe wie im Gebäude davor). preisFaktor = so viel teurer sind Laden, Plätze und Einstellen als im Büro.
+  // look = wie es innen aussieht (siehe js/lagerhalle.js, ohne Angabe wie das Büro). kommtBald = man kann noch nicht einziehen.
   gebaeude: [
-    { id: "buero",         name: "Büro",                    etagen: 1, preis: 0,       auftrag: { von: 700, bis: 1500 } },
-    { id: "lagerhalle",    name: "Lagerhalle",              etagen: 2, preis: 100000,  auftrag: { von: 1500, bis: 3500 } },
-    { id: "stadtbuero",    name: "Bürogebäude in der Stadt", etagen: 3, preis: 300000 },
-    { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 5, preis: 3000000 }
+    { id: "buero",         name: "Büro",                    etagen: 1, preis: 0,       auftrag: { von: 700, bis: 1500 },  preisFaktor: 1 },
+    { id: "lagerhalle",    name: "Lagerhalle",              etagen: 2, preis: 100000,  auftrag: { von: 1500, bis: 3500 }, preisFaktor: 3, look: "lagerhalle" },
+    { id: "stadtbuero",    name: "Bürogebäude in der Stadt", etagen: 3, preis: 300000,  kommtBald: true },
+    { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 1000000, kommtBald: true },
+    { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 6, preis: 3000000, kommtBald: true },
+    { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 10000000, kommtBald: true }
   ],
   umzugNurVoll: true,     // true = das nächste Gebäude gibt es erst, wenn alle Plätze besetzt sind
 
@@ -40,7 +42,7 @@ BI.config = {
     geldDauer: 2          // Sekunden, das "+850 €" zu sehen ist
   },
 
-  // Plätze pro Abteilung. Besetzt ist, wer unten einen "platz" hat (0 = erster Tisch).
+  // Plätze pro Abteilung auf jeder Etage. Besetzt ist, wer unten einen "platz" hat (0 = erster Tisch).
   plaetzeProAbteilung: 4,
 
   mitarbeiter: [
@@ -70,7 +72,14 @@ BI.config = {
     namen: [["Emma", ["lang", "dutt"]], ["Sofia", ["lang", "dutt"]], ["Aylin", ["lang", "dutt"]], ["Hanna", ["lang", "dutt"]], ["Clara", ["lang", "dutt"]],
       ["Nora", ["lang", "dutt", "kurz"]], ["Jana", ["lang", "dutt"]], ["Mira", ["lang", "dutt"]], ["Ida", ["lang", "dutt"]], ["Leyla", ["lang", "dutt"]],
       ["Ben", ["kurz"]], ["Emre", ["kurz"]], ["Felix", ["kurz"]], ["Jonas", ["kurz"]], ["Malik", ["kurz"]],
-      ["Oskar", ["kurz"]], ["Paul", ["kurz"]], ["Samir", ["kurz"]], ["Theo", ["kurz"]], ["Luca", ["kurz"]]],
+      ["Oskar", ["kurz"]], ["Paul", ["kurz"]], ["Samir", ["kurz"]], ["Theo", ["kurz"]], ["Luca", ["kurz"]],
+      ["Lea", ["lang", "dutt"]], ["Marie", ["lang", "dutt"]], ["Zeynep", ["lang", "dutt"]], ["Greta", ["lang", "dutt"]], ["Alina", ["lang", "dutt"]], ["Frieda", ["lang", "dutt"]],
+      ["Yara", ["lang", "dutt"]], ["Paula", ["lang", "dutt", "kurz"]], ["Elif", ["lang", "dutt"]], ["Romy", ["lang", "dutt", "kurz"]], ["Anna", ["lang", "dutt"]], ["Lotte", ["lang", "dutt"]],
+      ["Selin", ["lang", "dutt"]], ["Vera", ["lang", "dutt", "kurz"]], ["Amina", ["lang", "dutt"]], ["Helena", ["lang", "dutt"]], ["Kim", ["lang", "dutt", "kurz"]], ["Nele", ["lang", "dutt"]],
+      ["Ella", ["lang", "dutt"]], ["Thea", ["lang", "dutt"]], ["Rosa", ["lang", "dutt"]], ["Pia", ["lang", "dutt", "kurz"]],
+      ["Finn", ["kurz"]], ["Noah", ["kurz"]], ["Can", ["kurz"]], ["Leon", ["kurz"]], ["Anton", ["kurz"]], ["Moritz", ["kurz"]], ["David", ["kurz"]], ["Yusuf", ["kurz"]],
+      ["Erik", ["kurz"]], ["Karl", ["kurz"]], ["Matteo", ["kurz"]], ["Hamza", ["kurz"]], ["Simon", ["kurz"]], ["Nils", ["kurz"]], ["Aaron", ["kurz"]], ["Kofi", ["kurz"]],
+      ["Jakob", ["kurz"]], ["Milan", ["kurz"]], ["Rafael", ["kurz"]], ["Tim", ["kurz"]], ["Viktor", ["kurz"]], ["Arda", ["kurz"]]],
     aussehen: {
       haut: ["#f1c7a5", "#e7b48e", "#dba57c", "#b97f57", "#93603f", "#6f4630"],
       haare: ["#7b3f22", "#2d2522", "#1d181a", "#c99a4e", "#a8552b", "#55555c"],
@@ -284,8 +293,11 @@ BI.config = {
   },
 
   // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
+  // leute = so viele arbeiten schon da, gebaeude = dort geht es los.
   tests: {
-    ziel:   { start: 250000, wochenProMonat: 1, umzugNurVoll: false },
+    umzug:  { start: 140000, wochenProMonat: 4, leute: 12 },
+    halle:  { start: 300000, wochenProMonat: 4, leute: 15, gebaeude: "lagerhalle" },
+    ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
     manager: { start: 100000, wochenProMonat: 1, managerAb: 1, starChance: 0.3 },
@@ -299,6 +311,7 @@ BI.config = {
   if (!t) return;
   BI.config.geld.start = t.start;
   BI.config.zeit.wochenProMonat = t.wochenProMonat;
+  BI.config.testStart = t;   // Leute und Gebäude trägt main.js ein
   if (t.umzugNurVoll === false) BI.config.umzugNurVoll = false;
   if (t.managerAb) { BI.config.manager.abLeuten = t.managerAb; BI.config.manager.starChance = t.starChance; }
   if (t.wartet) BI.config.arbeit.wartetAmAnfang = t.wartet;

@@ -23,10 +23,10 @@
     fenster.addEventListener("click", function (e) { if (e.target === fenster) fenster.close(); });
   }
 
-  // Reihenfolge wie im Büro: Abteilung für Abteilung, Platz für Platz.
+  // Reihenfolge wie im Büro: Etage für Etage, Abteilung für Abteilung, Platz für Platz.
   function reihe() {
     var abt = BI.config.abteilungen.map(function (a) { return a.id; });
-    return aktion.holen().figuren.slice().sort(function (a, b) { return abt.indexOf(a.daten.abteilung) - abt.indexOf(b.daten.abteilung) || a.daten.platz - b.daten.platz; });
+    return aktion.holen().figuren.slice().sort(function (a, b) { return BI.etagen.von(a) - BI.etagen.von(b) || abt.indexOf(a.daten.abteilung) - abt.indexOf(b.daten.abteilung) || a.daten.platz - b.daten.platz; });
   }
   function blaettern(n) { var r = reihe(); offen = r[(r.indexOf(offen) + n + r.length) % r.length]; zeigen(); }
 
@@ -47,7 +47,7 @@
     var abt = BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0];
     fenster.style.setProperty("--abteilung", abt.farbe);
     teil("titel").textContent = "Platz von " + f.daten.name;
-    teil("text").textContent = abt.name + ", Konto: " + euro.format(s.arbeit.geld);
+    teil("text").textContent = abt.name + BI.etagen.zusatz(f) + ", Konto: " + euro.format(s.arbeit.geld);
     var hinweis = teil("bonus");
     hinweis.textContent = zu ? "Erst müssen die offenen Löhne bezahlt sein." : bonusText(f);
     hinweis.classList.toggle("rot", !!zu); hinweis.classList.toggle("gold", !zu && BI.platz.voll(f));

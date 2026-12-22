@@ -43,7 +43,7 @@
         haut: eins(aus.haut), haare: eins(aus.haare), frisur: eins(name[1]), oben: "#2b3442", hemd: "#ffffff", hose: "#222b36", schuhe: "#1d1a1a", krawatte: star ? "#e0a02a" : abt.farbe };
       if (b.frisur === "kurz" && w() < 0.4) b.bart = true;
       if (w() < 0.4) b.brille = true;
-      b.lohn = Math.round(grundlohn * (star ? c().starLohn : typ(art).lohn) * (0.95 + w() * 0.1) / 50) * 50;
+      b.lohn = BI.gebaeude.preis(Math.round(grundlohn * (star ? c().starLohn : typ(art).lohn) * (0.95 + w() * 0.1) / 50) * 50);   // im größeren Gebäude teurer, wer schon da ist, behält seinen Lohn
       fertig.push(b);
     }
     return fertig;

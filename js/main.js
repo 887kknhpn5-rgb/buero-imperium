@@ -4,7 +4,7 @@
   var hinweis = document.getElementById("hinweis"), schild = document.getElementById("schild");
   var figuren = BI.figuren.erstellen(), kamera = BI.kamera.erstellen();
   var zeit = BI.zeit.erstellen(), arbeit = BI.arbeit.erstellen(figuren), kasse = BI.kasse.erstellen();
-  var raum, dichte = 1, bildMass = 0, bildAlt = 0;
+  var raeume = [], raum, dichte = 1, bildMass = 0, bildAlt = 0;
   var gewaehlt = null, unterMaus = null, tuerOffen = 0, takt = 0, hinweisZeit = 0;
 
   // ---------- Bildschirm ----------
@@ -15,9 +15,25 @@
     leinwand.width = Math.round(b * dichte);
     leinwand.height = Math.round(h * dichte);
     var quer = b > h * 1.05;
-    if (!raum || raum.quer !== quer) raum = BI.raum.bauen(quer);
+    if (!raeume.length || raum.quer !== quer) {   // ein Raum pro Etage
+      raeume = [];
+      for (var e = 0; e < BI.etagen.anzahl(); e++) raeume.push(BI.raum.bauen(quer, e));
+    }
+    raum = raeume[BI.etagen.jetzt()];
     BI.kamera.anpassen(kamera, raum, b, h);
     bildMass = 0;
+  }
+
+  // ---------- Etagen und Umzug ----------
+  function hier() { return BI.etagen.auf(figuren, BI.etagen.jetzt()); }   // wer gerade zu sehen ist
+  function etageWechseln() { waehlen(null); tuerOffen = 0; anpassen(); }
+  function einziehen() {
+    waehlen(null);
+    BI.etagen.aufbauen();
+    raeume = []; kamera.raum = null; tuerOffen = 0;
+    kasse.zielErreicht = false;   // ab jetzt wird auf das nächste Gebäude gespart
+    figuren.forEach(BI.figuren.einziehen);
+    anpassen(); tasten();
   }
 
   // Der Hintergrund wird erst neu gemalt, wenn das Zoomen kurz zur Ruhe kommt.
@@ -33,7 +49,7 @@
   function treffer(px, py) {
     var e = BI.kamera.ecke(kamera), m = BI.kamera.mass(kamera), x = e.x + px / m, y = e.y + py / m;
     var luft = Math.max(0, 22 / m - 24);   // am Handy etwas großzügiger
-    var figur = figuren.filter(function (f) {
+    var figur = hier().filter(function (f) {
       var unten = f.y + (BI.figuren.sitzt(f) ? 30 : 0);
       return f.zustand !== "draussen" && Math.abs(x - f.x) < 24 + luft && y < unten + 8 && y > unten - 138;
     }).sort(function (a, b) { return b.y - a.y; })[0];
@@ -72,6 +88,7 @@
   }
 
   function waehlen(f) {
+    if (f) BI.etagen.setzen(BI.etagen.von(f));   // sie sitzt vielleicht auf einer anderen Etage
     gewaehlt = f;
     // Am Handy begleitet die Ansicht die Person, damit das Minimenü sie nicht verdeckt.
     kamera.folgt = f && kamera.b < 560 ? f : null;
@@ -90,7 +107,8 @@
     if (was === "bezahlt") melden("Zahltag! Monat " + m.nummer + ": " + euro.format(m.einnahmen) + " eingenommen, " + euro.format(m.loehne) + " Löhne bezahlt." + (stars.length ? " Bei " + stars.join(" und ") + " bewirbt sich ein Star-Manager, nur diesen Monat!" : ""), stars.length ? 12000 : 7000);
     if (was === "offen") figuren.forEach(function (f) { BI.stimmung.aendern(f, -BI.config.zufriedenheit.lohnZuSpaet); });
     if (was === "offen") melden("Zahltag, aber das Geld reicht nicht! Verdiene bis zum nächsten Zahltag genug, sonst bist du pleite.", 9000);
-    if (was === "ziel") {
+    if (was === "ziel" && !BI.gebaeude.naechstes().kommtBald) BI.umzug.oeffnen(true);
+    else if (was === "ziel") {
       zeit.pause = true;
       BI.meldung.zeigen({ art: "ziel", titel: "Geschafft: " + BI.gebaeude.naechstes().name + "!", text: "Nach " + m.nummer + (m.nummer === 1 ? " Monat" : " Monaten") + " kannst du dir das nächste Gebäude leisten. Auf dem Konto sind " + euro.format(arbeit.geld) + ", alle Löhne sind bezahlt. Umziehen kommt bald, dein Geld bleibt dir bis dahin.",
         weiter: function () { zeit.pause = false; } });
@@ -207,25 +225,26 @@
     vorher = jetzt;
     if (raum) {
       kamera.verdecktZiel = gewaehlt && kamera.b < 560 ? document.getElementById("minimenue").offsetHeight + 10 : 0;
-      var spiel = kasse.ende || BI.laden.offen() || BI.personal.offen() || BI.managerfenster.offen() || BI.weg.offen() || BI.platzfenster.offen() || BI.einstellungen.offen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
+      var spiel = kasse.ende || BI.laden.offen() || BI.personal.offen() || BI.managerfenster.offen() || BI.weg.offen() || BI.umzug.offen() || BI.platzfenster.offen() || BI.einstellungen.offen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
       if (spiel) {
         var vorhin = arbeit.geld;
         BI.arbeit.schritt(arbeit, figuren, spiel);
         kasse.einnahmen += arbeit.geld - vorhin;
-        BI.figuren.schritt(figuren, raum, spiel);
+        raeume.forEach(function (r, e) { BI.figuren.schritt(BI.etagen.auf(figuren, e), r, spiel); });
         BI.chef.schritt(figuren, spiel);
         BI.manager.schritt(spiel);
         var gestresst = BI.stimmung.schritt(figuren, spiel);
-        if (gestresst) melden(gestresst.daten.name + " ist gestresst: " + gestresst.stapel.length + " Fälle liegen auf dem Tisch.", 6000);
+        if (gestresst) melden(gestresst.daten.name + BI.etagen.zusatz(gestresst) + (BI.etagen.anzahl() > 1 ? "," : "") + " ist gestresst: " + gestresst.stapel.length + " Fälle liegen auf dem Tisch.", 6000);
         if (BI.kasse.nachzahlen(kasse, arbeit, figuren)) melden("Geschafft! Die offenen Löhne sind bezahlt.", 6000);
         if (BI.zeit.schritt(zeit, spiel)) tagVorbei();
       }
       BI.leiste.zeigen(zeit);
+      BI.etagen.zeigen(figuren);
       BI.leiste.geldZeigen(arbeit.geld);
       BI.leiste.zielZeigen(BI.gebaeude.fortschritt(arbeit, figuren));
       BI.leiste.lohnZeigen(kasse, BI.kasse.lohnsumme(figuren), BI.kasse.tageBisZahltag(zeit));
-      var ziel = BI.figuren.tuerSollOffen(figuren, raum) ? 1 : 0;
+      var ziel = BI.figuren.tuerSollOffen(hier(), raum) ? 1 : 0;
       tuerOffen += (ziel - tuerOffen) * Math.min(1, spiel * 7);
       BI.kamera.schritt(kamera, dt);
       mausZeigen();
@@ -234,7 +253,7 @@
       ctx.clearRect(0, 0, leinwand.width, leinwand.height);
       ctx.setTransform(m, 0, 0, m, -Math.round(e.x * m), -Math.round(e.y * m));   // ganze Bildpunkte, sonst wird es unscharf
       BI.zeichnen(ctx, raum, hintergrundMass(jetzt), {
-        figuren: figuren, arbeit: arbeit, gewaehlt: gewaehlt && gewaehlt.daten.id, unterMaus: unterMaus, tuerOffen: tuerOffen, takt: takt,
+        figuren: hier(), arbeit: arbeit, gewaehlt: gewaehlt && gewaehlt.daten.id, unterMaus: unterMaus, tuerOffen: tuerOffen, takt: takt,
         lupe: Math.max(1, 0.93 / BI.kamera.mass(kamera))
       });
       if (gewaehlt) {
@@ -244,6 +263,16 @@
         BI.minimenue.zeigen(figuren, kasse.offen, zeit);
         BI.minimenue.platzieren((gewaehlt.x - e.x) * mm, (mitte - e.y) * mm, luft * mm, kamera.b, kamera.h);
       }
+    }
+  }
+
+  // Nur für Testadressen: gleich im richtigen Gebäude und mit mehr Leuten anfangen.
+  function testAufbau(t) {
+    if (t.gebaeude) BI.gebaeude.setzen(t.gebaeude);
+    for (var i = figuren.length; i < (t.leute || 0); i++) {
+      var a = BI.config.abteilungen[i % 3].id, b = BI.bewerber.liste(spiel.saat, figuren, a)[0];
+      b.platz = BI.bewerber.freierPlatz(figuren, a);
+      BI.figuren.dazu(figuren, b).warten = 1 + i * 0.7;
     }
   }
 
@@ -261,7 +290,15 @@
   });
   BI.managerfenster.starten(function () { return { figuren: figuren, arbeit: arbeit, kasse: kasse, zeit: zeit, saat: spiel.saat }; }, function (text) { speichern(); melden(text, 6000); });
   BI.platzfenster.starten(function () { return { figuren: figuren, arbeit: arbeit, kasse: kasse }; }, speichern);
-  BI.weg.starten(function () { return { figuren: figuren, arbeit: arbeit }; });
+  BI.weg.starten(function () { return { figuren: figuren, arbeit: arbeit, kasse: kasse }; });
+  BI.umzug.starten({
+    holen: function () { return { figuren: figuren, arbeit: arbeit, kasse: kasse, loehne: BI.kasse.lohnsumme(figuren), tage: BI.kasse.tageBisZahltag(zeit) }; },
+    umziehen: function () {
+      if (!BI.gebaeude.umziehen(arbeit, figuren, kasse.offen)) return false;
+      einziehen(); speichern();
+      return true;
+    }
+  });
   BI.minimenue.starten({
     reden: function (f) { BI.chef.reden(f, zeit); speichern(); },
     platz: function (f) { waehlen(null); BI.platzfenster.oeffnen(f); },
@@ -269,8 +306,10 @@
     erhoehen: function (f) { BI.chef.erhoehen(f, kasse.offen); speichern(); }
   });
   BI.einstellungen.starten(speichern, anpassen);
+  if (BI.config.testStart) testAufbau(BI.config.testStart);
   if (BI.speichern.laden(spiel)) melden("Willkommen zurück! Weiter geht's in Woche " + BI.zeit.woche(zeit) + ", Tag " + BI.zeit.tag(zeit) + "." +
     (spiel.umgezogen ? " Stühle, Tische und Lampen gehören jetzt zu den einzelnen Plätzen, deine sind schon verteilt." : ""), spiel.umgezogen ? 10000 : 5000);
+  BI.etagen.starten(etageWechseln);
   tasten();
   setInterval(speichern, BI.config.einstellungen.speichernAlle * 1000);
   // Handys schließen Seiten oft ohne Vorwarnung, deshalb auch beim Wegwischen speichern.

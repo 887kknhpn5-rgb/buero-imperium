@@ -39,7 +39,9 @@
   }
 
   // dazu(y, malen) reiht alles nach der Tiefe ein (siehe zeichnen.js).
+  // Der Manager leitet seine Abteilung auf allen Etagen, sein Pult steht auf Etage 1.
   function einreihen(g, raum, dazu, figuren, maus) {
+    if (raum.etage) return;
     BI.config.abteilungen.forEach(function (a) {
       var o = ort(raum, a), m = BI.manager.von(a.id), hell = maus.art === "manager" && maus.abt === a;
       if (!m) { dazu(o.y + 12, function () { frei(g, o.x, o.y + 12, a, BI.manager.fehlen(figuren, a.id) > 0, BI.managerfenster.star(a), hell); }); return; }
@@ -53,6 +55,7 @@
   }
 
   function sprueche(raum, blase) {
+    if (raum.etage) return;
     BI.config.abteilungen.forEach(function (a) {
       var m = BI.manager.von(a.id), o = ort(raum, a);
       if (m && m.leben.spruch) blase(m.leben.spruch, o.x, o.y - 104);
@@ -60,6 +63,7 @@
   }
 
   function treffer(raum, x, y, luft) {
+    if (raum.etage) return null;
     var a = BI.config.abteilungen.filter(function (k) {
       var o = ort(raum, k);
       return Math.abs(x - o.x) < 40 + luft && y < o.y + 16 + luft && y > o.y - (BI.manager.von(k.id) ? 100 : 38);

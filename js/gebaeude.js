@@ -1,14 +1,26 @@
-// Die Gebäude auf deinem Weg: wo du gerade bist, worauf du sparst und was dafür noch fehlt.
+// Die Gebäude auf deinem Weg: wo du gerade bist, worauf du sparst, was dafür noch fehlt und was hier alles kostet.
 (function () {
-  var stufe = 0;   // Platz in der Liste aus config.js, 0 = Büro. Ändert sich erst, wenn man umziehen kann.
+  var stufe = 0;   // Platz in der Liste aus config.js, 0 = Büro
 
   function liste() { return BI.config.gebaeude; }
   function plaetze(g) { return g.etagen * BI.config.abteilungen.length * BI.config.plaetzeProAbteilung; }
   function jetzt() { return liste()[stufe]; }
   function naechstes() { return liste()[stufe + 1] || null; }
 
-  // Was ein Auftrag hier wert ist: { von, bis }. Fehlt die Angabe, gilt die vom Gebäude davor.
-  function auftrag() { for (var i = stufe; i > 0; i--) if (liste()[i].auftrag) return liste()[i].auftrag; return liste()[0].auftrag; }
+  // Fehlt eine Angabe in config.js, gilt die vom Gebäude davor.
+  function angabe(was) { for (var i = stufe; i > 0; i--) if (liste()[i][was]) return liste()[i][was]; return liste()[0][was]; }
+
+  // Plätze werden über alle Etagen durchgezählt: 0 bis 3 = Etage 1, 4 bis 7 = Etage 2 und so weiter.
+  function proAbteilung() { return jetzt().etagen * BI.config.plaetzeProAbteilung; }
+
+  // Im größeren Gebäude ist alles teurer. Glatte Beträge, damit es gut lesbar bleibt.
+  function preis(grund) {
+    var p = grund * angabe("preisFaktor"), schritt = p < 1000 ? 50 : p < 10000 ? 100 : 500;
+    return p === grund ? grund : Math.round(p / schritt) * schritt;
+  }
+
+  // Was ein Auftrag hier wert ist: { von, bis }
+  function auftrag() { return angabe("auftrag"); }
 
   // Wie weit ist es bis zum nächsten Gebäude? null = du bist schon im letzten.
   function fortschritt(arbeit, figuren) {
@@ -19,5 +31,23 @@
       besetzt: figuren.length, plaetze: alle, voll: voll, bereit: !fehlt && voll };
   }
 
-  BI.gebaeude = { liste: liste, stufe: function () { return stufe; }, plaetze: plaetze, jetzt: jetzt, naechstes: naechstes, auftrag: auftrag, fortschritt: fortschritt };
+  // Solange noch Löhne offen sind oder das Gebäude noch nicht gebaut ist ("kommtBald" in config.js), geht es nicht.
+  function kannUmziehen(arbeit, figuren, lohnOffen) {
+    var f = fortschritt(arbeit, figuren);
+    return !!f && f.bereit && !lohnOffen && !f.gebaeude.kommtBald;
+  }
+  function umziehen(arbeit, figuren, lohnOffen) {
+    if (!kannUmziehen(arbeit, figuren, lohnOffen)) return false;
+    arbeit.geld -= naechstes().preis;
+    stufe++;
+    return true;
+  }
+
+  // Für den Spielstand. Alte Stände kennen noch kein Gebäude und bleiben im Büro.
+  function setzen(id) {
+    liste().forEach(function (g, i) { if (g.id === id) stufe = i; });
+  }
+
+  BI.gebaeude = { liste: liste, stufe: function () { return stufe; }, plaetze: plaetze, jetzt: jetzt, naechstes: naechstes, fortschritt: fortschritt,
+    proAbteilung: proAbteilung, preis: preis, auftrag: auftrag, kannUmziehen: kannUmziehen, umziehen: umziehen, setzen: setzen };
 })();

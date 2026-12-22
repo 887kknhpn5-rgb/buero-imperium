@@ -23,14 +23,14 @@
     return z;
   }
   function zeileZeigen(z, u, s, kann, gekauft) {
-    var euro = BI.leiste.euro, n = u.stufen[s] || null;
+    var euro = BI.leiste.euro, n = u.stufen[s] || null, preis = n && BI.gebaeude.preis(n.preis);
     BI.ausstattung.bild(z.bild, u.id, Math.min(s + 1, u.stufen.length));
     z.stufe.textContent = n ? "Stufe " + (s + 1) + "/" + u.stufen.length + ": " + n.name : "Voll ausgebaut: " + u.stufen[s - 1].name;
     z.wirkung.textContent = wirkung(u, n ? n.wert : u.stufen[s - 1].wert);
     z.jetzt.textContent = s && n ? " (jetzt " + prozent(u.stufen[s - 1].wert) + ")" : "";
     z.knopf.disabled = !kann;
-    z.knopf.textContent = n ? euro.format(n.preis) : "Fertig";
-    z.knopf.setAttribute("aria-label", n ? u.name + ", " + n.name + " kaufen für " + euro.format(n.preis) : u.name + " ist voll ausgebaut");
+    z.knopf.textContent = n ? euro.format(preis) : "Fertig";
+    z.knopf.setAttribute("aria-label", n ? u.name + ", " + n.name + " kaufen für " + euro.format(preis) : u.name + " ist voll ausgebaut");
     z.classList.remove("neu");
     if (gekauft) { void z.offsetWidth; z.classList.add("neu"); }
   }
@@ -66,7 +66,9 @@
   function plaetzeZeigen() {
     var plaetze = document.getElementById("laden-plaetze");
     plaetze.textContent = "";
+    var etage = -1;
     BI.platzfenster.reihe().forEach(function (f) {
+      if (BI.etagen.anzahl() > 1 && BI.etagen.von(f) !== etage) { etage = BI.etagen.von(f); neu("li", "ladenetage", plaetze).textContent = BI.etagen.name(etage); }
       var abt = BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0], n = BI.platz.erreicht(f), alle = BI.platz.alle();
       var z = neu("li", "angebot", plaetze), b = neu("canvas", "", z), t = neu("div", "", z), k;
       b.width = b.height = 168; b.setAttribute("aria-hidden", "true");
