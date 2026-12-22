@@ -65,7 +65,7 @@
     gewaehlt = f;
     // Am Handy begleitet die Ansicht die Person, damit das Minimenü sie nicht verdeckt.
     kamera.folgt = f && kamera.b < 560 ? f : null;
-    if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); BI.minimenue.zeigen(arbeit); } else BI.minimenue.schliessen();
+    if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); BI.minimenue.zeigen(arbeit, kasse.offen); } else BI.minimenue.schliessen();
   }
 
   // ---------- Zahltag ----------
@@ -73,6 +73,7 @@
     var was = BI.kasse.tagVorbei(kasse, arbeit, figuren, zeit), m = kasse.letzterMonat, euro = BI.leiste.euro;
     if (!was) return;
     if (was === "bezahlt") melden("Zahltag! Monat " + m.nummer + ": " + euro.format(m.einnahmen) + " eingenommen, " + euro.format(m.loehne) + " Löhne bezahlt.", 7000);
+    if (was === "offen") figuren.forEach(function (f) { BI.stimmung.aendern(f, -BI.config.zufriedenheit.lohnZuSpaet); });
     if (was === "offen") melden("Zahltag, aber das Geld reicht nicht! Verdiene bis zum nächsten Zahltag genug, sonst bist du pleite.", 9000);
     if (was === "ziel") {
       zeit.pause = true;
@@ -186,6 +187,8 @@
         BI.arbeit.schritt(arbeit, figuren, spiel);
         kasse.einnahmen += arbeit.geld - vorhin;
         BI.figuren.schritt(figuren, raum, spiel);
+        var gestresst = BI.stimmung.schritt(figuren, arbeit, spiel);
+        if (gestresst) melden(gestresst.daten.name + " ist gestresst: " + arbeit.wartet[gestresst.daten.abteilung] + " Fälle warten.", 6000);
         if (BI.kasse.nachzahlen(kasse, arbeit, figuren)) melden("Geschafft! Die offenen Löhne sind bezahlt.", 6000);
         if (BI.zeit.schritt(zeit, spiel)) tagVorbei();
       }
@@ -208,7 +211,7 @@
         var mm = BI.kamera.mass(kamera), mitte = gewaehlt.y - (BI.figuren.sitzt(gewaehlt) ? 25 : 55);
         // Steht Besuch daneben, rückt das Fenster weiter weg.
         var luft = gewaehlt.gespraech ? 112 : gewaehlt.zustand === "arbeitet" ? 66 : 34;
-        BI.minimenue.zeigen(arbeit);
+        BI.minimenue.zeigen(arbeit, kasse.offen);
         BI.minimenue.platzieren((gewaehlt.x - e.x) * mm, (mitte - e.y) * mm, luft * mm, kamera.b, kamera.h);
       }
     }

@@ -1,0 +1,34 @@
+// Zufriedenheit: wohin sie sich bewegt, was stresst und wie schnell jemand arbeitet.
+(function () {
+  function c() { return BI.config.zufriedenheit; }
+
+  // Der Wert, bei dem sich die Zufriedenheit auf Dauer einpendelt.
+  function grundwert(f) { return c().grundwert - (f.gestresst ? c().stressAbzug : 0); }
+
+  // Gibt zurück, wer gerade neu in Stress geraten ist (sonst null).
+  function schritt(figuren, arbeit, dt) {
+    var tage = dt / BI.config.zeit.sekundenProTag, neu = null;
+    figuren.forEach(function (f) {
+      var wartet = arbeit.wartet[f.daten.abteilung], vorher = BI.figuren.stimmung(f);
+      if (!f.gestresst && wartet >= BI.config.arbeit.stauAb) { f.gestresst = true; neu = f; }
+      else if (f.gestresst && wartet <= c().stressEndeBei) f.gestresst = false;
+      f.zufriedenheit += (grundwert(f) - f.zufriedenheit) * (1 - Math.exp(-tage * c().wandelProTag));
+      f.wechselZeit = BI.figuren.stimmung(f) === vorher ? (f.wechselZeit || 0) + dt : 0;
+    });
+    return neu;
+  }
+
+  function aendern(f, wert) { f.zufriedenheit = Math.max(0, Math.min(100, f.zufriedenheit + wert)); }
+
+  // 1 = volles Tempo. Der kleinste Wert ist die Untergrenze, langsamer wird niemand.
+  function tempo(f) { return c().tempo[BI.figuren.stimmung(f)]; }
+
+  // Kurze Erklärung für das Minimenü. Leer, wenn alles gut ist.
+  function grund(f, lohnOffen) {
+    if (lohnOffen) return "Lohn kommt zu spät";
+    if (f.gestresst) return "Stress, zu viele Fälle";
+    return BI.figuren.stimmung(f) === "gut" ? "" : "Wünscht sich mehr Lohn";
+  }
+
+  BI.stimmung = { schritt: schritt, aendern: aendern, tempo: tempo, grund: grund };
+})();

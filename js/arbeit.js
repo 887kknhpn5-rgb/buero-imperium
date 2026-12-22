@@ -20,7 +20,7 @@
         if (i) a.wartet[abt.id]--;
         f.fall = { anteil: 0 };
       }
-      f.fall.anteil += dt / abt.sekundenProFall;
+      f.fall.anteil += dt * BI.stimmung.tempo(f) / abt.sekundenProFall;
       if (f.fall.anteil < 1) return;
       f.fall = null;
       fertig(a, i, f);

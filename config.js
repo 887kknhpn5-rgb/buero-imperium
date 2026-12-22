@@ -48,7 +48,13 @@ BI.config = {
   zufriedenheit: {
     start: 75,        // 0 bis 100
     gutAb: 65,        // ab hier grüner Smiley
-    mittelAb: 35      // ab hier gelber Smiley, darunter rot
+    mittelAb: 35,     // ab hier gelber Smiley, darunter rot
+    grundwert: 40,    // dahin sinkt sie von allein
+    wandelProTag: 0.12,   // wie schnell sie sich bewegt (höher = schneller)
+    stressAbzug: 15,      // so viel tiefer sinkt sie bei Stau (Stau ab "stauAb" oben bei arbeit)
+    stressEndeBei: 4,     // erst bei so wenigen wartenden Fällen ist der Stress wieder vorbei
+    lohnZuSpaet: 25,      // so viel verlieren alle sofort, wenn am Zahltag das Geld fehlt
+    tempo: { gut: 1, mittel: 0.8, schlecht: 0.6 }   // Arbeitstempo je Smiley, langsamer wird niemand
   },
 
   figuren: {
@@ -82,6 +88,15 @@ BI.config = {
     ["Schöne neue Pflanze.", "Die ist aus Plastik.", "Und ich gieße sie seit Wochen!"]
   ],
 
+  // Worüber geredet wird, wenn einer von beiden nicht zufrieden ist.
+  gespraecheUnzufrieden: [
+    ["Hast du auch so viel auf dem Tisch?", "Frag nicht."],
+    ["Wann gab es eigentlich die letzte Lohnerhöhung?", "Lohn-was?"],
+    ["Ich brauche Urlaub.", "Du warst doch erst am Wochenende weg.", "Eben. Viel zu kurz."],
+    ["Alles gut bei dir?", "Frag mich nach Feierabend nochmal."],
+    ["Der Chef könnte ruhig mal Danke sagen.", "Oder wenigstens Hallo."]
+  ],
+
   ansicht: {
     startZoom: 1,          // 1 = das Büro füllt genau den Bildschirm
     startZoomHandy: 1.2,   // am Handy hochkant etwas näher dran
@@ -93,7 +108,8 @@ BI.config = {
   tests: {
     ziel:   { start: 17000, wochenProMonat: 1 },
     offen:  { start: 4800,  wochenProMonat: 1 },
-    pleite: { start: 1000,  wochenProMonat: 1 }
+    pleite: { start: 1000,  wochenProMonat: 1 },
+    stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }
   }
 };
 
@@ -102,4 +118,5 @@ BI.config = {
   if (!t) return;
   BI.config.geld.start = t.start;
   BI.config.zeit.wochenProMonat = t.wochenProMonat;
+  if (t.wartet) BI.config.arbeit.wartetAmAnfang = t.wartet;
 })();

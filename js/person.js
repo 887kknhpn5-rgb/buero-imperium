@@ -58,7 +58,8 @@
       neigen: (sitzt && !geste ? Math.sin(o.takt * 0.7) * 1.2 : 0) + (geste === "klingeln" ? -2.4 : 0) + (akte ? Math.sin(o.takt * 1.6) * 1.4 : 0) + (o.schaut || 0) * 2.6,
       runter: handy || akte ? 1.4 * rein : 0,
       offen: mund && Math.sin(o.takt * 14) > 0,
-      gaehnt: streckt && rein > 0.9
+      gaehnt: streckt && rein > 0.9,
+      stimmung: o.stimmung
     };
     // Sonst liegt der Kopf vor den Armen. Geht eine Hand zum Gesicht, kommt der Kopf zuerst.
     var akte = geste === "akte";
@@ -148,16 +149,20 @@
         g.fillStyle = M.mix(m.haare, haut, 0.4); g.fill();
       }
       var n = gesicht.neigen, zu = gesicht.gaehnt || takt % 4.3 < 0.13;
+      var boese = gesicht.stimmung === "schlecht" ? 1.5 : 0;   // Brauen innen nach unten
       var braue = takt % 9 > 7.8 ? 1.2 : 0, ab = gesicht.runter;
       [-3.8, 3.8].forEach(function (k) {
-        M.linie(g, [[k - 1.8 + n, y - 4 - braue], [k + 1.8 + n, y - 4.3 - braue]], 1.1, M.dunkler(m.haare, 0.1));
+        M.linie(g, [[k - 1.8 + n, y - 4 - braue + (k > 0 ? boese : 0)], [k + 1.8 + n, y - 4.3 - braue + (k < 0 ? boese : 0)]], 1.1, M.dunkler(m.haare, 0.1));
         if (zu) M.linie(g, [[k - 1.6 + n, y], [k + 1.6 + n, y]], 1, "#2a2020");
         else { M.oval(g, k + n, y, 2.1, 1.8, "#ffffff"); M.oval(g, k + n * 1.25, y + 0.1 + ab * 0.6, 1.2, 1.5, "#2a2020"); }
       });
       M.linie(g, [[n + 0.4, y + 1.5], [n + 1.3, y + 4]], 0.9, M.dunkler(haut, 0.25));
       if (gesicht.offen || gesicht.gaehnt) M.oval(g, n, y + 6.8, 2.3, gesicht.gaehnt ? 2.7 : 1.7, "#7a2f2c");
       else {
-        g.beginPath(); g.arc(n, y + 5.2, 2.8, 0.25, Math.PI - 0.25);
+        g.beginPath();
+        if (gesicht.stimmung === "schlecht") g.arc(n, y + 9, 2.8, Math.PI + 0.4, -0.4);
+        else if (gesicht.stimmung === "mittel") { g.moveTo(n - 2.4, y + 7); g.lineTo(n + 2.4, y + 7); }
+        else g.arc(n, y + 5.2, 2.8, 0.25, Math.PI - 0.25);
         g.lineWidth = 1.2; g.strokeStyle = m.bart ? "#7a3f36" : "#a4483f"; g.stroke();
       }
       if (m.brille) {
@@ -271,7 +276,7 @@
     g.beginPath(); g.arc(48, 50, 46, 0, 7); g.clip();
     g.fillStyle = M.verlauf(g, 0, 0, 0, 100, M.heller(farbe, 0.55), farbe); g.fillRect(0, 0, 100, 100);
     g.translate(48, 249); g.scale(2.45, 2.45);
-    gerade(g, m, 0, 0, { ansicht: "vorn", pose: "steht", takt: 1 });
+    gerade(g, m, 0, 0, { ansicht: "vorn", pose: "steht", takt: 1, stimmung: art });
     g.restore();
     smiley(g, 81, 80, 15, art);
   }

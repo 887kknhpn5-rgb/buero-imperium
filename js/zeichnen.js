@@ -544,7 +544,7 @@
       dazu(f.y, function () {
         BI.person.malen(g, f.daten, f.x, f.y + (sitzt ? 30 : 0), {
           pose: sitzt ? "sitzt" : f.zustand === "laeuft" ? "laeuft" : "steht", ansicht: f.ansicht, blick: f.blick, takt: f.takt,
-          beine: f.zustand === "pause", traegt: f.traegt, spricht: BI.figuren.spricht(f), schaut: f.schaut,
+          beine: f.zustand === "pause", traegt: f.traegt, stimmung: BI.figuren.stimmung(f), spricht: BI.figuren.spricht(f), schaut: f.schaut,
           geste: f.geste, gesteAnteil: f.geste ? f.gesteZeit / BI.config.gesten[f.geste] : 0
         });
       });
@@ -556,12 +556,24 @@
     figuren.forEach(function (f) {
       if (f.zustand === "draussen") return;
       var hoch = f.geste === "strecken" ? Math.sin(f.gesteZeit / BI.config.gesten.strecken * Math.PI) * 12 : 0;
-      BI.person.smiley(g, f.x, kopfY(f) - hoch + Math.sin(f.takt * 2) * 1.5, betont(f) ? 17 : 13, BI.figuren.stimmung(f));
+      var pop = f.wechselZeit < 0.8 ? Math.sin(f.wechselZeit / 0.8 * Math.PI) * 9 : 0;   // kurz größer, wenn die Laune kippt
+      var sy = kopfY(f) - hoch + Math.sin(f.takt * 2) * 1.5;
+      BI.person.smiley(g, f.x, sy, (betont(f) ? 17 : 13) + pop, BI.figuren.stimmung(f));
+      if (f.gestresst) stress(f.x, sy, f.takt);
     });
     BI.config.abteilungen.forEach(function (a) { stapelZahl(a.id, arbeit, zustand.lupe); });
     arbeit.fluege.forEach(function (w) { flug(w, zustand.lupe, figuren); });
     figuren.forEach(function (f) {
       if (BI.figuren.spricht(f)) blase(BI.figuren.satz(f), f.x, kopfY(f) - 20, zustand.lupe, raum);
+    });
+  }
+
+  // Kleine Blitze neben dem Smiley: gestresst.
+  function stress(x, y, takt) {
+    [-1, 1].forEach(function (k) {
+      var w = Math.sin(takt * 9 + k) * 1.5, px = x + k * 25 + w;
+      var p = [[px - k * 3, y - 11], [px + k * 3, y - 4], [px - k * 2, y - 1], [px + k * 4, y + 8]];
+      M.linie(g, p, 6, "#ffffff"); M.linie(g, p, 3, "#f0634f");
     });
   }
 

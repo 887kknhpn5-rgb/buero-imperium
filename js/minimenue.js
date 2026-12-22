@@ -21,7 +21,7 @@
   }
   function schliessen() { offen = null; fenster.hidden = true; }
 
-  function zeigen(arbeit) {
+  function zeigen(arbeit, lohnOffen) {
     if (!offen) return;
     var art = BI.figuren.stimmung(offen), wert = Math.round(offen.zufriedenheit);
     setzen("status", BI.figuren.text(offen));
@@ -31,7 +31,10 @@
     teil("wartezeile").hidden = abteilung === BI.config.abteilungen[0];
     setzen("wartet", wartet === 1 ? "1 Fall" : wartet + " Fälle");
     setzen("lohn", euro.format(offen.lohn) + " im Monat");
-    setzen("motivation", STIMMUNG[art]);
+    setzen("motivation", STIMMUNG[art] + ", Tempo " + Math.round(BI.stimmung.tempo(offen) * 100) + "\u00a0%");
+    var grund = BI.stimmung.grund(offen, lohnOffen);
+    teil("grundzeile").hidden = !grund;
+    setzen("grund", grund);
     if (gezeigt.wert !== wert) { gezeigt.wert = wert; teil("balken").style.width = wert + "%"; }
     if (gezeigt.art !== art) {
       gezeigt.art = art;

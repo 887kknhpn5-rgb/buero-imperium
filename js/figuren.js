@@ -20,6 +20,7 @@
         fall: null,            // woran gerade gearbeitet wird: { anteil } von 0 bis 1 (siehe arbeit.js)
         gast: null,            // wer gerade zu Besuch kommt oder da ist
         gespraech: null,       // { saetze, nummer, zeit, besuch, gastgeber }
+        gestresst: false,      // zu viele Fälle warten (siehe stimmung.js)
         schaut: 0,             // Kopf zur Seite: -1 links, 1 rechts
         takt: i * 1.7,         // für Beine, Arme und Blinzeln
         x: 0, y: 0, ansicht: "vorn", blick: 1
@@ -81,7 +82,8 @@
   // ---------- Gespräche ----------
   var letztesThema = -1;
   function redenAnfangen(besuch, gastgeber, raum) {
-    var themen = BI.config.gespraeche, n;
+    var mies = [besuch, gastgeber].some(function (f) { return stimmung(f) !== "gut"; });
+    var themen = mies && Math.random() < 0.6 ? BI.config.gespraecheUnzufrieden : BI.config.gespraeche, n;
     do { n = Math.floor(Math.random() * themen.length); } while (n === letztesThema && themen.length > 1);
     letztesThema = n;
     var g = { saetze: themen[n], nummer: 0, zeit: 0, besuch: besuch, gastgeber: gastgeber };
