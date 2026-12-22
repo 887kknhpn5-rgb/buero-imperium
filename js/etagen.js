@@ -2,6 +2,7 @@
 // Auf allen Etagen wird immer gearbeitet, auch wenn man gerade woanders hinschaut.
 (function () {
   var leiste = document.getElementById("etagen"), sicht = 0, knoepfe = [], gewechselt = null;
+  var eng = null;
 
   function anzahl() { return BI.gebaeude.jetzt().etagen; }
   function von(f) { return Math.floor(f.daten.platz / BI.config.plaetzeProAbteilung); }
@@ -13,6 +14,7 @@
     e = Math.max(0, Math.min(anzahl() - 1, e));
     if (e === sicht) return;
     sicht = e;
+    knoepfe.forEach(function (k, i) { k.knopf.setAttribute("aria-pressed", i === e); });   // sofort, nicht erst im nächsten Bild
     gewechselt();
   }
 
@@ -21,20 +23,29 @@
     leiste.textContent = ""; knoepfe = []; sicht = 0;
     leiste.hidden = anzahl() < 2;
     for (var e = anzahl() - 1; e >= 0; e--) knoepfe[e] = knopf(e);
+    groesse();
   }
+  // Am Handy ist ab fünf Etagen nur ein Knopf zu sehen, sonst verdecken sie das Büro.
+  function aufklappen(auf) { leiste.classList.toggle("auf", auf); knoepfe.forEach(function (k) { k.stand = ""; }); }
+  function groesse() { leiste.classList.toggle("klein", eng.matches && anzahl() > 4); aufklappen(false); }
   function knopf(e) {
     var k = document.createElement("button"), zahl = document.createElement("b"), leute = document.createElement("small");
     k.type = "button"; zahl.textContent = e + 1;
     k.appendChild(zahl); k.appendChild(leute); leiste.appendChild(k);
-    k.addEventListener("click", function () { setzen(e); });
+    k.addEventListener("click", function () {
+      if (leiste.classList.contains("klein")) aufklappen(e === sicht && !leiste.classList.contains("auf"));
+      setzen(e);
+    });
     return { knopf: k, leute: leute, stand: "" };
   }
 
   function zeigen(figuren) {
     if (anzahl() < 2) return;
     var alle = BI.config.abteilungen.length * BI.config.plaetzeProAbteilung, frei = BI.manager.unbesetzt(figuren);
+    var klein = leiste.classList.contains("klein"), rot = false;
     knoepfe.forEach(function (k, e) {
       var hier = auf(figuren, e), stress = hier.some(function (f) { return f.gestresst; }), ohne = frei.filter(function (p) { return p.etage === e; }).length, stand = [hier.length, stress, ohne, e === sicht].join();
+      rot = rot || stress;
       if (k.stand === stand) return;
       k.stand = stand;
       k.leute.textContent = hier.length + "/" + alle;
@@ -42,13 +53,19 @@
       if (ohne) k.knopf.dataset.manager = "M"; else delete k.knopf.dataset.manager;   // hier könnte noch ein Manager stehen
       k.knopf.title = ohne ? (ohne === 1 ? "Hier fehlt 1 Manager" : "Hier fehlen " + ohne + " Manager") : "";
       k.knopf.setAttribute("aria-pressed", e === sicht);
+      if (e === sicht && leiste.scrollHeight > leiste.clientHeight) leiste.scrollTop = k.knopf.offsetTop - (leiste.clientHeight - k.knopf.offsetHeight) / 2;   // viele Etagen, kleiner Bildschirm
       k.knopf.setAttribute("aria-label", name(e) + ", " + hier.length + " von " + alle + " Plätzen besetzt" + (stress ? ", hier ist jemand gestresst" : "") + (ohne ? ", " + k.knopf.title : ""));
+      if (klein && e === sicht) k.knopf.setAttribute("aria-expanded", leiste.classList.contains("auf")); else k.knopf.removeAttribute("aria-expanded");
     });
+    leiste.classList.toggle("anderswo", rot);
   }
 
   // wechsel() wird gerufen, sobald eine andere Etage zu sehen sein soll.
   function starten(wechsel) {
     gewechselt = wechsel;
+    eng = window.matchMedia("(max-width: 859px), (max-height: 520px)");
+    eng.addEventListener("change", groesse);
+    document.getElementById("buero").addEventListener("pointerdown", function () { if (leiste.classList.contains("auf")) aufklappen(false); });
     aufbauen();
     document.addEventListener("keydown", function (e) {
       if (BI.werkzeug.fensterOffen() || (e.key !== "PageUp" && e.key !== "PageDown")) return;

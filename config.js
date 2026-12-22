@@ -31,7 +31,9 @@ BI.config = {
     { id: "stadtbuero",    name: "Bürogebäude in der Stadt", kurz: "Bürogebäude", etagen: 3, preis: 300000,  auftrag: { von: 6000, bis: 9000 }, preisFaktor: 14, platzFaktor: 5, lohnFaktor: 3, look: "stadtbuero" },
     { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 1000000, auftrag: { von: 10000, bis: 16000 }, preisFaktor: 28, platzFaktor: 6.25, lohnFaktor: 5, look: "campus" },
     { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 6, preis: 3000000, auftrag: { von: 14000, bis: 22000 }, preisFaktor: 40, platzFaktor: 6, lohnFaktor: 9, look: "wolkenkratzer" },
-    { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 10000000, kommtBald: true }
+    { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 10000000, auftrag: { von: 25000, bis: 40000 }, preisFaktor: 58, platzFaktor: 6, lohnFaktor: 16, look: "megatower" },
+    // Das Finale. mindestStufe: So weit muss vorher jeder Arbeitsplatz ausgebaut sein.
+    { id: "ring",          name: "Imperium-Ring",           etagen: 20, preis: 50000000, mindestStufe: 4, kommtBald: true }
   ],
   umzugNurVoll: true,     // true = das nächste Gebäude gibt es erst, wenn alle Plätze besetzt sind
 
@@ -312,6 +314,8 @@ BI.config = {
     campus: { start: 8000000, wochenProMonat: 4, leute: 39, gebaeude: "campus" },
     umzug4: { start: 4500000, wochenProMonat: 4, leute: 48, gebaeude: "campus" },
     turm:   { start: 20000000, wochenProMonat: 4, leute: 52, gebaeude: "wolkenkratzer" },
+    umzug5: { start: 14000000, wochenProMonat: 4, leute: 72, gebaeude: "wolkenkratzer" },
+    mega:   { start: 60000000, wochenProMonat: 4, leute: 78, gebaeude: "megatower" },
     max:    { start: 100000000, wochenProMonat: 4, leute: 72, gebaeude: "wolkenkratzer", voll: true },
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },

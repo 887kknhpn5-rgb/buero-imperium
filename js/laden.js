@@ -33,9 +33,9 @@
     if (gekauft) { void z.offsetWidth; z.classList.add("neu"); }
   }
 
-  // holen() gibt { figuren, arbeit, kasse, loehne, tage } zurück, kaufen(id) erledigt den Kauf.
-  function starten(holen, kaufen) {
-    aktion = { holen: holen, kaufen: kaufen };
+  // holen() gibt { figuren, arbeit, kasse, loehne, tage } zurück, kaufen(id) und etageKaufen(leute) erledigen den Kauf.
+  function starten(holen, kaufen, etageKaufen) {
+    aktion = { holen: holen, kaufen: kaufen, etageKaufen: etageKaufen };
     BI.config.upgrades.forEach(function (u) { zeilen[u.id] = zeile(liste, u, function () { aktion.kaufen(u.id); zeigen(u.id); }); });
     document.getElementById("shop").addEventListener("click", function () { oeffnen(); });
     BI.werkzeug.schliessbar(fenster, document.getElementById("laden-zu"));
@@ -55,16 +55,16 @@
     warnung.textContent = offen ? "Erst müssen die offenen Löhne bezahlt sein." : "Löhne in " + (stand.tage === 1 ? "1 Tag: " : stand.tage + " Tagen: ") + euro.format(stand.loehne);
     warnung.classList.toggle("rot", !!offen);
     BI.config.upgrades.forEach(function (u) { zeileZeigen(zeilen[u.id], u, BI.upgrades.stufe(u.id), BI.upgrades.kannKaufen(u.id, stand.arbeit, offen), gekauft === u.id); });
-    plaetzeZeigen();
+    plaetzeZeigen(stand);
   }
 
   // Darunter: jeder Arbeitsplatz mit seinem Ausbau.
-  function plaetzeZeigen() {
+  function plaetzeZeigen(stand) {
     var plaetze = document.getElementById("laden-plaetze");
     plaetze.textContent = "";
     var etage = -1;
     BI.platzfenster.reihe().forEach(function (f) {
-      if (BI.etagen.anzahl() > 1 && BI.etagen.von(f) !== etage) { etage = BI.etagen.von(f); neu("li", "ladenetage", plaetze).textContent = BI.etagen.name(etage); }
+      if (BI.etagen.anzahl() > 1 && BI.etagen.von(f) !== etage) { etage = BI.etagen.von(f); etageZeigen(neu("li", "ladenetage", plaetze), etage, stand); }
       var abt = BI.werkzeug.abteilung(f.daten.abteilung), n = BI.platz.erreicht(f), alle = BI.platz.alle();
       var z = neu("li", "angebot", plaetze), b = neu("canvas", "", z), t = neu("div", "", z), k;
       b.width = b.height = 168; b.setAttribute("aria-hidden", "true");
@@ -75,6 +75,17 @@
       k = neu("button", "", z, "Ansehen"); k.type = "button"; k.setAttribute("aria-label", "Platz von " + f.daten.name + " ansehen");
       k.addEventListener("click", function () { fenster.close(); BI.platzfenster.oeffnen(f); });
     });
+  }
+
+  // Über jeder Etage: ihr Name und ein Knopf, der alle Plätze dort auf einmal verbessert.
+  function etageZeigen(z, e, stand) {
+    var leute = BI.etagen.auf(stand.figuren, e), p = BI.platz.etagenPaket(leute);
+    neu("span", "", z, BI.etagen.name(e));
+    if (!p) { neu("span", "", z, "★ Voll ausgebaut"); return; }
+    var k = neu("button", "", z, (p.plaetze.length === 1 ? "1 Platz" : p.plaetze.length + " Plätze") + " auf Stufe " + p.stufe + ": " + BI.leiste.euro.format(p.preis));
+    k.type = "button"; k.disabled = !!stand.kasse.offen || stand.arbeit.geld < p.preis;
+    k.setAttribute("aria-label", BI.etagen.name(e) + ", " + k.textContent);
+    k.addEventListener("click", function () { aktion.etageKaufen(leute); zeigen(); });
   }
 
   BI.laden = { starten: starten, oeffnen: oeffnen, zeile: zeile, zeileZeigen: zeileZeigen };

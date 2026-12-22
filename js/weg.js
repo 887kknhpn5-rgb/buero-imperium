@@ -88,8 +88,21 @@
     M.oval(g, 2, -285, 14, 7.5, "#d9583b"); M.oval(g, 9, -286, 6.5, 5, "#cdeaf5"); M.vieleck(g, [[-8, -288], [-32, -291], [-32, -288], [-8, -282]], "#d9583b"); M.kasten(g, -34, -297, 3, 10, 1, "#b8433a");
     M.linie(g, [[-6, -274], [12, -274]], 1.8, "#2b3a42"); M.linie(g, [[2, -293], [2, -297]], 2, "#2b3a42"); M.linie(g, [[-24, -297], [28, -297]], 2, "#2b3a42");
   };
+  // Das Finale: ein riesiger Ring aus Glas mitten im Park, schräg von oben gesehen.
+  malen.ring = function (g) {
+    function band(y, aussen, innen, farbe) {
+      g.beginPath(); g.ellipse(0, y, aussen, aussen * 0.44, 0, 0, Math.PI * 2); g.ellipse(0, y, innen, innen * 0.44, 0, 0, Math.PI * 2, true); g.fillStyle = farbe; g.fill();
+    }
+    M.oval(g, 0, -28, 70, 34, "#6fb56a"); M.oval(g, 0, -28, 64, 29, "#8bcf7d");
+    for (var y = -28; y > -46; y--) band(y, 60, 37, (-y - 28) % 6 < 2 ? "#f3f7f6" : "#5fb0cf");   // drei Glasbänder übereinander
+    band(-47, 62, 35, "#e8c55a"); band(-49, 61, 36, "#fbfdfc"); band(-49, 52, 45, "#c4d8dc");
+    M.oval(g, 0, -41, 33, 11, "#8bcf7d"); M.oval(g, 6, -39, 13, 4.5, "#6cc0e0"); M.oval(g, 3, -40, 5, 1.2, "#d3f0fa");
+    baum(g, -16, -38, 7); baum(g, -5, -45, 5); baum(g, 22, -43, 6);
+    M.kasten(g, -11, -17, 22, 14, 2, "#ffe9a3"); M.kasten(g, -0.7, -17, 1.4, 14, 0, "#173743"); M.kasten(g, -14, -20, 28, 4, 1, "#e8c55a");
+    baum(g, -58, 2, 9); baum(g, -40, 6, 7); baum(g, 41, 6, 8); baum(g, 60, 1, 9);
+  };
   // Wie hoch die Bilder sind, damit am Handy genug Platz bleibt.
-  var HOCH = { buero: 54, lagerhalle: 84, stadtbuero: 134, campus: 96, wolkenkratzer: 246, megatower: 300 };
+  var HOCH = { buero: 54, lagerhalle: 84, stadtbuero: 134, campus: 96, wolkenkratzer: 246, megatower: 300, ring: 84 };
   function hoehe(b) { return HOCH[b.id] || Math.min(190, 20 + b.etagen * 28); }
 
   // Für Gebäude, die später nur in config.js dazukommen: ein schlichtes Haus mit so vielen Reihen wie Etagen.
@@ -239,6 +252,7 @@
       neu("span", "", neu("div", "sparbalken", k)).style.transform = "scaleX(" + f.anteil.toFixed(3) + ")";
       neu("p", f.fehlt ? "" : "fertig", k, f.fehlt ? "Noch " + euro.format(f.fehlt) : "✓ Genug gespart");
       if (BI.config.umzugNurVoll) neu("p", f.voll ? "fertig" : "", k, (f.voll ? "✓ " : "") + f.besetzt + " von " + f.plaetze + " Plätzen besetzt");
+      if (b.mindestStufe) neu("p", f.ausgebaut >= f.plaetze ? "fertig" : "", k, (f.ausgebaut >= f.plaetze ? "✓ " : "") + f.ausgebaut + " von " + f.plaetze + " Plätzen überall ab Stufe " + b.mindestStufe);
       if (!f.bereit) return;
       if (b.kommtBald) { neu("p", "leise", k, "Umziehen kommt bald."); return; }
       if (s.kasse.offen) { neu("p", "leise", k, "Erst müssen die offenen Löhne bezahlt sein."); return; }
