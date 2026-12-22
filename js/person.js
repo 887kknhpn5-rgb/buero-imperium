@@ -51,6 +51,7 @@
     var streckt = geste === "strecken", telefon = geste === "telefon", handy = geste === "handy", denkt = geste === "denken";
     var trinkt = geste === "trinken" || (o.pose === "sitzt" && o.traegt === "flasche" && !o.spricht && o.takt % 5 > 3);
     var mund = o.spricht || (telefon && Math.sin(o.takt * 0.9) > -0.3);
+    var akte = geste === "akte";
     var gesicht = {
       neigen: (sitzt && !geste ? Math.sin(o.takt * 0.7) * 1.2 : 0) + (geste === "klingeln" ? -2.4 : 0) + (akte ? Math.sin(o.takt * 1.6) * 1.4 : 0) + (o.schaut || 0) * 2.6,
       runter: handy || akte ? 1.4 * rein : 0,
@@ -59,7 +60,6 @@
       stimmung: o.stimmung
     };
     // Sonst liegt der Kopf vor den Armen. Geht eine Hand zum Gesicht, kommt der Kopf zuerst.
-    var akte = geste === "akte";
     var kopfZuerst = streckt || telefon || denkt || trinkt;
     if (kopfZuerst) kopf(g, m, o.takt, hinten, gesicht);
     [-1, 1].forEach(function (k) {
