@@ -32,9 +32,9 @@
 
   function zeigen(figuren) {
     if (anzahl() < 2) return;
-    var alle = BI.config.abteilungen.length * BI.config.plaetzeProAbteilung;
+    var alle = BI.config.abteilungen.length * BI.config.plaetzeProAbteilung, frei = BI.manager.unbesetzt(figuren);
     knoepfe.forEach(function (k, e) {
-      var hier = auf(figuren, e), stress = hier.some(function (f) { return f.gestresst; }), ohne = BI.manager.unbesetzt(figuren).filter(function (p) { return p.etage === e; }).length, stand = [hier.length, stress, ohne, e === sicht].join();
+      var hier = auf(figuren, e), stress = hier.some(function (f) { return f.gestresst; }), ohne = frei.filter(function (p) { return p.etage === e; }).length, stand = [hier.length, stress, ohne, e === sicht].join();
       if (k.stand === stand) return;
       k.stand = stand;
       k.leute.textContent = hier.length + "/" + alle;

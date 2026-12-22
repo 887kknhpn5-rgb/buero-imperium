@@ -30,7 +30,7 @@ BI.config = {
     { id: "lagerhalle",    name: "Lagerhalle",              etagen: 2, preis: 100000,  auftrag: { von: 1500, bis: 3500 }, preisFaktor: 3.6, lohnFaktor: 1.2, look: "lagerhalle" },
     { id: "stadtbuero",    name: "Bürogebäude in der Stadt", kurz: "Bürogebäude", etagen: 3, preis: 300000,  auftrag: { von: 6000, bis: 9000 }, preisFaktor: 14, platzFaktor: 5, lohnFaktor: 3, look: "stadtbuero" },
     { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 1000000, auftrag: { von: 10000, bis: 16000 }, preisFaktor: 28, platzFaktor: 6.25, lohnFaktor: 5, look: "campus" },
-    { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 6, preis: 3000000, kommtBald: true },
+    { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 6, preis: 3000000, auftrag: { von: 14000, bis: 22000 }, preisFaktor: 40, platzFaktor: 6, lohnFaktor: 9, look: "wolkenkratzer" },
     { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 10000000, kommtBald: true }
   ],
   umzugNurVoll: true,     // true = das nächste Gebäude gibt es erst, wenn alle Plätze besetzt sind
@@ -309,6 +309,8 @@ BI.config = {
     stadt:  { start: 2000000, wochenProMonat: 4, leute: 27, gebaeude: "stadtbuero" },
     umzug3: { start: 1500000, wochenProMonat: 4, leute: 36, gebaeude: "stadtbuero" },
     campus: { start: 8000000, wochenProMonat: 4, leute: 39, gebaeude: "campus" },
+    umzug4: { start: 4500000, wochenProMonat: 4, leute: 48, gebaeude: "campus" },
+    turm:   { start: 20000000, wochenProMonat: 4, leute: 52, gebaeude: "wolkenkratzer" },
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
