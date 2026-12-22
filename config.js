@@ -23,7 +23,7 @@ BI.config = {
   },
 
   // Dein Weg vom Büro zum Imperium, in dieser Reihenfolge. Plätze = Etagen x 3 Abteilungen x plaetzeProAbteilung.
-  // auftrag = so viel Euro bringt ein Auftrag dort (ohne Angabe wie im Gebäude davor). preisFaktor = so viel teurer sind Laden, Ausstattung und Manager als im Büro. platzFaktor = dasselbe für neue Arbeitsplätze (ohne Angabe gilt preisFaktor). lohnFaktor = so viel mehr Lohn verlangen die Leute dort.
+  // auftrag = so viel Euro bringt ein Auftrag dort (ohne Angabe wie im Gebäude davor). preisFaktor = so viel teurer sind Laden und Ausstattung als im Büro. Der Lohn der Manager richtet sich nach dem Auftragswert. platzFaktor = dasselbe für neue Arbeitsplätze (ohne Angabe gilt preisFaktor). lohnFaktor = so viel mehr Lohn verlangen die Leute dort.
   // look = wie es innen aussieht (siehe js/lagerhalle.js, js/stadtbuero.js und js/campus.js, ohne Angabe wie das Büro). kommtBald = man kann noch nicht einziehen.
   gebaeude: [
     { id: "buero",         name: "Büro",                    etagen: 1, preis: 0,       auftrag: { von: 700, bis: 1500 },  preisFaktor: 1, lohnFaktor: 1 },
@@ -208,32 +208,32 @@ BI.config = {
     finance:   { chance: 0.2, mehr: 0.5 }
   },
 
-  // Manager: höchstens einer pro Abteilung, mit eigenem Platz. Wirkt auf alle in seiner Abteilung, 1 = keine Wirkung.
+  // Manager: auf jeder Etage höchstens einer pro Abteilung, mit eigenem Platz. Wirkt auf seine Abteilung auf dieser Etage, 1 = keine Wirkung.
   // tempo 1.25 = 25 % schneller, sinken = wie schnell die Laune sinkt, pause = wie lange Pausen dauern, ausstattung = Preis für PC, Lampe, Stuhl und Tisch.
-  // lohn = Vielfaches vom Lohn der ersten Person in der Abteilung.
+  // lohn = Vielfaches vom Lohn der ersten Person in der Abteilung, in größeren Gebäuden so viel mehr, wie dort die Aufträge mehr bringen.
   manager: {
-    abLeuten: 3,          // so viele Leute braucht die Abteilung, vorher bewirbt sich niemand
+    abLeuten: 3,          // so viele Leute braucht die Abteilung auf der Etage, vorher bewirbt sich niemand
     bewerber: 2,          // so viele stehen jeden Monat zur Wahl
-    starChance: 0.03,     // wie oft ein Bewerber ein Star ist: zwei Vorteile, kein Nachteil
-    starLohn: 3.2,
+    starChance: 0.03,     // wie oft ein Bewerber ein Star ist: zwei Vorteile, kein Nachteil. Wird durch die Zahl der Etagen geteilt.
+    starLohn: 2.4,
     typen: [
-      { id: "antreiber", name: "Antreiber", lohn: 1.7,
+      { id: "antreiber", name: "Antreiber", lohn: 1.2,
         vorteil: { art: "tempo", wert: 1.25, text: "Alle arbeiten 25 % schneller" },
         nachteil: { art: "sinken", wert: 1.25, text: "Laune sinkt 25 % schneller" },
         sprueche: ["Zack, zack, der Kunde wartet!", "Das geht noch schneller!", "Wer ist heute Nummer eins?"] },
-      { id: "kumpel", name: "Kumpeltyp", lohn: 1.5,
+      { id: "kumpel", name: "Kumpeltyp", lohn: 1,
         vorteil: { art: "sinken", wert: 0.3, text: "Laune sinkt 70 % langsamer" },
         nachteil: { art: "pause", wert: 1.6, text: "Pausen dauern 60 % länger" },
         sprueche: ["Alles gut bei euch?", "Macht ruhig mal Pause.", "Wer hat Lust auf Pizza?"] },
-      { id: "sparfuchs", name: "Sparfuchs", lohn: 1.5,
+      { id: "sparfuchs", name: "Sparfuchs", lohn: 0.9,
         vorteil: { art: "ausstattung", wert: 0.8, text: "Ausstattung hier 20 % billiger" },
         nachteil: { art: "tempo", wert: 0.92, text: "Alle arbeiten 8 % langsamer" },
         sprueche: ["Da geht noch Rabatt!", "Licht aus, wenn ihr geht!", "Brauchen wir das wirklich?"] }
     ],
     starSprueche: ["Wir schreiben hier Geschichte.", "So macht man das!", "Ihr seid spitze, Leute!"],
     spruchAlle: [14, 30],   // Sekunden zwischen zwei Sprüchen, von bis
-    namen: [["Frau Berger", ["lang", "dutt"]], ["Frau Yılmaz", ["lang", "dutt"]], ["Frau Sommer", ["lang", "dutt", "kurz"]], ["Frau Novak", ["lang", "dutt"]], ["Frau Okafor", ["dutt", "kurz"]], ["Frau Lindner", ["lang", "dutt"]],
-      ["Herr Vogt", ["kurz"]], ["Herr Demir", ["kurz"]], ["Herr Krause", ["kurz"]], ["Herr Rossi", ["kurz"]], ["Herr Mensah", ["kurz"]], ["Herr Falk", ["kurz"]]]
+    // Jeder Name kommt als Frau und als Herr vor.
+    nachnamen: ["Berger", "Yılmaz", "Sommer", "Novak", "Okafor", "Lindner", "Vogt", "Demir", "Krause", "Rossi", "Mensah", "Falk", "Brandt", "Kaya", "Winter", "Petrov", "Diallo", "Keller", "Ahrens", "Öztürk", "Seidel", "Horvat", "Osei", "Lorenz", "Haas", "Aydın", "Roth", "Moreau", "Tanaka", "Engel", "Busch", "Şahin", "Frank", "Silva", "Nguyen", "Marten", "Kuhn", "Arslan", "Stein", "Costa", "Adeyemi", "Pohl", "Reuter", "Popescu", "Wolff"]
   },
 
   figuren: {

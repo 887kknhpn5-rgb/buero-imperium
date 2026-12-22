@@ -25,6 +25,12 @@
   function lohn(grund) { return Math.round(grund * angabe("lohnFaktor") / 10) * 10; }
   function lohnNachUmzug(f) { var n = naechstes(); return n && n.lohnFaktor ? Math.round(f.lohn * n.lohnFaktor / angabe("lohnFaktor") / 10) * 10 : f.lohn; }
 
+  // Manager werden im selben Maß teurer, wie die Aufträge mehr bringen. So lohnen sie sich in jedem Gebäude gleich gut.
+  function managerlohn(grund) {
+    function mitte(a) { return a.von + (a.bis - a.von) / (BI.config.geld.kleineHaeufiger + 1); }
+    return Math.round(grund * mitte(auftrag()) / mitte(liste()[0].auftrag) / 50) * 50;
+  }
+
   // Was ein Auftrag hier wert ist: { von, bis }
   function auftrag() { return angabe("auftrag"); }
 
@@ -56,5 +62,5 @@
   }
 
   BI.gebaeude = { liste: liste, stufe: function () { return stufe; }, plaetze: plaetze, jetzt: jetzt, naechstes: naechstes, fortschritt: fortschritt,
-    proAbteilung: proAbteilung, preis: preis, platzpreis: platzpreis, lohn: lohn, lohnNachUmzug: lohnNachUmzug, auftrag: auftrag, kannUmziehen: kannUmziehen, umziehen: umziehen, setzen: setzen };
+    proAbteilung: proAbteilung, preis: preis, platzpreis: platzpreis, lohn: lohn, managerlohn: managerlohn, lohnNachUmzug: lohnNachUmzug, auftrag: auftrag, kannUmziehen: kannUmziehen, umziehen: umziehen, setzen: setzen };
 })();

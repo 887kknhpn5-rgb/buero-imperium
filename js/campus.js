@@ -203,7 +203,7 @@
     }
     stuetze(g, r.halle.x, r); stuetze(g, r.chef.x, r);
     BI.config.abteilungen.forEach(function (k) { W.teppich(r.zonen[k.id], k.farbe); });
-    if (a !== "atrium") park(g, r);
+    if (a !== "atrium") M.umPulte(g, r, 785, HOLZ, function () { park(g, r); });
     else if (r.quer) { fahrraeder(g, 525, 838); hecke(g, 110, 838, 150); hecke(g, 1035, 838, 170); hecke(g, 1465, 838, 130); }
   }
 

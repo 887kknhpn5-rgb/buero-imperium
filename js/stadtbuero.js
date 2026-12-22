@@ -171,7 +171,7 @@
     }
     saeule(g, r.halle.x, r); saeule(g, r.chef.x, r);
     BI.config.abteilungen.forEach(function (k) { W.teppich(r.zonen[k.id], k.farbe); });
-    if (a !== "empfang") aussicht(g, r);
+    if (a !== "empfang") M.umPulte(g, r, 788, "#2b3f4c", function () { aussicht(g, r); });
     else if (r.quer) { bulle(g, 525, 842); hecke(g, 110, 838, 150); hecke(g, 1035, 838, 170); hecke(g, 1465, 838, 130); }
   }
 
