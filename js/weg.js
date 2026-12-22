@@ -203,6 +203,7 @@
       var li = neu("li", i === hier ? "hier" : i === hier + 1 ? "ziel" : i > hier ? "spaeter" : "", stationen), k = neu("div", "station", li);
       neu("h3", "", k, b.name);
       neu("p", "", k, b.etagen + (b.etagen === 1 ? "\u00a0Etage, " : "\u00a0Etagen, ") + BI.gebaeude.plaetze(b) + "\u00a0Plätze");
+      if (b.auftrag) neu("p", "", k, "Pro Auftrag " + b.auftrag.von.toLocaleString("de-DE") + " bis " + euro.format(b.auftrag.bis).replace(/\s/g, "\u00a0"));
       if (i <= hier) { neu("p", "marke", k, i === hier ? "Du bist hier" : "Geschafft"); return; }
       neu("p", "preis", k, euro.format(b.preis));
       if (i > hier + 1) { neu("p", "leise", k, "Kommt nach: " + BI.gebaeude.liste()[i - 1].name); return; }

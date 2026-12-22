@@ -24,7 +24,8 @@
       aufTisch: { papier: "", flasche: 0, tasse: 0, snack: 0 },   // was am Platz abgestellt ist (Zahl = Schlucke oder Bissen)
       trinkt: "flasche",     // was bei der Geste "trinken" in der Hand ist
       geste: "", gesteZeit: 0, gesteWarten: zufall(1, 3),
-      fall: null,            // woran gerade gearbeitet wird: { anteil } von 0 bis 1 (siehe arbeit.js)
+      stapel: [],            // die wartenden Fälle auf dem eigenen Tisch (siehe arbeit.js)
+      fall: null,            // woran gerade gearbeitet wird: { anteil, wert }, anteil von 0 bis 1 (siehe arbeit.js)
       gast: null,            // wer gerade zu Besuch kommt oder da ist
       gespraech: null,       // { saetze, nummer, zeit, besuch, gastgeber }
       gestresst: false,      // zu viele Fälle warten (siehe stimmung.js)

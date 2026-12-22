@@ -7,6 +7,9 @@
   function jetzt() { return liste()[stufe]; }
   function naechstes() { return liste()[stufe + 1] || null; }
 
+  // Was ein Auftrag hier wert ist: { von, bis }. Fehlt die Angabe, gilt die vom Gebäude davor.
+  function auftrag() { for (var i = stufe; i > 0; i--) if (liste()[i].auftrag) return liste()[i].auftrag; return liste()[0].auftrag; }
+
   // Wie weit ist es bis zum nächsten Gebäude? null = du bist schon im letzten.
   function fortschritt(arbeit, figuren) {
     var n = naechstes(), alle = plaetze(jetzt());
@@ -16,5 +19,5 @@
       besetzt: figuren.length, plaetze: alle, voll: voll, bereit: !fehlt && voll };
   }
 
-  BI.gebaeude = { liste: liste, stufe: function () { return stufe; }, plaetze: plaetze, jetzt: jetzt, naechstes: naechstes, fortschritt: fortschritt };
+  BI.gebaeude = { liste: liste, stufe: function () { return stufe; }, plaetze: plaetze, jetzt: jetzt, naechstes: naechstes, auftrag: auftrag, fortschritt: fortschritt };
 })();
