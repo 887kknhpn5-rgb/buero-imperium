@@ -30,6 +30,7 @@
   function einziehen() {
     waehlen(null);
     BI.etagen.aufbauen();
+    BI.statistik.einzug(BI.gebaeude.jetzt().id, zeit.tage);
     raeume = []; kamera.raum = null; tuerOffen = 0;
     kasse.zielErreicht = false;   // ab jetzt wird auf das nächste Gebäude gespart
     figuren.forEach(BI.figuren.einziehen);
@@ -220,10 +221,12 @@
       kamera.verdecktZiel = gewaehlt && kamera.b < 560 ? document.getElementById("minimenue").offsetHeight + 10 : 0;
       var spiel = kasse.ende || BI.werkzeug.fensterOffen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
+      if (!zeit.pause && !kasse.ende) BI.statistik.spielzeit(dt);
       if (spiel) {
         var vorhin = arbeit.geld;
         BI.arbeit.schritt(arbeit, figuren, spiel);
         kasse.einnahmen += arbeit.geld - vorhin;
+        BI.statistik.verdient(arbeit.geld - vorhin);
         raeume.forEach(function (r, e) { BI.figuren.schritt(BI.etagen.auf(figuren, e), r, spiel); });
         BI.chef.schritt(figuren, spiel);
         BI.manager.schritt(spiel);
