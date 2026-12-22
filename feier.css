@@ -1,0 +1,20 @@
+/* Fenster der Abschlussfeier, ergänzt .laden aus style.css */
+.feierfenster { width: min(680px, 94vw); border-top: 6px solid #ffd75e; }
+.feierfenster canvas { display: block; width: 100%; height: min(330px, 38vh); }
+.feierfenster h2 { margin: 16px 20px 0; font-size: 28px; color: #ffd75e; text-align: center; }
+.feierfenster > p { margin: 8px 20px 0; font-size: 16px; line-height: 1.4; text-align: center; }
+.feierfenster .ladenteil { padding: 14px 18px 0; }
+.kacheln { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 12px 14px 0; }
+.kacheln > div:not([hidden]) { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0; padding: 10px 12px; border-radius: 14px; background: #12262e; }
+.kacheln dt { font-size: 14px; }
+.kacheln dd { font-size: 18px; font-weight: 800; overflow-wrap: anywhere; text-align: left; font-variant-numeric: tabular-nums; }
+#feier-weg ol { display: grid; gap: 4px; margin: 8px 18px 0; padding: 0; list-style: none; font-size: 15px; }
+#feier-weg li { display: flex; justify-content: space-between; gap: 12px; }
+#feier-weg li span:last-child { color: #c7d8de; font-variant-numeric: tabular-nums; }
+.feierfenster .knoepfe { position: sticky; bottom: 0; margin: 10px 0 0; padding: 10px 20px 16px; background: #1d3a45; }
+@media (max-width: 559px) {
+  .kacheln { grid-template-columns: 1fr 1fr; }
+  .kacheln dd { font-size: 17px; }
+  .feierfenster canvas { height: 32vh; }
+}
+@media (max-height: 420px) { .feierfenster canvas { height: 46vh; } }

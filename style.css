@@ -172,9 +172,11 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .etagen b { display: block; font-size: 19px; }
 .etagen small { font-size: 12px; font-variant-numeric: tabular-nums; }
 .etagen [aria-pressed=true] { background: #ffd75e; color: #1d3a45; }
+.etagen.viele:not(.klein) { grid-template-columns: repeat(2, 48px); }
 /* Viele Etagen auf kleinem Bildschirm: nur die Etage, auf der du bist. Antippen klappt alle auf. */
 .etagen.klein:not(.auf) button:not([aria-pressed=true]) { display: none; }
 .etagen.klein.auf { grid-template-columns: repeat(2, 48px); }
+.etagen.klein.viele.auf { grid-template-columns: repeat(4, 48px); }
 .etagen.klein [aria-pressed=true] b::after { content: ""; display: inline-block; margin-left: 3px; vertical-align: 3px; border: 4px solid transparent; border-top: 6px solid #1d3a45; border-bottom: 0; }
 .etagen.klein.auf [aria-pressed=true] b::after { transform: rotate(180deg); }
 .etagen.klein.anderswo:not(.auf) [aria-pressed=true]::after, .etagen .stress::after { content: ""; position: absolute; right: 1px; top: 1px; width: 13px; height: 13px; border-radius: 50%; background: #f0634f; border: 2px solid #fff; }
@@ -256,6 +258,7 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .minimenue { padding: 8px 12px; font-size: 14px; }
   .etagen button { height: 44px; }
   .etagen.klein.auf { grid-template-columns: repeat(5, 48px); }
+  .etagen.klein.viele.auf { grid-template-columns: repeat(10, 48px); }
   .umzugfenster { width: min(620px, 94vw); }
   .umzugfenster canvas { height: 72px; }
   .umzugfenster h2 { margin-top: 8px; font-size: 20px; }
@@ -289,6 +292,7 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .datum { min-width: 108px; font-size: 14px; }
   .zeit { gap: 6px; }
 }
+@media (min-width: 560px) and (max-width: 740px) { .konto { padding: 5px 7px; } .konto span { font-size: 15px; } }
 @media (min-width: 560px) and (max-width: 740px) { .kopf .zeit #wegknopf { display: none; } }
 @media (min-width: 560px) and (max-width: 980px) { h1 { position: absolute; clip-path: inset(50%); } }
 @media (max-width: 859px) {
