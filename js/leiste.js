@@ -53,7 +53,7 @@
     var stand = f ? [f.gebaeude.id, f.anteil.toFixed(3), f.bereit].join() : "alles";
     if (stand === zielStand) return;
     zielStand = stand;
-    ziel.textContent = !f ? "Dein Weg" : f.bereit ? "✓ " + f.gebaeude.name : f.gebaeude.name;
+    ziel.textContent = !f ? "Dein Weg" : (f.bereit ? "✓ " : "") + (f.gebaeude.kurz || f.gebaeude.name);
     sparen.style.transform = "scaleX(" + (f ? f.anteil.toFixed(3) : 1) + ")";
   }
 

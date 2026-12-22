@@ -1,11 +1,11 @@
 // Start, Bildschirmgröße, Maus und Finger und die Schleife, die alles am Laufen hält.
 (function () {
   var leinwand = document.getElementById("buero"), ctx = leinwand.getContext("2d");
-  var hinweis = document.getElementById("hinweis"), schild = document.getElementById("schild");
+  var schild = document.getElementById("schild");
   var figuren = BI.figuren.erstellen(), kamera = BI.kamera.erstellen();
   var zeit = BI.zeit.erstellen(), arbeit = BI.arbeit.erstellen(figuren), kasse = BI.kasse.erstellen();
   var raeume = [], raum, dichte = 1, bildMass = 0, bildAlt = 0;
-  var gewaehlt = null, unterMaus = null, tuerOffen = 0, takt = 0, hinweisZeit = 0;
+  var gewaehlt = null, unterMaus = null, tuerOffen = 0, takt = 0, melden = BI.hinweis.zeigen;
 
   // ---------- Bildschirm ----------
   function anpassen() {
@@ -92,7 +92,7 @@
     gewaehlt = f;
     // Am Handy begleitet die Ansicht die Person, damit das Minimenü sie nicht verdeckt.
     kamera.folgt = f && kamera.b < 560 ? f : null;
-    if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); BI.minimenue.zeigen(figuren, kasse.offen, zeit); } else BI.minimenue.schliessen();
+    if (f) { BI.hinweis.schliessen(); BI.minimenue.oeffnen(f); BI.minimenue.zeigen(figuren, kasse.offen, zeit); } else BI.minimenue.schliessen();
   }
 
   // ---------- Speichern ----------
@@ -104,7 +104,7 @@
     var was = BI.kasse.tagVorbei(kasse, arbeit, figuren, zeit), m = kasse.letzterMonat, euro = BI.leiste.euro;
     if (!was) return;
     var stars = BI.manager.stars(spiel.saat, kasse.monat, figuren);
-    if (was === "bezahlt") melden("Zahltag! Monat " + m.nummer + ": " + euro.format(m.einnahmen) + " eingenommen, " + euro.format(m.loehne) + " Löhne bezahlt." + (stars.length ? " Bei " + stars.join(" und ") + " bewirbt sich ein Star-Manager, nur diesen Monat!" : ""), stars.length ? 12000 : 7000);
+    if (was === "bezahlt") melden("Zahltag! Monat " + m.nummer + ": " + euro.format(m.einnahmen) + " eingenommen, " + euro.format(m.loehne) + " Löhne bezahlt." + (stars.length ? " Bei " + stars.join(" und ") + " bewirbt sich ein Star-Manager, nur diesen Monat!" : ""));
     if (was === "offen") figuren.forEach(function (f) { BI.stimmung.aendern(f, -BI.config.zufriedenheit.lohnZuSpaet); });
     if (was === "offen") melden("Zahltag, aber das Geld reicht nicht! Verdiene bis zum nächsten Zahltag genug, sonst bist du pleite.", 9000);
     if (was === "ziel" && !BI.gebaeude.naechstes().kommtBald) BI.umzug.oeffnen(true);
@@ -118,13 +118,6 @@
       waehlen(null);
       BI.meldung.zeigen({ art: "pleite", titel: "Pleite", text: "Du konntest die Löhne von " + euro.format(kasse.offen) + " einen ganzen Monat lang nicht bezahlen. Auf dem Konto waren nur noch " + euro.format(arbeit.geld) + "." });
     }
-  }
-
-  function melden(text, dauer) {
-    hinweis.textContent = text;
-    hinweis.classList.add("sichtbar");
-    clearTimeout(hinweisZeit);
-    hinweisZeit = setTimeout(function () { hinweis.classList.remove("sichtbar"); }, dauer || 3500);
   }
 
   // ---------- Maus und Finger ----------
@@ -235,8 +228,8 @@
         BI.chef.schritt(figuren, spiel);
         BI.manager.schritt(spiel);
         var gestresst = BI.stimmung.schritt(figuren, spiel);
-        if (gestresst) melden(gestresst.daten.name + BI.etagen.zusatz(gestresst) + (BI.etagen.anzahl() > 1 ? "," : "") + " ist gestresst: " + BI.arbeit.aufTisch(gestresst).length + " Fälle liegen auf dem Tisch.", 6000);
-        if (BI.kasse.nachzahlen(kasse, arbeit, figuren)) melden("Geschafft! Die offenen Löhne sind bezahlt.", 6000);
+        if (gestresst) melden(gestresst.daten.name + BI.etagen.zusatz(gestresst) + (BI.etagen.anzahl() > 1 ? "," : "") + " ist gestresst: " + BI.arbeit.aufTisch(gestresst).length + " Fälle liegen auf dem Tisch.");
+        if (BI.kasse.nachzahlen(kasse, arbeit, figuren)) melden("Geschafft! Die offenen Löhne sind bezahlt.");
         if (BI.zeit.schritt(zeit, spiel)) tagVorbei();
       }
       BI.leiste.zeigen(zeit);
@@ -286,9 +279,9 @@
     var f = BI.bewerber.einstellen(figuren, arbeit, kasse, zeit, b, platz);
     if (!f) return;
     tasten(); speichern();
-    melden(b.name + " fängt heute an. Der erste Lohn gilt nur für die Tage bis zum Zahltag.", 6000);
+    melden(b.name + " fängt heute an. Der erste Lohn gilt nur für die Tage bis zum Zahltag.");
   });
-  BI.managerfenster.starten(holen, function (text) { speichern(); melden(text, 6000); });
+  BI.managerfenster.starten(holen, function (text) { speichern(); melden(text); });
   BI.platzfenster.starten(holen, speichern);
   BI.weg.starten(holen);
   BI.umzug.starten({
