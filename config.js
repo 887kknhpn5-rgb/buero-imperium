@@ -70,13 +70,13 @@ BI.config = {
     tischMehr: 1000,
     bewerber: 3,          // so viele stehen zur Wahl, höchstens so viele wie es Stärken gibt
     // lohn, tempo ...: 1 = normal, 1.15 = 15 % mehr. sinken = wie schnell die Laune sinkt, erholung = wie viel Pausen und Kollegen bringen,
-    // sitzen = wie lange jemand am Stück am Platz bleibt.
+    // sitzen = wie lange jemand am Stück am Platz bleibt. Eine Stärke soll immer schwächer sein als der passende Manager (unten).
     staerken: [
       { id: "schnell",  name: "schnell",   text: "Arbeitet 15 % schneller, kostet aber mehr.", lohn: 1.15, tempo: 1.15 },
       { id: "sparsam",  name: "günstig",   text: "Braucht wenig Lohn, arbeitet 8 % langsamer.", lohn: 0.82, tempo: 0.92 },
       { id: "gelassen", name: "gelassen",  text: "Die Laune sinkt 30 % langsamer.", lohn: 1.04, sinken: 0.7 },
-      { id: "fleissig", name: "fleißig",   text: "Bleibt länger am Platz und macht weniger Pausen.", lohn: 1.08, sitzen: 1.7 },
-      { id: "gesellig", name: "gesellig",  text: "Pausen und Gespräche heben die Laune doppelt.", lohn: 1.02, erholung: 2 }
+      { id: "fleissig", name: "fleißig",   text: "Bleibt 15 % länger am Platz und macht weniger Pausen.", lohn: 1.02, sitzen: 1.15 },
+      { id: "gesellig", name: "gesellig",  text: "Pausen und Gespräche heben die Laune 50 % mehr.", lohn: 1.02, erholung: 1.5 }
     ],
     // Name und passende Frisuren
     namen: [["Emma", ["lang", "dutt"]], ["Sofia", ["lang", "dutt"]], ["Aylin", ["lang", "dutt"]], ["Hanna", ["lang", "dutt"]], ["Clara", ["lang", "dutt"]],
@@ -211,11 +211,12 @@ BI.config = {
   },
 
   // Manager: auf jeder Etage höchstens einer pro Abteilung, mit eigenem Platz. Wirkt auf seine Abteilung auf dieser Etage, 1 = keine Wirkung.
-  // tempo 1.25 = 25 % schneller, sinken = wie schnell die Laune sinkt, pause = wie lange Pausen dauern, ausstattung = Preis für PC, Lampe, Stuhl und Tisch.
+  // tempo 1.25 = 25 % schneller, sinken = wie schnell die Laune sinkt, pause = wie lange Pausen dauern, ausstattung = Preis für PC, Lampe, Stuhl und Tisch,
+  // auftrag = was ein Auftrag wert ist, der hier bearbeitet wird, sitzen und erholung wie bei den Stärken oben, leistung = was eine Gehaltserhöhung an Tempo bringt, teamlohn = Lohn der Leute.
   // lohn = Vielfaches vom Lohn der ersten Person in der Abteilung, in größeren Gebäuden so viel mehr, wie dort die Aufträge mehr bringen.
   manager: {
     abLeuten: 3,          // so viele Leute braucht die Abteilung auf der Etage, vorher bewirbt sich niemand
-    bewerber: 2,          // so viele stehen jeden Monat zur Wahl
+    bewerber: 3,          // so viele stehen jeden Monat zur Wahl
     starChance: 0.03,     // wie oft ein Bewerber ein Star ist: zwei Vorteile, kein Nachteil. Wird durch die Zahl der Etagen geteilt.
     starLohn: 2.4,
     typen: [
@@ -225,17 +226,30 @@ BI.config = {
         sprueche: ["Zack, zack, der Kunde wartet!", "Das geht noch schneller!", "Wer ist heute Nummer eins?"] },
       { id: "kumpel", name: "Kumpeltyp", lohn: 1,
         vorteil: { art: "sinken", wert: 0.3, text: "Laune sinkt 70 % langsamer" },
-        nachteil: { art: "pause", wert: 1.6, text: "Pausen dauern 60 % länger" },
+        nachteil: { art: "pause", wert: 1.4, text: "Pausen dauern 40 % länger" },
         sprueche: ["Alles gut bei euch?", "Macht ruhig mal Pause.", "Wer hat Lust auf Pizza?"] },
       { id: "sparfuchs", name: "Sparfuchs", lohn: 0.9,
         vorteil: { art: "ausstattung", wert: 0.8, text: "Ausstattung hier 20 % billiger" },
         nachteil: { art: "tempo", wert: 0.92, text: "Alle arbeiten 8 % langsamer" },
-        sprueche: ["Da geht noch Rabatt!", "Licht aus, wenn ihr geht!", "Brauchen wir das wirklich?"] }
+        sprueche: ["Da geht noch Rabatt!", "Licht aus, wenn ihr geht!", "Brauchen wir das wirklich?"] },
+      { id: "verhandler", name: "Verhandler", lohn: 1.1,
+        vorteil: { art: "auftrag", wert: 1.08, text: "Aufträge bringen 8 % mehr Geld" },
+        nachteil: { art: "tempo", wert: 0.9, text: "Alle arbeiten 10 % langsamer" },
+        sprueche: ["Da ist noch mehr drin.", "Das ist mein letztes Angebot!", "Qualität hat ihren Preis."] },
+      { id: "organisator", name: "Organisator", lohn: 0.8,
+        vorteil: { art: "sitzen", wert: 1.4, text: "Alle bleiben 40 % länger am Platz" },
+        nachteil: { art: "erholung", wert: 0.7, text: "Pausen heben die Laune 30 % weniger" },
+        sprueche: ["Alles nach Plan.", "Eins nach dem anderen.", "Wer hat meine Liste gesehen?"] },
+      { id: "foerderer", name: "Talentförderer", lohn: 0.9,
+        vorteil: { art: "leistung", wert: 2, text: "Gehaltserhöhungen bringen doppelt so viel Tempo" },
+        nachteil: { art: "teamlohn", wert: 1.06, text: "Das Team verlangt 6 % mehr Lohn" },
+        sprueche: ["Du kannst mehr, als du denkst!", "Heute lernen wir was Neues.", "Ich glaub an euch!"] }
     ],
     starSprueche: ["Wir schreiben hier Geschichte.", "So macht man das!", "Ihr seid spitze, Leute!"],
     spruchAlle: [14, 30],   // Sekunden zwischen zwei Sprüchen, von bis
     // Jeder Name kommt als Frau und als Herr vor.
-    nachnamen: ["Berger", "Yılmaz", "Sommer", "Novak", "Okafor", "Lindner", "Vogt", "Demir", "Krause", "Rossi", "Mensah", "Falk", "Brandt", "Kaya", "Winter", "Petrov", "Diallo", "Keller", "Ahrens", "Öztürk", "Seidel", "Horvat", "Osei", "Lorenz", "Haas", "Aydın", "Roth", "Moreau", "Tanaka", "Engel", "Busch", "Şahin", "Frank", "Silva", "Nguyen", "Marten", "Kuhn", "Arslan", "Stein", "Costa", "Adeyemi", "Pohl", "Reuter", "Popescu", "Wolff"]
+    nachnamen: ["Berger", "Yılmaz", "Sommer", "Novak", "Okafor", "Lindner", "Vogt", "Demir", "Krause", "Rossi", "Mensah", "Falk", "Brandt", "Kaya", "Winter", "Petrov", "Diallo", "Keller", "Ahrens", "Öztürk", "Seidel", "Horvat", "Osei", "Lorenz", "Haas", "Aydın", "Roth", "Moreau", "Tanaka", "Engel", "Busch", "Şahin", "Frank", "Silva", "Nguyen", "Marten", "Kuhn", "Arslan", "Stein", "Costa", "Adeyemi", "Pohl", "Reuter", "Popescu", "Wolff",
+      "Albrecht", "Baumann", "Çelik", "Dietrich", "Ferrari", "Günther", "Hansen", "Ivanov", "Jansen", "Kowalski", "Lang", "Mbeki", "Nowak", "Otto", "Peters"]
   },
 
   figuren: {

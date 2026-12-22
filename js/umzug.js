@@ -65,7 +65,7 @@
     if (fenster.open || !f) return;
     alt = BI.gebaeude.jetzt(); neues = f.gebaeude; fertig = false; fahrt = 0;
     var teurer = (neues.preisFaktor || 1) / (alt.preisFaktor || 1), rest = s.arbeit.geld - neues.preis;
-    var loehne = s.figuren.reduce(function (n, p) { return n + Math.round(BI.gebaeude.lohnNachUmzug(p) * p.monatsAnteil) - Math.round(p.lohn * p.monatsAnteil); }, s.loehne), fehlt = loehne - rest;
+    var loehne = s.figuren.reduce(function (n, p) { return n + Math.round(BI.manager.teamlohn(p, BI.gebaeude.lohnNachUmzug(p)) * p.monatsAnteil) - Math.round(BI.manager.teamlohn(p) * p.monatsAnteil); }, s.loehne), fehlt = loehne - rest;
     teil("titel").textContent = geschafft ? "Geschafft: " + neues.name + "!" : "Umziehen: " + neues.name;
     teil("liste").textContent = "";
     punkt(neues.etagen + " Etagen mit " + BI.gebaeude.plaetze(neues) + " Plätzen statt " + BI.gebaeude.plaetze(alt) + ".");

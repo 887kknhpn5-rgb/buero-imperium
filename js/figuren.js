@@ -47,10 +47,12 @@
 
   // Nach dem Laden sitzen alle gleich am Platz.
   function hinsetzen(f) {
-    var c = BI.config.figuren;
     f.zustand = "arbeitet"; f.ort = eigenerPlatz(f); f.ziel = null; f.ansicht = "vorn";
-    f.warten = zufall(c.arbeitszeitMin, c.arbeitszeitMax) * BI.bewerber.wert(f, "sitzen");
+    f.warten = sitzdauer(f);
   }
+
+  // Wie lange jemand jetzt am Platz bleibt, bis die nächste Pause dran ist
+  function sitzdauer(f) { var c = BI.config.figuren; return zufall(c.arbeitszeitMin, c.arbeitszeitMax) * BI.bewerber.wert(f, "sitzen") * BI.manager.wert(f, "sitzen"); }
 
   function eigenerPlatz(f) { return f.daten.abteilung + ":" + f.daten.platz; }
 
@@ -61,7 +63,7 @@
     f.ort = f.ziel; f.ziel = null;
     if (f.ort === eigenerPlatz(f)) {
       f.zustand = "arbeitet"; f.ansicht = "vorn"; abstellen(f); f.gesteWarten = zufall(1.5, 3);
-      f.warten = zufall(c.arbeitszeitMin, c.arbeitszeitMax) * BI.bewerber.wert(f, "sitzen");
+      f.warten = sitzdauer(f);
     } else if (f.ort.indexOf("besuch:") === 0) {
       redenAnfangen(f, alle.filter(function (k) { return k.gast === f; })[0], raum);
     } else {

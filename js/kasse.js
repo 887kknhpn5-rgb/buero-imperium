@@ -11,7 +11,7 @@
 
   function tageProMonat() { return BI.config.zeit.tageProWoche * BI.config.zeit.wochenProMonat; }
   function tageBisZahltag(zeit) { return tageProMonat() - zeit.tage % tageProMonat(); }
-  function faellig(f) { return Math.round(f.lohn * f.monatsAnteil); }   // was am nächsten Zahltag für diese Person fällig ist
+  function faellig(f) { return Math.round(BI.manager.teamlohn(f) * f.monatsAnteil); }   // was am nächsten Zahltag für diese Person fällig ist
   function lohnsumme(figuren) { return figuren.reduce(function (s, f) { return s + faellig(f); }, BI.manager.faellig()); }
 
   // Nach jedem vergangenen Tag aufrufen. Gibt zurück, was passiert ist:
