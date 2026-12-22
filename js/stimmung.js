@@ -6,12 +6,12 @@
   function grundwert(f) { return c().grundwert + f.erhoehungen * BI.config.chef.erhoehung.grundwert - (f.gestresst ? c().stressAbzug : 0); }
 
   // Gibt zurück, wer gerade neu in Stress geraten ist (sonst null).
-  function schritt(figuren, arbeit, dt) {
+  function schritt(figuren, dt) {
     var tage = dt / BI.config.zeit.sekundenProTag, neu = null;
     figuren.forEach(function (f) {
-      var wartet = arbeit.wartet[f.daten.abteilung], vorher = BI.figuren.stimmung(f);
-      if (!f.gestresst && BI.arbeit.stau(arbeit, f.daten.abteilung)) { f.gestresst = true; neu = f; }
-      else if (f.gestresst && wartet <= c().stressEndeBei + BI.arbeit.spielraum(arbeit, f.daten.abteilung)) f.gestresst = false;
+      var vorher = BI.figuren.stimmung(f);
+      if (!f.gestresst && BI.arbeit.stau(f)) { f.gestresst = true; neu = f; }
+      else if (f.gestresst && f.stapel.length <= c().stressEndeBei) f.gestresst = false;
       var rate = c().wandelProTag * (f.gestresst ? c().stressTempo : 1), ziel = grundwert(f);
       if (ziel < f.zufriedenheit) rate *= Math.max(0.1, 1 - BI.upgrades.summe("laune") - BI.platz.summe(f, "laune")) * BI.bewerber.wert(f, "sinken");   // Upgrades bremsen nur das Sinken
       f.zufriedenheit += (ziel - f.zufriedenheit) * (1 - Math.exp(-tage * rate));

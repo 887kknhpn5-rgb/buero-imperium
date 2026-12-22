@@ -281,7 +281,7 @@
       K(g, x - 7, y - 29 - hoch * 2, 19, 11, 1, "#ffffff");
       g.fillStyle = "#b8c2c6"; g.fillRect(x - 4, y - 26 - hoch * 2, 12, 1); g.fillRect(x - 4, y - 23 - hoch * 2, 9, 1);
     }
-    if (p === stapelPlatz(abt.id)) stapel(x + 45, y - 21, arbeit.wartet[abt.id]);
+    if (hatStapel(abt.id)) stapel(x + STAPEL_X, y - 20, f.stapel);   // ganz vorne, damit ihn kein Monitor verdeckt
   }
 
   // Goldener Stern vorne am Tisch: Dieser Platz ist voll ausgebaut.
@@ -291,13 +291,16 @@
     M.oval(g, x, y, r + 3, r + 3, "#1d3a45"); M.vieleck(g, p, "#ffd75e");
   }
 
-  // Der Stapel mit wartenden Fällen liegt auf dem ersten Tisch der Abteilung. Marketing hat keinen.
-  function stapelPlatz(id) { return id === BI.config.abteilungen[0].id ? null : raumJetzt.zonen[id].plaetze[0]; }
+  // Jeder Tisch hat rechts vorne einen Stapel mit wartenden Fällen. Marketing hat keinen.
+  var STAPEL_X = 46;
+  function hatStapel(id) { return id !== BI.config.abteilungen[0].id; }
   function stapelHoehe(n) { return Math.min(n, 10) * 4.2; }
-  function stapel(x, y, n) {
+  function stapel(x, y, faelle) {
+    var n = faelle.length;
     K(g, x - 13, y - 5, 26, 7, 1.5, "#5d4a40");
     for (var i = 0; i < Math.min(n, 10); i++) {
       var s = (i * 5) % 3 - 1, yy = y - 7 - i * 4.2;
+      if (BI.arbeit.gross(faelle[i])) { K(g, x - 12 + s, yy - 9, 24, 12, 1, "#fff3b8"); K(g, x - 12 + s, yy - 6, 24, 9, 1, i % 2 ? "#ffc928" : "#ffd84d"); continue; }   // dicker Auftrag: goldene Mappe
       K(g, x - 11 + s, yy - 7, 22, 11, 1, i % 2 ? "#cfa55a" : "#e3bd74"); K(g, x - 9 + s, yy - 8, 18, 9, 0.5, "#ffffff"); K(g, x - 11 + s, yy - 6, 22, 9, 1, i % 2 ? "#dcb266" : "#edca85");
     }
   }
@@ -376,7 +379,7 @@
   function aufzug() { return { x: raumJetzt.aufzug.x, y: raumJetzt.aufzug.y - 10 }; }
 
   function flug(w, lupe, figuren) {
-    var von = tischHier(w.von.abteilung, w.von.platz), nach = w.nach && tischHier(w.nach, 0);
+    var von = tischHier(w.von.abteilung, w.von.platz), nach = w.nach && tischHier(w.nach, w.ziel.daten.platz);
     if (!von && !nach) return;   // passiert ganz auf einer anderen Etage
     var a = von || aufzug(), ax = a.x, ay = a.y - 44, gr = Math.min(1.7, lupe * 1.15);
     if (!w.nach) {
@@ -394,23 +397,26 @@
       g.restore();
       return;
     }
-    var p = nach || { x: aufzug().x - 45, y: aufzug().y + 34 }, s = Math.min(1, w.zeit / BI.config.arbeit.flugDauer);
+    var p = nach || { x: aufzug().x - STAPEL_X, y: aufzug().y + 34 }, s = Math.min(1, w.zeit / BI.config.arbeit.flugDauer);
     s = s * s * (3 - 2 * s);
-    var x = ax + (p.x + 45 - ax) * s, y = ay + (p.y - 34 - ay) * s - Math.sin(s * Math.PI) * 90;
+    var x = ax + (p.x + STAPEL_X - ax) * s, y = ay + (p.y - 34 - ay) * s - Math.sin(s * Math.PI) * 90;
     g.save(); g.translate(x, y); g.rotate(Math.sin(s * Math.PI) * 0.18); g.scale(gr, gr);
-    K(g, -15, -17, 32, 38, 3, "rgba(20,30,40,.25)"); K(g, -16, -20, 32, 38, 3, "#ffffff");
+    var dick = BI.arbeit.gross(w.wert);
+    if (dick) { M.oval(g, 0, 0, 34, 34, "rgba(255,216,77,.35)"); K(g, -20, -24, 40, 46, 5, "#ffc928"); }
+    else K(g, -15, -17, 32, 38, 3, "rgba(20,30,40,.25)");
+    K(g, -16, -20, 32, 38, 3, dick ? "#fff3b8" : "#ffffff");
     if (w.art === "kunde") { K(g, -16, -20, 32, 7, 3, "#d9583b"); M.oval(g, 0, -4, 5.5, 5.5, "#46565e"); M.form(g, -9, 3, 18, 10, 5); g.fillStyle = "#46565e"; g.fill(); }
     else { for (var i = 0; i < 3; i++) K(g, -10, -13 + i * 6, i === 2 ? 12 : 20, 2.4, 1, "#9aa9ad"); M.linie(g, [[-9, 11], [-5, 7], [-2, 12], [3, 8]], 1.8, "#2f7fc0"); M.oval(g, 9, 9, 4.5, 4.5, "#d9951a"); }
     g.restore();
   }
 
-  // Zahl über dem Stapel: so viele Fälle warten noch.
-  function stapelZahl(id, arbeit, lupe) {
-    var n = arbeit.wartet[id], p = stapelPlatz(id);
-    if (!n || !p) return;
-    var gr = Math.min(1.7, lupe), voll = BI.arbeit.stau(arbeit, id), text = voll ? "Stau: " + n : String(n);
+  // Zahl über dem Stapel: so viele Fälle warten an diesem Tisch.
+  function stapelZahl(f, lupe) {
+    var n = f.stapel.length, p = raumJetzt.zonen[f.daten.abteilung].plaetze[f.daten.platz];
+    if (!n) return;
+    var gr = Math.min(1.7, lupe), voll = BI.arbeit.stau(f), text = voll ? "Stau: " + n : String(n);
     g.font = "800 " + 16 * gr + "px 'Segoe UI', system-ui, sans-serif";
-    var b = Math.max(24 * gr, g.measureText(text).width + 14 * gr), h = 24 * gr, x = Math.max(p.tisch.x + 45, p.tisch.x + 26 + b / 2), y = p.tisch.y - 34 - stapelHoehe(n) - h / 2;
+    var b = Math.max(24 * gr, g.measureText(text).width + 14 * gr), h = 24 * gr, x = Math.max(p.tisch.x + STAPEL_X, p.tisch.x + 26 + b / 2), y = p.tisch.y - 34 - stapelHoehe(n) - h / 2;
     K(g, x - b / 2 - 2, y - h / 2 - 2, b + 4, h + 4, h / 2 + 2, "#ffffff"); K(g, x - b / 2, y - h / 2, b, h, h / 2, voll ? "#c93a26" : "#1d3a45");
     M.schrift(g, text, x, y + gr, 16 * gr, "#ffffff");
   }
@@ -593,7 +599,7 @@
       }
       if (f.gestresst) stress(f.x, sy, f.takt);
     });
-    BI.config.abteilungen.forEach(function (a) { stapelZahl(a.id, arbeit, zustand.lupe); });
+    figuren.forEach(function (f) { stapelZahl(f, zustand.lupe); });
     arbeit.fluege.forEach(function (w) { flug(w, zustand.lupe, figuren); });
     figuren.forEach(function (f) {
       if (BI.figuren.spricht(f)) blase(BI.figuren.satz(f), f.x, kopfY(f) - 20, zustand.lupe, raum);

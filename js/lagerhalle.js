@@ -47,11 +47,6 @@
     for (var x = 0; x < r.breite; x += 30) { M.linie(g, [[x, 15], [x + 15, 4], [x + 30, 15]], 2.6, "#5f7a86"); }
     g.fillStyle = STAHL; g.fillRect(0, 0, r.breite, 5); g.fillRect(0, 13, r.breite, 5);
   }
-  function lampe(g, x) {
-    M.linie(g, [[x, 16], [x, 30]], 2, "#2b3a42");
-    M.vieleck(g, [[x - 22, 100], [x + 22, 100], [x + 9, 42], [x - 9, 42]], "rgba(255,232,160,.2)");
-    M.vieleck(g, [[x - 5, 29], [x + 5, 29], [x + 13, 42], [x - 13, 42]], ORANGE); M.oval(g, x, 42.5, 10, 3, "#fff3c4");
-  }
   function waende(g, r) {
     var w = r.wand, unten = !r.etage;
     (unten ? blech : ziegel)(g, 0, r.breite, w);
@@ -152,7 +147,6 @@
     W.dielen(r.chef.x, w, r.chef.b, r.streifen - w, "#8a6242");
     fahrweg(g, r);
     waende(g, r);
-    if (r.quer) [728, 908].forEach(function (x) { lampe(g, x); });
     if (unten && r.quer) {
       rolltor(g, 456, 212, w);
       palette(g, 500, 226, 1); palette(g, 612, 216, 3);

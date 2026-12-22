@@ -25,7 +25,7 @@ h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
 }
 .konto { padding: 5px 12px; border-radius: 10px; background: #12262e; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .konto span { display: block; font-size: 18px; font-weight: 800; color: #ffd75e; }
-.konto small { display: block; font-size: 13px; color: #c7d8de; }
+.konto small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: #c7d8de; }
 .konto.lohn span { color: #fff; }
 .konto.neu { animation: neu .7s; }
 .konto.weg { animation: weg 1.2s; }
@@ -147,7 +147,7 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .angebot.neu { animation: neu .8s; }
 
 /* Dein Weg: Straße mit allen Gebäuden, darunter oder daneben die Karten */
-.wegfenster { width: min(960px, 96vw); }
+.wegfenster { width: min(1240px, 96vw); }
 .wegkarte { position: relative; }
 .wegkarte canvas { display: block; width: 100%; }
 .wegkarte ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 10px 10px 14px; list-style: none; }
@@ -164,23 +164,23 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .station .umziehen { width: 100%; min-height: 44px; margin-top: 8px; font: 700 16px "Segoe UI", system-ui, sans-serif; color: #1d3a45; background: #ffd75e; border: 0; border-radius: 12px; cursor: pointer; }
 
 /* Aufzug-Knöpfe: rechts im Bild, die oberste Etage oben */
-.etagen { position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(18,38,46,.9); }
+.etagen { max-height: calc(100% - 16px); overflow-y: auto; position: absolute; right: 8px; top: 8px; display: grid; gap: 4px; padding: 4px; border-radius: 14px; background: rgba(18,38,46,.9); }
 .etagen[hidden] { display: none; }
 .etagen button { position: relative; width: 48px; height: 48px; padding: 0; font: 600 12px/1.1 "Segoe UI", system-ui, sans-serif; color: #fff; background: #2f5563; border: 0; border-radius: 10px; cursor: pointer; }
 .etagen b { display: block; font-size: 19px; }
 .etagen small { font-size: 12px; font-variant-numeric: tabular-nums; }
 .etagen [aria-pressed=true] { background: #ffd75e; color: #1d3a45; }
-.etagen .stress::after { content: ""; position: absolute; right: -2px; top: -2px; width: 13px; height: 13px; border-radius: 50%; background: #f0634f; border: 2px solid #fff; }
+.etagen .stress::after { content: ""; position: absolute; right: 1px; top: 1px; width: 13px; height: 13px; border-radius: 50%; background: #f0634f; border: 2px solid #fff; }
 @media (hover: hover) { .etagen button:hover:not([aria-pressed=true]) { background: #3b6777; } }
 
 /* Umzug ins nächste Gebäude */
-.umzugfenster { width: min(480px, 94vw); padding-bottom: 18px; }
+.umzugfenster { width: min(480px, 94vw); }
 .umzugfenster canvas { display: block; width: 100%; height: min(230px, 34vh); }
 .umzugfenster h2 { margin: 16px 20px 0; font-size: 24px; }
 .umzugfenster ul { display: grid; gap: 6px; margin: 10px 20px 0; padding-left: 20px; font-size: 16px; line-height: 1.4; }
 .umzugfenster p { margin: 12px 20px 0; font-size: 15px; line-height: 1.4; color: #c7d8de; }
 .umzugfenster .rot { color: #ffab9c; font-weight: 600; }
-.umzugfenster .knoepfe { margin: 18px 20px 0; }
+.umzugfenster .knoepfe { position: sticky; bottom: 0; margin: 8px 0 0; padding: 10px 20px 16px; background: #1d3a45; }
 .umzugfenster .knoepfe button { flex-basis: 180px; }
 .umzugfenster .knoepfe button:disabled { background: #2f5563; color: #c7d8de; cursor: default; }
 .ladenetage { padding: 6px 6px 0; font-size: 15px; font-weight: 700; color: #ffd75e; }
@@ -233,18 +233,18 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .personal .angebot { grid-template-columns: 52px minmax(0, 1fr); gap: 8px 10px; }
   .personal .angebot button { grid-column: 1 / -1; min-height: 44px; }
   .angebot .jetzt { display: none; }
-  /* Der Weg läuft hochkant von oben nach unten, die Karten stehen rechts daneben. */
-  .wegkarte canvas { position: absolute; inset: 0; height: 100%; }
-  .wegkarte ol { position: relative; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 0; padding: 6px 8px 12px 49%; }
-  .wegkarte li { display: grid; align-items: center; min-height: 142px; padding: 5px 0; }
-  .wegkarte li:last-child { min-height: 215px; }
-  .station { height: auto; padding: 8px 11px; }
 }
 @media (max-height: 420px) {
   .kopf { padding-top: 4px; padding-bottom: 4px; }
   .konto { padding-top: 2px; padding-bottom: 2px; }
   .minimenue { padding: 8px 12px; font-size: 14px; }
   .etagen button { height: 44px; }
+  .umzugfenster { width: min(620px, 94vw); }
+  .umzugfenster canvas { height: 96px; }
+  .umzugfenster h2 { margin-top: 8px; font-size: 20px; }
+  .umzugfenster ul { gap: 2px; margin-top: 6px; font-size: 15px; }
+  .umzugfenster p { margin-top: 6px; }
+  .umzugfenster .knoepfe { flex-wrap: nowrap; margin-top: 0; }
   .oben canvas { width: 46px; height: 46px; }
   dl { gap: 3px; margin-top: 4px; }
   .minimenue { width: 440px; }
@@ -271,9 +271,13 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .kopf button:not(.konto) { width: 40px; }
   .datum { min-width: 108px; font-size: 14px; }
   .zeit { gap: 6px; }
-  .station { padding: 8px; font-size: 13px; }
-  .station h3 { font-size: 15px; }
-  .station .preis { font-size: 16px; }
 }
 @media (min-width: 560px) and (max-width: 740px) { .kopf .zeit #wegknopf { display: none; } }
 @media (min-width: 560px) and (max-width: 860px) { h1 { position: absolute; clip-path: inset(50%); } }
+@media (max-width: 859px) {
+  /* Der Weg läuft hochkant von oben nach unten, die Karten stehen rechts daneben. */
+  .wegkarte canvas { position: absolute; inset: 0; height: 100%; }
+  .wegkarte ol { position: relative; grid-template-columns: minmax(0, 1fr); grid-auto-flow: row; gap: 0; padding: 6px 8px 12px 49%; }
+  .wegkarte li { display: grid; align-items: center; min-height: var(--hoch, 142px); padding: 5px 0; }
+  .station { height: auto; padding: 8px 11px; }
+}

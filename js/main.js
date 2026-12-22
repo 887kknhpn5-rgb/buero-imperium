@@ -3,7 +3,7 @@
   var leinwand = document.getElementById("buero"), ctx = leinwand.getContext("2d");
   var hinweis = document.getElementById("hinweis"), schild = document.getElementById("schild");
   var figuren = BI.figuren.erstellen(), kamera = BI.kamera.erstellen();
-  var zeit = BI.zeit.erstellen(), arbeit = BI.arbeit.erstellen(), kasse = BI.kasse.erstellen();
+  var zeit = BI.zeit.erstellen(), arbeit = BI.arbeit.erstellen(figuren), kasse = BI.kasse.erstellen();
   var raeume = [], raum, dichte = 1, bildMass = 0, bildAlt = 0;
   var gewaehlt = null, unterMaus = null, tuerOffen = 0, takt = 0, hinweisZeit = 0;
 
@@ -90,7 +90,7 @@
     gewaehlt = f;
     // Am Handy begleitet die Ansicht die Person, damit das Minimenü sie nicht verdeckt.
     kamera.folgt = f && kamera.b < 560 ? f : null;
-    if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); BI.minimenue.zeigen(arbeit, kasse.offen, zeit); } else BI.minimenue.schliessen();
+    if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); BI.minimenue.zeigen(figuren, kasse.offen, zeit); } else BI.minimenue.schliessen();
   }
 
   // ---------- Speichern ----------
@@ -229,8 +229,8 @@
         kasse.einnahmen += arbeit.geld - vorhin;
         raeume.forEach(function (r, e) { BI.figuren.schritt(BI.etagen.auf(figuren, e), r, spiel); });
         BI.chef.schritt(figuren, spiel);
-        var gestresst = BI.stimmung.schritt(figuren, arbeit, spiel);
-        if (gestresst) melden(gestresst.daten.name + BI.etagen.zusatz(gestresst) + (BI.etagen.anzahl() > 1 ? "," : "") + " ist gestresst: " + arbeit.wartet[gestresst.daten.abteilung] + " Fälle warten.", 6000);
+        var gestresst = BI.stimmung.schritt(figuren, spiel);
+        if (gestresst) melden(gestresst.daten.name + BI.etagen.zusatz(gestresst) + (BI.etagen.anzahl() > 1 ? "," : "") + " ist gestresst: " + gestresst.stapel.length + " Fälle liegen auf dem Tisch.", 6000);
         if (BI.kasse.nachzahlen(kasse, arbeit, figuren)) melden("Geschafft! Die offenen Löhne sind bezahlt.", 6000);
         if (BI.zeit.schritt(zeit, spiel)) tagVorbei();
       }
@@ -255,7 +255,7 @@
         var mm = BI.kamera.mass(kamera), mitte = gewaehlt.y - (BI.figuren.sitzt(gewaehlt) ? 25 : 55);
         // Steht Besuch daneben, rückt das Fenster weiter weg.
         var luft = gewaehlt.gespraech || gewaehlt.spruch ? 112 : gewaehlt.zustand === "arbeitet" ? 66 : 34;
-        BI.minimenue.zeigen(arbeit, kasse.offen, zeit);
+        BI.minimenue.zeigen(figuren, kasse.offen, zeit);
         BI.minimenue.platzieren((gewaehlt.x - e.x) * mm, (mitte - e.y) * mm, luft * mm, kamera.b, kamera.h);
       }
     }

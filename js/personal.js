@@ -25,7 +25,7 @@
   function oeffnen(abteilung, platz) {
     if (fenster.open) return;
     var s = aktion.holen(), euro = BI.leiste.euro, preis = BI.bewerber.preis(s.figuren), kann = BI.bewerber.kann(s.figuren, s.arbeit, s.kasse.offen);
-    var loehne = s.figuren.reduce(function (n, f) { return n + f.lohn; }, 0), wartet = s.arbeit.wartet[abteilung.id];
+    var loehne = s.figuren.reduce(function (n, f) { return n + f.lohn; }, 0), wartet = BI.arbeit.gesamt(s.figuren, abteilung.id);
     fragen(null);
     fenster.style.setProperty("--abteilung", abteilung.farbe);
     teil("titel").textContent = "Einstellen in " + abteilung.name + BI.etagen.zusatz({ daten: { platz: platz } });

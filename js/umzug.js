@@ -56,10 +56,7 @@
   }
 
   function punkt(text) { var li = document.createElement("li"); li.textContent = text; teil("liste").appendChild(li); }
-  function geldspanne(g) {
-    var a = g.auftrag, fest = BI.config.geld.proVertrag;
-    return a ? a.min.toLocaleString("de-DE") + " bis " + BI.leiste.euro.format(a.max) : BI.leiste.euro.format(fest);
-  }
+  function geldspanne(g) { return g.auftrag.von.toLocaleString("de-DE") + " bis " + BI.leiste.euro.format(g.auftrag.bis); }
 
   // geschafft: true = gerade am Zahltag zum ersten Mal genug gespart
   function oeffnen(geschafft) {
@@ -70,7 +67,7 @@
     teil("titel").textContent = geschafft ? "Geschafft: " + neues.name + "!" : "Umziehen: " + neues.name;
     teil("liste").textContent = "";
     punkt(neues.etagen + " Etagen mit " + BI.gebaeude.plaetze(neues) + " Plätzen statt " + BI.gebaeude.plaetze(alt) + ".");
-    punkt("Ein Vertrag bringt " + geldspanne(neues) + " statt " + geldspanne(alt) + ".");
+    if (neues.auftrag && alt.auftrag) punkt("Ein Auftrag bringt " + geldspanne(neues) + " statt " + geldspanne(alt) + ".");
     if (teurer > 1) punkt("Upgrades und neue Schreibtische kosten dort " + teurer.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + "-mal so viel.");
     punkt("Dein ganzes Team und alles Gekaufte kommt mit.");
     teil("geld").textContent = "Danach bleiben " + euro.format(rest) + " auf dem Konto. Löhne in " + (s.tage === 1 ? "1 Tag: " : s.tage + " Tagen: ") + euro.format(s.loehne) +

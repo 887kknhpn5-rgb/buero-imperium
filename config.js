@@ -16,26 +16,30 @@ BI.config = {
 
   geld: {
     start: 5000,
-    proVertrag: 700,      // kommt, sobald Finance einen Vertrag abgerechnet hat
+    // Was ein Auftrag wert ist, steht unten bei den Gebäuden. Das Geld kommt, sobald Finance ihn abgerechnet hat.
+    kleineHaeufiger: 2.5, // 1 = jeder Wert gleich oft, höher = kleine Aufträge häufiger, große seltener
+    runden: 50,           // auf so viele Euro gerundet
+    grossAb: 0.6          // ab hier in der Spanne (0 bis 1) ist ein Auftrag dick und hat eine goldene Mappe
   },
 
   // Dein Weg vom Büro zum Imperium, in dieser Reihenfolge. Plätze = Etagen x 3 Abteilungen x plaetzeProAbteilung.
-  // auftrag = so viel bringt ein Vertrag dort (ohne Angabe gilt geld.proVertrag). preisFaktor = so viel teurer sind Laden, Plätze und Einstellen.
+  // auftrag = so viel Euro bringt ein Auftrag dort (ohne Angabe wie im Gebäude davor). preisFaktor = so viel teurer sind Laden, Plätze und Einstellen als im Büro.
   // look = wie es innen aussieht (siehe js/lagerhalle.js, ohne Angabe wie das Büro). kommtBald = man kann noch nicht einziehen.
   gebaeude: [
-    { id: "buero",         name: "Büro",                    etagen: 1, preis: 0 },
-    { id: "lagerhalle",    name: "Lagerhalle",              etagen: 2, preis: 100000, auftrag: { min: 1500, max: 3500 }, preisFaktor: 2.5, look: "lagerhalle" },
-    { id: "stadtbuero",    name: "Bürogebäude in der Stadt", etagen: 3, preis: 200000, kommtBald: true },
-    { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 5, preis: 1000000, kommtBald: true }
+    { id: "buero",         name: "Büro",                    etagen: 1, preis: 0,       auftrag: { von: 700, bis: 1500 },  preisFaktor: 1 },
+    { id: "lagerhalle",    name: "Lagerhalle",              etagen: 2, preis: 100000,  auftrag: { von: 1500, bis: 3500 }, preisFaktor: 3, look: "lagerhalle" },
+    { id: "stadtbuero",    name: "Bürogebäude in der Stadt", etagen: 3, preis: 300000,  kommtBald: true },
+    { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 2000000, kommtBald: true },
+    { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 5, preis: 8000000, kommtBald: true },
+    { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 30000000, kommtBald: true }
   ],
   umzugNurVoll: true,     // true = das nächste Gebäude gibt es erst, wenn alle Plätze besetzt sind
 
   arbeit: {
     wartetAmAnfang: 1,    // so viele Fälle liegen zu Beginn schon bei Sales und Finance
-    stauAb: 6,            // ab so vielen wartenden Fällen wird die Anzeige rot
-    stauProPerson: 2,     // ... und so viele mehr für jede weitere Person in der Abteilung
+    stauAb: 5,            // ab so vielen Fällen auf einem Tisch wird die Anzeige rot, und die Person hat Stress
     flugDauer: 1.2,       // Sekunden, bis ein Fall beim nächsten Tisch ankommt
-    geldDauer: 2          // Sekunden, die "+700 €" zu sehen ist
+    geldDauer: 2          // Sekunden, das "+850 €" zu sehen ist
   },
 
   // Plätze pro Abteilung auf jeder Etage. Besetzt ist, wer unten einen "platz" hat (0 = erster Tisch).
@@ -52,8 +56,8 @@ BI.config = {
 
   // Neue Leute. Der erste zusätzliche Schreibtisch kostet tischPreis, jeder weitere tischMehr mehr.
   einstellen: {
-    tischPreis: 1000,
-    tischMehr: 500,
+    tischPreis: 1500,
+    tischMehr: 1000,
     bewerber: 3,          // so viele stehen zur Wahl, höchstens so viele wie es Stärken gibt
     // lohn, tempo ...: 1 = normal, 1.15 = 15 % mehr. sinken = wie schnell die Laune sinkt, erholung = wie viel Pausen und Kollegen bringen,
     // sitzen = wie lange jemand am Stück am Platz bleibt.
@@ -104,7 +108,7 @@ BI.config = {
     stressTempo: 2,       // bei Stress sinkt sie so viel schneller ...
     stressErholung: 0.5,  // ... und Pausen helfen nur halb so viel
     stressAbzug: 15,      // so viel tiefer sinkt sie bei Stau (Stau ab "stauAb" oben bei arbeit)
-    stressEndeBei: 4,     // erst bei so wenigen wartenden Fällen ist der Stress wieder vorbei
+    stressEndeBei: 2,     // erst bei so wenigen wartenden Fällen ist der Stress wieder vorbei
     lohnZuSpaet: 25,      // so viel verlieren alle sofort, wenn am Zahltag das Geld fehlt
     tempo: { gut: 1, mittel: 0.8, schlecht: 0.6 }   // Arbeitstempo je Smiley, langsamer wird niemand
   },
@@ -140,56 +144,56 @@ BI.config = {
   // Eine höhere Stufe ersetzt die vorige, verschiedene Upgrades zählen zusammen.
   upgrades: [
     { id: "kaffee", name: "Kaffeemaschine", wirkung: "tempo", stufen: [
-      { name: "Filterkaffee", preis: 1000, wert: 0.06 },
-      { name: "Vollautomat", preis: 3000, wert: 0.11 },
-      { name: "Barista-Maschine", preis: 8000, wert: 0.16 },
-      { name: "Mit Mahlwerk", preis: 20000, wert: 0.2 },
-      { name: "Goldene Espressobar", preis: 45000, wert: 0.24 },
-      { name: "Roboter-Barista", preis: 90000, wert: 0.28 }] },
+      { name: "Filterkaffee", preis: 1400, wert: 0.06 },
+      { name: "Vollautomat", preis: 4500, wert: 0.11 },
+      { name: "Barista-Maschine", preis: 13500, wert: 0.16 },
+      { name: "Mit Mahlwerk", preis: 36000, wert: 0.2 },
+      { name: "Goldene Espressobar", preis: 85000, wert: 0.24 },
+      { name: "Roboter-Barista", preis: 180000, wert: 0.28 }] },
     { id: "snack", name: "Snackautomat", wirkung: "laune", stufen: [
-      { name: "Kleiner Automat", preis: 1500, wert: 0.04 },
-      { name: "Mit Getränken", preis: 4000, wert: 0.08 },
-      { name: "Snack-Paradies", preis: 9000, wert: 0.12 },
-      { name: "Mit Eistruhe", preis: 20000, wert: 0.16 },
-      { name: "Donut-Automat", preis: 40000, wert: 0.2 },
-      { name: "Goldener Automat", preis: 75000, wert: 0.24 }] }
+      { name: "Kleiner Automat", preis: 2100, wert: 0.04 },
+      { name: "Mit Getränken", preis: 6000, wert: 0.08 },
+      { name: "Snack-Paradies", preis: 15500, wert: 0.12 },
+      { name: "Mit Eistruhe", preis: 36000, wert: 0.16 },
+      { name: "Donut-Automat", preis: 75000, wert: 0.2 },
+      { name: "Goldener Automat", preis: 150000, wert: 0.24 }] }
   ],
 
   // Ausstattung für jeden Arbeitsplatz einzeln. Wirkt nur auf die Person, die dort sitzt.
   ausstattung: [
     // Am Anfang steht überall ein Büro-Laptop.
     { id: "pc", name: "PC", wirkung: "tempo", stufen: [
-      { name: "Office-PC", preis: 1000, wert: 0.15 },
-      { name: "Breitbild-PC", preis: 2400, wert: 0.28 },
-      { name: "Workstation", preis: 5500, wert: 0.4 },
-      { name: "Profi-Workstation", preis: 11000, wert: 0.52 },
-      { name: "High-End-PC", preis: 21000, wert: 0.66 },
-      { name: "KI-Supercomputer", preis: 38000, wert: 0.8 }] },
+      { name: "Office-PC", preis: 1400, wert: 0.15 },
+      { name: "Breitbild-PC", preis: 3600, wert: 0.28 },
+      { name: "Workstation", preis: 9400, wert: 0.4 },
+      { name: "Profi-Workstation", preis: 20000, wert: 0.52 },
+      { name: "High-End-PC", preis: 40000, wert: 0.66 },
+      { name: "KI-Supercomputer", preis: 75000, wert: 0.8 }] },
     { id: "lampe", name: "Lampe", wirkung: "tempo", stufen: [
-      { name: "Warmes Licht", preis: 300, wert: 0.06 },
-      { name: "Tageslicht", preis: 700, wert: 0.11 },
-      { name: "Designerlampe", preis: 1500, wert: 0.16 },
-      { name: "Lavalampe", preis: 3000, wert: 0.21 },
-      { name: "RGB-Lichtstab", preis: 5500, wert: 0.25 },
-      { name: "Kristallkugel", preis: 10000, wert: 0.3 }] },
+      { name: "Warmes Licht", preis: 400, wert: 0.06 },
+      { name: "Tageslicht", preis: 1050, wert: 0.11 },
+      { name: "Designerlampe", preis: 2600, wert: 0.16 },
+      { name: "Lavalampe", preis: 5400, wert: 0.21 },
+      { name: "RGB-Lichtstab", preis: 10500, wert: 0.25 },
+      { name: "Kristallkugel", preis: 20000, wert: 0.3 }] },
     { id: "stuhl", name: "Stuhl", wirkung: "laune", stufen: [
-      { name: "Gepolstert", preis: 400, wert: 0.05 },
-      { name: "Ergonomisch", preis: 900, wert: 0.1 },
-      { name: "Gaming-Stuhl", preis: 1900, wert: 0.15 },
-      { name: "Chefsessel", preis: 3800, wert: 0.2 },
-      { name: "Massagesessel", preis: 7000, wert: 0.25 },
-      { name: "Goldener Thron", preis: 12500, wert: 0.3 }] },
+      { name: "Gepolstert", preis: 550, wert: 0.05 },
+      { name: "Ergonomisch", preis: 1350, wert: 0.1 },
+      { name: "Gaming-Stuhl", preis: 3200, wert: 0.15 },
+      { name: "Chefsessel", preis: 6800, wert: 0.2 },
+      { name: "Massagesessel", preis: 13500, wert: 0.25 },
+      { name: "Goldener Thron", preis: 25000, wert: 0.3 }] },
     { id: "tisch", name: "Tisch", wirkung: "laune", stufen: [
-      { name: "Eiche", preis: 500, wert: 0.06 },
-      { name: "Modern weiß", preis: 1100, wert: 0.12 },
-      { name: "Mit LED-Streifen", preis: 2300, wert: 0.18 },
-      { name: "Glastisch", preis: 4600, wert: 0.24 },
-      { name: "Marmor mit Gold", preis: 8500, wert: 0.3 },
-      { name: "Kommandozentrale", preis: 15000, wert: 0.36 }] }
+      { name: "Eiche", preis: 700, wert: 0.06 },
+      { name: "Modern weiß", preis: 1650, wert: 0.12 },
+      { name: "Mit LED-Streifen", preis: 3900, wert: 0.18 },
+      { name: "Glastisch", preis: 8300, wert: 0.24 },
+      { name: "Marmor mit Gold", preis: 16000, wert: 0.3 },
+      { name: "Kommandozentrale", preis: 30000, wert: 0.36 }] }
   ],
 
   // Extra-Geld von voll ausgebauten Plätzen, für jeden erledigten Fall.
-  // chance: 1 = immer, 0.2 = bei 20 %. mehr: Anteil vom Geld pro Vertrag.
+  // chance: 1 = immer, 0.2 = bei 20 %. mehr: Anteil vom Wert des Auftrags.
   platzBonus: {
     marketing: { chance: 1,   mehr: 0.1 },
     sales:     { chance: 1,   mehr: 0.1 },
@@ -263,7 +267,7 @@ BI.config = {
   // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
   // leute = so viele arbeiten schon da, gebaeude = dort geht es los.
   tests: {
-    umzug:  { start: 130000, wochenProMonat: 4, leute: 12 },
+    umzug:  { start: 140000, wochenProMonat: 4, leute: 12 },
     halle:  { start: 300000, wochenProMonat: 4, leute: 15, gebaeude: "lagerhalle" },
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },

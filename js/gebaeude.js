@@ -7,18 +7,20 @@
   function jetzt() { return liste()[stufe]; }
   function naechstes() { return liste()[stufe + 1] || null; }
 
+  // Fehlt eine Angabe in config.js, gilt die vom Gebäude davor.
+  function angabe(was) { for (var i = stufe; i > 0; i--) if (liste()[i][was]) return liste()[i][was]; return liste()[0][was]; }
+
   // Plätze werden über alle Etagen durchgezählt: 0 bis 3 = Etage 1, 4 bis 7 = Etage 2 und so weiter.
   function proAbteilung() { return jetzt().etagen * BI.config.plaetzeProAbteilung; }
 
   // Im größeren Gebäude ist alles teurer. Glatte Beträge, damit es gut lesbar bleibt.
   function preis(grund) {
-    var p = grund * (jetzt().preisFaktor || 1), schritt = p < 1000 ? 50 : p < 10000 ? 100 : 500;
+    var p = grund * angabe("preisFaktor"), schritt = p < 1000 ? 50 : p < 10000 ? 100 : 500;
     return p === grund ? grund : Math.round(p / schritt) * schritt;
   }
 
-  // Was ein Vertrag bringt: fester Betrag oder eine Spanne, je nach Gebäude.
-  function spanne() { var a = jetzt().auftrag, fest = BI.config.geld.proVertrag; return a || { min: fest, max: fest }; }
-  function auftrag() { var s = spanne(); return s.min === s.max ? s.min : Math.round((s.min + Math.random() * (s.max - s.min)) / 50) * 50; }
+  // Was ein Auftrag hier wert ist: { von, bis }
+  function auftrag() { return angabe("auftrag"); }
 
   // Wie weit ist es bis zum nächsten Gebäude? null = du bist schon im letzten.
   function fortschritt(arbeit, figuren) {
@@ -47,5 +49,5 @@
   }
 
   BI.gebaeude = { liste: liste, stufe: function () { return stufe; }, plaetze: plaetze, jetzt: jetzt, naechstes: naechstes, fortschritt: fortschritt,
-    proAbteilung: proAbteilung, preis: preis, spanne: spanne, auftrag: auftrag, kannUmziehen: kannUmziehen, umziehen: umziehen, setzen: setzen };
+    proAbteilung: proAbteilung, preis: preis, auftrag: auftrag, kannUmziehen: kannUmziehen, umziehen: umziehen, setzen: setzen };
 })();

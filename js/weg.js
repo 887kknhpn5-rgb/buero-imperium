@@ -3,7 +3,7 @@
 (function () {
   var M = BI.malen, fenster = document.getElementById("weg"), karte = document.getElementById("wegkarte");
   var bild = document.getElementById("wegbild"), stationen = document.getElementById("stationen");
-  var schmal = window.matchMedia("(max-width: 559px)"), ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var schmal = window.matchMedia("(max-width: 859px)"), ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
   var holen = null, stand = null, lauf = 0;
   function teil(id) { return document.getElementById("weg-" + id); }
   function neu(typ, klasse, eltern, text) { var e = document.createElement(typ); if (klasse) e.className = klasse; if (text) e.textContent = text; eltern.appendChild(e); return e; }
@@ -64,6 +64,35 @@
       M.kasten(g, -54, -12, 108, 12, 2, "#173743"); M.kasten(g, -13, -16, 26, 16, 2, "#ffe9a3"); M.kasten(g, -1, -16, 2, 16, 0, "#173743");
     }
   };
+  // Drei Häuser mit Brücke und Park: der Firmencampus.
+  malen.campus = function (g) {
+    [[-60, 42, 74, 3], [18, 42, 92, 4]].forEach(function (t) {
+      M.kasten(g, t[0], -t[2], t[1], t[2], 3, "#f1ede3"); M.kasten(g, t[0] + t[1] - 9, -t[2], 9, t[2], 3, "#d8d0bf");
+      M.kasten(g, t[0] - 3, -t[2] - 4, t[1] + 6, 7, 2, "#3f7f6b"); scheiben(g, t[0] + 5, -t[2] + 9, t[1] - 10, t[2] - 28, 3, t[3], 4, "#79bcd8");
+    });
+    M.kasten(g, -20, -62, 40, 13, 1, "#9fd3e8"); M.kasten(g, -20, -64, 40, 3, 1, "#3f7f6b"); M.kasten(g, -20, -50, 40, 3, 1, "#3f7f6b");   // Brücke
+    M.kasten(g, -17, -36, 34, 36, 3, "#dff1f6"); M.vieleck(g, [[-22, -34], [0, -47], [22, -34]], "#3f7f6b"); M.kasten(g, -7, -19, 14, 19, 1, "#24424e"); M.kasten(g, -0.6, -19, 1.2, 19, 0, "#dff1f6");
+    [-46, 38].forEach(function (x) { M.kasten(g, x - 5, -13, 10, 13, 1, "#24424e"); });
+    baum(g, -62, 3, 9); baum(g, 62, 3, 10);
+  };
+  // Der Mega-Tower: goldene Kanten, zwei Seitentürme und oben der Hubschrauberlandeplatz.
+  malen.megatower = function (g) {
+    [[-60, 118], [34, 146]].forEach(function (t) { M.kasten(g, t[0], -t[1], 26, t[1], 2, "#24506a"); scheiben(g, t[0] + 4, -t[1] + 7, 18, t[1] - 22, 2, Math.round(t[1] / 13), 3, "#7cc3df"); M.kasten(g, t[0] - 2, -t[1] - 3, 30, 5, 1, "#e8c55a"); });
+    M.vieleck(g, [[-40, 0], [-30, -262], [30, -262], [40, 0]], "#1c4358"); M.vieleck(g, [[14, -262], [30, -262], [40, 0], [20, 0]], "#163748");
+    for (var e = 0; e < 10; e++) {
+      var y = -256 + e * 24.4, b = 29 + e * 0.9;
+      scheiben(g, -b + 4, y + 3, b * 2 - 8, 16, 6, 2, 2.2, "#8fd8f0"); M.kasten(g, -b - 1, y - 2, b * 2 + 2, 2.6, 0, "#e8c55a");
+    }
+    M.kasten(g, -46, -13, 92, 13, 2, "#12303d"); M.kasten(g, -15, -20, 30, 20, 2, "#ffe9a3"); M.kasten(g, -1, -20, 2, 20, 0, "#12303d");
+    M.kasten(g, -20, -270, 40, 9, 1, "#3c5663"); M.oval(g, 0, -271, 40, 6.5, "#2b3a42"); M.oval(g, 0, -272.5, 40, 6.5, "#8fa2ab"); M.oval(g, 0, -272.5, 30, 4.6, "#ffd75e"); M.oval(g, 0, -272.5, 27, 3.9, "#8fa2ab");
+    // Hubschrauber
+    M.oval(g, 2, -285, 14, 7.5, "#d9583b"); M.oval(g, 9, -286, 6.5, 5, "#cdeaf5"); M.vieleck(g, [[-8, -288], [-32, -291], [-32, -288], [-8, -282]], "#d9583b"); M.kasten(g, -34, -297, 3, 10, 1, "#b8433a");
+    M.linie(g, [[-6, -274], [12, -274]], 1.8, "#2b3a42"); M.linie(g, [[2, -293], [2, -297]], 2, "#2b3a42"); M.linie(g, [[-24, -297], [28, -297]], 2, "#2b3a42");
+  };
+  // Wie hoch die Bilder sind, damit am Handy genug Platz bleibt.
+  var HOCH = { buero: 54, lagerhalle: 84, stadtbuero: 134, campus: 96, wolkenkratzer: 212, megatower: 300 };
+  function hoehe(b) { return HOCH[b.id] || Math.min(190, 20 + b.etagen * 28); }
+
   // Für Gebäude, die später nur in config.js dazukommen: ein schlichtes Haus mit so vielen Reihen wie Etagen.
   function einfach(g, etagen) {
     var h = Math.min(190, 20 + etagen * 28);
@@ -130,7 +159,7 @@
 
   // ---------- Die zwei Ansichten ----------
   function breitMalen(g, b, h, anteil) {
-    var alle = BI.gebaeude.liste(), n = alle.length, sp = b / n, m = Math.min(h / 285, sp / 135), boden = h * 0.8;
+    var alle = BI.gebaeude.liste(), n = alle.length, sp = b / n, m = Math.min(h * 0.77 / Math.max.apply(null, alle.map(hoehe)), sp / 135), boden = h * 0.8;
     g.fillStyle = M.verlauf(g, 0, 0, 0, boden, "#7cc4e8", "#dff1f3"); g.fillRect(0, 0, b, h);
     M.oval(g, b * 0.1, h * 0.2, 20 * m, 20 * m, "#ffe08a");
     [[0.2, 0.17, 1], [0.44, 0.27, 0.8], [0.63, 0.13, 1.1]].forEach(function (w) {
@@ -151,13 +180,13 @@
       if (k < n - 1) stuetzen.push({ x: mitte + sp * 0.33, y: unten + h * 0.045 }, { x: mitte + sp * 0.67, y: unten - h * 0.045 });
     });
     alle.forEach(function (a, k) { haus(g, a, sp * (k + 0.5), boden, m); });
-    [0.03, 0.235, 0.265, 0.485].forEach(function (x) { baum(g, b * x, boden + 2, 15 * m); });
+    [0.12, 0.94, 1.06, 1.94].forEach(function (x) { baum(g, sp * x, boden + 2, 15 * m); });
     strasse(g, strecke(stuetzen), 15 * m, anteil);
   }
 
   function hochMalen(g, b, h, anteil) {
     g.fillStyle = M.verlauf(g, 0, 0, 0, h, "#9fd08d", "#a9b8ac"); g.fillRect(0, 0, b, h);
-    var alle = BI.gebaeude.liste(), r = karte.getBoundingClientRect(), x = b * 0.235, m = b / 366 * 0.86, stuetzen = [];
+    var alle = BI.gebaeude.liste(), r = karte.getBoundingClientRect(), x = b * 0.235, m = Math.min(0.95, b / 366 * 0.86), stuetzen = [];
     var fuss = [].map.call(stationen.children, function (li) { var k = li.getBoundingClientRect(); return k.bottom - r.top - 26; });
     fuss.forEach(function (y, i) {
       stuetzen.push({ x: x, y: y + 9, station: true });
@@ -172,7 +201,7 @@
   }
 
   function zeichnen(anteil) {
-    var b = karte.clientWidth, h = schmal.matches ? karte.clientHeight : Math.round(Math.max(150, Math.min(b * 0.34, window.innerHeight * 0.45)));
+    var b = karte.clientWidth, h = schmal.matches ? karte.clientHeight : Math.round(Math.max(150, Math.min(b * 0.34, window.innerHeight * 0.48)));
     if (!b || !h) return;
     var d = Math.min(3, window.devicePixelRatio || 1), g = bild.getContext("2d");
     if (bild.width !== Math.round(b * d) || bild.height !== Math.round(h * d)) { bild.width = Math.round(b * d); bild.height = Math.round(h * d); }
@@ -201,8 +230,10 @@
     stationen.textContent = "";
     BI.gebaeude.liste().forEach(function (b, i) {
       var li = neu("li", i === hier ? "hier" : i === hier + 1 ? "ziel" : i > hier ? "spaeter" : "", stationen), k = neu("div", "station", li);
+      li.style.setProperty("--hoch", Math.max(142, Math.round(hoehe(b) * 0.95 + 36)) + "px");
       neu("h3", "", k, b.name);
       neu("p", "", k, b.etagen + (b.etagen === 1 ? "\u00a0Etage, " : "\u00a0Etagen, ") + BI.gebaeude.plaetze(b) + "\u00a0Plätze");
+      if (b.auftrag) neu("p", "", k, "Pro Auftrag " + b.auftrag.von.toLocaleString("de-DE") + " bis " + euro.format(b.auftrag.bis).replace(/\s/g, "\u00a0"));
       if (i <= hier) { neu("p", "marke", k, i === hier ? "Du bist hier" : "Geschafft"); return; }
       neu("p", "preis", k, euro.format(b.preis));
       if (i > hier + 1) { neu("p", "leise", k, "Kommt nach: " + BI.gebaeude.liste()[i - 1].name); return; }

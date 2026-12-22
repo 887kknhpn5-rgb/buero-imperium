@@ -45,9 +45,9 @@
   }
 
   // Was ein erledigter Fall von diesem Platz extra bringt (0 = nichts).
-  function bonus(f, betrag) {
+  function bonus(f, wert) {
     var b = BI.config.platzBonus[f.daten.abteilung];
-    return b && voll(f) && Math.random() < b.chance ? Math.round(betrag * b.mehr) : 0;
+    return b && voll(f) && Math.random() < b.chance ? Math.round(wert * b.mehr) : 0;
   }
 
   // Für den Spielstand
