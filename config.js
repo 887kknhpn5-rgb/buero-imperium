@@ -285,11 +285,11 @@ BI.config = {
 
   // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
   tests: {
-    ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
+    ziel:   { start: 250000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
-    reich:  { start: 500000, wochenProMonat: 4 },
     manager: { start: 100000, wochenProMonat: 1, managerAb: 1, starChance: 0.3 },
+    reich:  { start: 1000000, wochenProMonat: 4 },
     stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }
   }
 };
