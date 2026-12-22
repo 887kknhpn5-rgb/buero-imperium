@@ -14,16 +14,17 @@ body {
 #buero:focus { outline: none; }
 #buero:focus-visible { outline: 3px solid #ffd75e; outline-offset: -3px; }
 
-.kopf { position: absolute; left: 12px; top: 12px; padding: 8px 14px; border-radius: 12px; background: #1d3a45; pointer-events: none; }
+/* Feste Leiste über dem Büro. Sie liegt nie auf dem Spielbild. */
+.kopf { flex: none; display: flex; align-items: center; gap: 8px 16px; padding: 8px 12px; background: #1d3a45; }
 h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
 
-.zoom { position: absolute; right: 12px; top: 12px; display: flex; gap: 8px; }
-.zoom button {
+.zoom { display: flex; gap: 8px; margin-left: auto; }
+.kopf button {
   width: 44px; height: 44px; font: 700 24px/1 "Segoe UI", system-ui, sans-serif; color: #fff;
-  background: #1d3a45; border: 0; border-radius: 12px; cursor: pointer; touch-action: manipulation;
+  background: #2f5563; border: 0; border-radius: 12px; cursor: pointer; touch-action: manipulation;
 }
 button:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
-@media (hover: hover) { .zoom button:hover { background: #2a4d5a; } }
+@media (hover: hover) { .kopf button:hover { background: #3b6777; } }
 
 .schild {
   position: absolute; left: 0; top: 0; padding: 6px 11px; border-radius: 8px; background: #1d3a45; color: #fff;

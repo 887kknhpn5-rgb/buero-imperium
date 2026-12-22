@@ -350,7 +350,7 @@
     if (festRaum === raum && festMass === mass) return fest;
     fest = document.createElement("canvas");
     fest.width = Math.ceil(raum.breite * mass); fest.height = Math.ceil(raum.hoehe * mass);
-    g = fest.getContext("2d"); g.scale(fest.width / raum.breite, fest.height / raum.hoehe);
+    g = fest.getContext("2d"); g.scale(mass, mass);
     dielen(0, raum.wand, raum.breite, raum.hoehe - raum.wand, HOLZ);
     kacheln(0, raum.wand, raum.kueche.b, raum.streifen - raum.wand);
     dielen(raum.chef.x, raum.wand, raum.chef.b, raum.streifen - raum.wand, "#7d5233");
@@ -373,7 +373,8 @@
   function alles(ctx, raum, mass, zustand) {
     var hinten = festesBild(raum, mass), takt = zustand.takt, liste = [];
     g = ctx;
-    g.drawImage(hinten, 0, 0, raum.breite, raum.hoehe);
+    // Breite aus dem Bild selbst, damit es Punkt für Punkt passt und nicht verschwimmt.
+    g.drawImage(hinten, 0, 0, hinten.width / mass, hinten.height / mass);
     raum.fenster.forEach(function (x) { fenster(x, takt); });
     uhr(raum.uhr, takt);
     tuer(raum, zustand.tuerOffen);

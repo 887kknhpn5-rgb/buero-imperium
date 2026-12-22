@@ -44,7 +44,7 @@
     var fb = fenster.offsetWidth, fh = fenster.offsetHeight, x = px + halbeBreite + 14;
     if (x + fb > b - 10) x = px - halbeBreite - 14 - fb;
     x = Math.max(10, x);
-    var y = Math.max(x + fb > b - 120 ? 64 : 10, Math.min(h - fh - 10, py - fh / 2));
+    var y = Math.max(10, Math.min(h - fh - 10, py - fh / 2));
     fenster.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
   }
 

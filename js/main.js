@@ -10,7 +10,7 @@
   function anpassen() {
     var b = leinwand.parentNode.clientWidth, h = leinwand.parentNode.clientHeight;
     if (!b || !h) return;
-    dichte = Math.min(window.devicePixelRatio || 1, 2);
+    dichte = Math.min(window.devicePixelRatio || 1, 3);   // viele Handys haben 3 Bildpunkte pro Pixel
     leinwand.width = Math.round(b * dichte);
     leinwand.height = Math.round(h * dichte);
     var quer = b > h * 1.05;
@@ -170,7 +170,7 @@
       var e = BI.kamera.ecke(kamera), m = BI.kamera.mass(kamera) * dichte;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, leinwand.width, leinwand.height);
-      ctx.setTransform(m, 0, 0, m, -e.x * m, -e.y * m);
+      ctx.setTransform(m, 0, 0, m, -Math.round(e.x * m), -Math.round(e.y * m));   // ganze Bildpunkte, sonst wird es unscharf
       BI.zeichnen(ctx, raum, hintergrundMass(jetzt), {
         figuren: figuren, gewaehlt: gewaehlt && gewaehlt.daten.id, unterMaus: unterMaus, tuerOffen: tuerOffen, takt: takt,
         lupe: Math.max(1, 0.93 / BI.kamera.mass(kamera))
