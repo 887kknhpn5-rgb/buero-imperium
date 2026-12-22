@@ -63,14 +63,16 @@
     var s = aktion.holen(), f = BI.gebaeude.fortschritt(s.arbeit, s.figuren), euro = BI.leiste.euro;
     if (fenster.open || !f) return;
     alt = BI.gebaeude.jetzt(); neues = f.gebaeude; fertig = false; fahrt = 0;
-    var teurer = (neues.preisFaktor || 1) / (alt.preisFaktor || 1), rest = s.arbeit.geld - neues.preis, fehlt = s.loehne - rest;
+    var teurer = (neues.preisFaktor || 1) / (alt.preisFaktor || 1), rest = s.arbeit.geld - neues.preis;
+    var loehne = s.figuren.reduce(function (n, p) { return n + Math.round(BI.gebaeude.lohnNachUmzug(p) * p.monatsAnteil) - Math.round(p.lohn * p.monatsAnteil); }, s.loehne), fehlt = loehne - rest;
     teil("titel").textContent = geschafft ? "Geschafft: " + neues.name + "!" : "Umziehen: " + neues.name;
     teil("liste").textContent = "";
     punkt(neues.etagen + " Etagen mit " + BI.gebaeude.plaetze(neues) + " Plätzen statt " + BI.gebaeude.plaetze(alt) + ".");
     if (neues.auftrag && alt.auftrag) punkt("Ein Auftrag bringt " + geldspanne(neues) + " statt " + geldspanne(alt) + ".");
-    if (teurer > 1) punkt("Upgrades und neue Schreibtische kosten dort " + teurer.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + "-mal so viel.");
-    punkt("Dein ganzes Team, deine Manager und alles Gekaufte kommen mit.");
-    teil("geld").textContent = "Danach bleiben " + euro.format(rest) + " auf dem Konto. Löhne in " + (s.tage === 1 ? "1 Tag: " : s.tage + " Tagen: ") + euro.format(s.loehne) +
+    var mehrLohn = Math.round(((neues.lohnFaktor || 1) / (alt.lohnFaktor || 1) - 1) * 100);
+    if (teurer > 1) punkt("Upgrades kosten " + teurer.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + "-mal so viel" + (mehrLohn > 0 ? ", dein Team " + mehrLohn + " % mehr Lohn." : "."));
+    punkt("Team, Manager und alles Gekaufte kommen mit.");
+    teil("geld").textContent = "Danach bleiben " + euro.format(rest) + " auf dem Konto. Löhne in " + (s.tage === 1 ? "1 Tag: " : s.tage + " Tagen: ") + euro.format(loehne) +
       (fehlt > 0 ? ". Bis dahin musst du noch " + euro.format(fehlt) + " verdienen!" : ".");
     teil("geld").classList.toggle("rot", fehlt > 0);
     teil("angebot").hidden = false;

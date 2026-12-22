@@ -40,7 +40,7 @@
       if (b.frisur === "kurz" && w() < 0.4) b.bart = true;
       if (w() < 0.3) b.brille = true;
       if (b.frisur === "kurz" && w() < 0.4) b.krawatte = eins(aus.krawatte);
-      b.lohn = Math.round(grundlohn * s.lohn * (0.97 + w() * 0.06) / 10) * 10;
+      b.lohn = BI.gebaeude.lohn(grundlohn * s.lohn * (0.97 + w() * 0.06));
       fertig.push(b);
     }
     return fertig;
