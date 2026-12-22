@@ -425,11 +425,13 @@
   function stapelZahl(f, lupe) {
     var n = hatFaelle(f.daten.abteilung) ? BI.arbeit.aufTisch(f).length : 0, p = raumJetzt.zonen[f.daten.abteilung].plaetze[f.daten.platz];
     if (!n) return;
-    var gr = Math.min(1.7, lupe), voll = BI.arbeit.stau(f), text = voll ? "Stau: " + n : String(n);
-    g.font = "800 " + 16 * gr + "px 'Segoe UI', system-ui, sans-serif";
-    var b = Math.max(24 * gr, g.measureText(text).width + 14 * gr), h = 24 * gr, x = Math.max(p.tisch.x + STAPEL_X, p.tisch.x + 26 + b / 2), y = p.tisch.y - 34 - stapelHoehe(n) - h / 2;
-    K(g, x - b / 2 - 2, y - h / 2 - 2, b + 4, h + 4, h / 2 + 2, "#ffffff"); K(g, x - b / 2, y - h / 2, b, h, h / 2, voll ? "#c93a26" : "#1d3a45");
-    M.schrift(g, text, x, y + gr, 16 * gr, "#ffffff");
+    var gr = Math.min(1.7, lupe), voll = BI.arbeit.stau(f), text = voll ? "Stau: " + n : String(n), h = 24 * gr, y = p.tisch.y - 34 - stapelHoehe(n) - h / 2;
+    bildchen("zahl-" + f.daten.id, [p.tisch.x + 20, y - h / 2 - 4, p.tisch.x + 46 + 90 * gr, y + h / 2 + 4], FEST, text + "/" + gr, function () {
+      g.font = "800 " + 16 * gr + "px 'Segoe UI', system-ui, sans-serif";
+      var b = Math.max(24 * gr, g.measureText(text).width + 14 * gr), x = Math.max(p.tisch.x + STAPEL_X, p.tisch.x + 26 + b / 2);
+      K(g, x - b / 2 - 2, y - h / 2 - 2, b + 4, h + 4, h / 2 + 2, "#ffffff"); K(g, x - b / 2, y - h / 2, b, h, h / 2, voll ? "#c93a26" : "#1d3a45");
+      M.schrift(g, text, x, y + gr, 16 * gr, "#ffffff");
+    });
   }
 
   // Freier Platz: gestrichelter Umriss mit Plus. Antippen öffnet die Bewerber.
@@ -531,6 +533,13 @@
     BI.config.abteilungen.forEach(function (a) { teppich(raum.zonen[a.id], a.farbe); });
   }
 
+  // Malt über ein Zwischenbild (siehe zwischenbild.js). Solange malen() läuft, zeigt g auf dessen kleine Leinwand.
+  var Z = BI.zwischenbild, LANGSAM = Z.LANGSAM, FEST = Z.FEST;
+  function bildchen(name, box, abstand, stand, malen) {
+    var vorher = g;
+    Z.malen(name, box, abstand, stand, function (c) { g = c; malen(); g = vorher; });
+  }
+
   // zustand: { figuren, arbeit, gewaehlt, unterMaus, tuerOffen, takt, lupe }
   function alles(ctx, raum, mass, zustand) {
     var hinten = festesBild(raum, mass), takt = zustand.takt, liste = [];
@@ -539,58 +548,74 @@
     // Breite aus dem Bild selbst, damit es Punkt für Punkt passt und nicht verschwimmt.
     g.drawImage(hinten, 0, 0, hinten.width / mass, hinten.height / mass);
     var eigen = look(raum);
-    raum.fenster.forEach(function (x) { if (!eigen.fensterDa || eigen.fensterDa(raum, x)) fenster(x, takt); });
-    uhr(raum.uhr, takt);
+    Z.anfang(ctx, raum, takt);
+    raum.fenster.forEach(function (x) { if (!eigen.fensterDa || eigen.fensterDa(raum, x)) bildchen("fenster" + x, [x - 8, 16, x + 92, 100], LANGSAM, "", function () { fenster(x, takt); }); });
+    bildchen("uhr", [raum.uhr.x - 20, raum.uhr.y - 20, raum.uhr.x + 20, raum.uhr.y + 22], LANGSAM, "", function () { uhr(raum.uhr, takt); });
     if (eigen.tuer) eigen.tuer(g, raum, zustand.tuerOffen); else tuer(raum, zustand.tuerOffen);
     if (eigen.bewegt) eigen.bewegt(g, raum, takt);
 
     function dazu(y, malen) { liste.push({ y: y, malen: malen }); }
+    // Dasselbe als Zwischenbild: [links, oben, rechts, unten] rund um x, unten, dann wie oft neu gemalt wird
+    function fertig(y, name, x, unten, rand, abstand, stand, malen) {
+      var box = [x + rand[0], unten + rand[1], x + rand[2], unten + rand[3]];
+      if (Z.sichtbar(box)) dazu(y, function () { bildchen(name, box, abstand, stand, malen); });
+    }
+    function gruen(y, name, x, unten, gr, art) {
+      fertig(y, name, x, unten, [-66 * gr, -96 * gr, 66 * gr, 8 * gr], LANGSAM, "", function () { pflanze(x, unten, gr, takt, art); });
+    }
     var figuren = zustand.figuren, maus = zustand.unterMaus || {};
     function betont(f) { return f.daten.id === zustand.gewaehlt || maus.figur === f; }
+    function macht(ort) { return figuren.some(function (f) { return f.zustand === "pause" && f.ort === ort; }); }
 
     BI.config.abteilungen.forEach(function (a) {
       var z = raum.zonen[a.id];
-      z.wandTeile.forEach(function (t, n) { dazu(z.y + 4, function () { abteilungswand(z, a, n); }); });
-      z.plaetze.forEach(function (p, n) {
-        var f = figuren.filter(function (k) { return k.daten.abteilung === a.id && k.daten.platz === n; })[0];
-        if (!f) { freierPlatz(p, a, maus.platz === p); return; }
-        dazu(p.y - 1, function () { BI.ausstattung.stuhl(g, p.x, p.y, BI.platz.stufe(f, "stuhl")); });
-        dazu(p.tisch.y, function () { BI.ausstattung.tisch(g, p.tisch.x, p.tisch.y, a.farbe, BI.platz.stufe(f, "tisch"), takt); aufDemTisch(p, a, f, takt); });
+      z.wandTeile.forEach(function (t, n) {
+        fertig(z.y + 4, "wand-" + a.id + n, t[0], z.y, [-4, -45, Math.max(t[1] - t[0], 178) + 4, 14], FEST, "", function () { abteilungswand(z, a, n); });
       });
-      dazu(z.moebel.y, function () { moebel[a.moebel](z.moebel.x, z.moebel.y); });
+      z.plaetze.forEach(function (p, n) {
+        var f = figuren.filter(function (k) { return k.daten.abteilung === a.id && k.daten.platz === n; })[0], name = a.id + n, tx = p.tisch.x, ty = p.tisch.y;
+        if (!f) { bildchen("frei-" + name, [tx - 63, ty - 70, tx + 63, ty + 10], FEST, maus.platz === p, function () { freierPlatz(p, a, maus.platz === p); }); return; }
+        var stuhl = BI.platz.stufe(f, "stuhl");
+        fertig(p.y - 1, "stuhl-" + name, p.x, p.y, [-42, -102, 42, 14], FEST, stuhl, function () { BI.ausstattung.stuhl(g, p.x, p.y, stuhl); });
+        // Ein klingelndes Telefon zittert schnell, da wird jedes Bild gemalt.
+        fertig(ty, "tisch-" + name, tx, ty, [-78, -116, 78, 24], f.geste === "klingeln" ? 0 : LANGSAM, f.daten.id + f.geste + f.zustand, function () {
+          BI.ausstattung.tisch(g, tx, ty, a.farbe, BI.platz.stufe(f, "tisch"), takt); aufDemTisch(p, a, f, takt);
+        });
+      });
+      fertig(z.moebel.y, "moebel-" + a.id, z.moebel.x, z.moebel.y, [-86, -94, 86, 10], FEST, "", function () { moebel[a.moebel](z.moebel.x, z.moebel.y); });
       if (raum.quer) {
-        dazu(z.y + 40, function () { pflanze(z.x + z.b - 24, z.y + 40, 0.95, takt); });
-        dazu(z.y + z.h - 6, function () { pflanze(z.x + 26, z.y + z.h - 8, 0.8, takt, "bogenhanf"); });
-      } else dazu(z.y + 30, function () { pflanze(z.x + z.b - 20, z.y + 30, 0.8, takt, "bogenhanf"); });
+        gruen(z.y + 40, "palme-" + a.id, z.x + z.b - 24, z.y + 40, 0.95);
+        gruen(z.y + z.h - 6, "hanf-" + a.id, z.x + 26, z.y + z.h - 8, 0.8, "bogenhanf");
+      } else gruen(z.y + 30, "hanf-" + a.id, z.x + z.b - 20, z.y + 30, 0.8, "bogenhanf");
     });
 
-    BI.managerbild.dazu(g, raum, dazu, figuren, maus);
+    BI.managerbild.dazu(raum, dazu, figuren, maus);   // nutzt selbst Zwischenbilder
 
-    var ti = raum.tisch;
-    dazu(ti.y - 33, function () { hocker(ti.x, ti.y - 24); });
-    dazu(ti.y + 16, function () { kuechentisch(ti.x, ti.y); });
-    dazu(raum.wasser.y, function () { wasserspender(raum.wasser); });
+    var ti = raum.tisch, w = raum.wasser, d = raum.drucker;
+    fertig(ti.y - 33, "hocker", ti.x, ti.y - 24, [-18, -22, 18, 18], FEST, "", function () { hocker(ti.x, ti.y - 24); });
+    fertig(ti.y + 16, "kuechentisch", ti.x, ti.y, [-70, -44, 70, 30], FEST, "", function () { kuechentisch(ti.x, ti.y); });
+    fertig(w.y, "wasser", w.x, w.y, [-22, -92, 22, 8], FEST, "", function () { wasserspender(w); });
     var kaffee = BI.upgrades.stufe("kaffee"), snack = BI.upgrades.stufe("snack"), kp = raum.kaffee, sp = raum.snack;
-    dazu(raum.wand, function () {
-      if (kaffee) BI.ausstattung.kaffee(g, kp.x, kp.y, kaffee, takt, figuren.some(function (f) { return f.zustand === "pause" && f.ort === "kaffee"; }));
+    fertig(raum.wand, "kaffee", kp.x, kp.y, [-38, -84, 38, 8], LANGSAM, kaffee + "/" + (maus.kauf === "kaffee"), function () {
+      if (kaffee) BI.ausstattung.kaffee(g, kp.x, kp.y, kaffee, takt, macht("kaffee"));
       else zuKaufen(kp.x, kp.y, 34, 38, maus.kauf === "kaffee");
     });
-    dazu(sp.y, function () {
+    fertig(sp.y, "snack", sp.x, sp.y, [-38, -128, 38, 10], LANGSAM, snack + "/" + (maus.kauf === "snack"), function () {
       if (snack) BI.ausstattung.snack(g, sp.x, sp.y, snack, takt); else zuKaufen(sp.x, sp.y, 50, 84, maus.kauf === "snack");
     });
-    dazu(raum.drucker.y, function () { drucker(raum.drucker, figuren.some(function (f) { return f.zustand === "pause" && f.ort === "drucker"; }), takt); });
-    dazu(raum.streifen, function () { chefglas(raum); });
-    dazu(raum.wand + 66, function () { pflanze(kanten(raum.chef) - 34, raum.wand + (raum.quer ? 120 : 96), 1.05, takt); });
-    if (raum.quer) dazu(raum.wand + 50, function () { pflanze(692, raum.wand + 42, 1.1, takt); });
+    fertig(d.y, "drucker", d.x, d.y, [-36, -68, 36, 10], LANGSAM, macht("drucker"), function () { drucker(d, macht("drucker"), takt); });
+    fertig(raum.streifen, "chefglas", raum.chef.x, raum.streifen, [0, -64, raum.breite - raum.chef.x + 4, 10], FEST, "", function () { chefglas(raum); });
+    gruen(raum.wand + 66, "palme-chef", kanten(raum.chef) - 34, raum.wand + (raum.quer ? 120 : 96), 1.05);
+    if (raum.quer) gruen(raum.wand + 50, "palme-halle", 692, raum.wand + 42, 1.1);
 
     figuren.forEach(function (f) {
       if (f.zustand === "draussen") return;
-      var sitzt = BI.figuren.sitzt(f);
-      dazu(f.y, function () {
-        BI.person.malen(g, f.daten, f.x, f.y + (sitzt ? 30 : 0), {
+      var sitzt = BI.figuren.sitzt(f), fy = f.y + (sitzt ? 30 : 0), anteil = f.geste ? f.gesteZeit / BI.config.gesten[f.geste] : 0;
+      fertig(f.y, "person-" + f.daten.id, f.x, fy, [-44, -132, 44, 12], f.zustand === "laeuft" ? 0 : Z.mensch(f.geste, anteil), f.zustand + f.geste + f.ansicht, function () {
+        BI.person.malen(g, f.daten, f.x, fy, {
           pose: sitzt ? "sitzt" : f.zustand === "laeuft" ? "laeuft" : "steht", ansicht: f.ansicht, blick: f.blick, takt: f.takt,
           beine: f.zustand === "pause", traegt: f.traegt, trinkt: f.trinkt, stimmung: BI.figuren.stimmung(f), spricht: BI.figuren.spricht(f), schaut: f.schaut,
-          geste: f.geste, gesteAnteil: f.geste ? f.gesteZeit / BI.config.gesten[f.geste] : 0
+          geste: f.geste, gesteAnteil: anteil
         });
       });
     });
@@ -603,7 +628,9 @@
       var hoch = f.geste === "strecken" ? Math.sin(f.gesteZeit / BI.config.gesten.strecken * Math.PI) * 12 : 0;
       var pop = f.wechselZeit < 0.8 ? Math.sin(f.wechselZeit / 0.8 * Math.PI) * 9 : 0;   // kurz größer, wenn die Laune kippt
       var sy = kopfY(f) - hoch + Math.sin(f.takt * 2) * 1.5;
-      BI.person.smiley(g, f.x, sy, (betont(f) ? 17 : 13) + pop, BI.figuren.stimmung(f));
+      var gr = (betont(f) ? 17 : 13) + pop, laune = BI.figuren.stimmung(f);
+      if (pop) BI.person.smiley(g, f.x, sy, gr, laune);
+      else Z.stempel("smiley-" + laune + gr, f.x, sy, gr * 1.4, function (c) { BI.person.smiley(c, 0, 0, gr, laune); });
       if (f.erholtZeit < 1.6) {   // gute Pause gehabt: grünes Plus steigt auf
         var et = f.erholtZeit / 1.6, r = f.plusGross ? 10 : 6, ex = f.x + 20 + r, ey = sy - 4 - et * 24;
         g.save(); g.globalAlpha = Math.min(1, (1 - et) * 2.5);
