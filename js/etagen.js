@@ -40,18 +40,20 @@
 
   function zeigen(figuren) {
     if (anzahl() < 2) return;
-    var alle = BI.config.abteilungen.length * BI.config.plaetzeProAbteilung;
+    var alle = BI.config.abteilungen.length * BI.config.plaetzeProAbteilung, frei = BI.manager.unbesetzt(figuren);
     var klein = leiste.classList.contains("klein"), rot = false;
     knoepfe.forEach(function (k, e) {
-      var hier = auf(figuren, e), stress = hier.some(function (f) { return f.gestresst; }), stand = [hier.length, stress, e === sicht].join();
+      var hier = auf(figuren, e), stress = hier.some(function (f) { return f.gestresst; }), ohne = frei.filter(function (p) { return p.etage === e; }).length, stand = [hier.length, stress, ohne, e === sicht].join();
       rot = rot || stress;
       if (k.stand === stand) return;
       k.stand = stand;
       k.leute.textContent = hier.length + "/" + alle;
       k.knopf.classList.toggle("stress", stress);
+      if (ohne) k.knopf.dataset.manager = "M"; else delete k.knopf.dataset.manager;   // hier könnte noch ein Manager stehen
+      k.knopf.title = ohne ? (ohne === 1 ? "Hier fehlt 1 Manager" : "Hier fehlen " + ohne + " Manager") : "";
       k.knopf.setAttribute("aria-pressed", e === sicht);
       if (e === sicht && leiste.scrollHeight > leiste.clientHeight) leiste.scrollTop = k.knopf.offsetTop - (leiste.clientHeight - k.knopf.offsetHeight) / 2;   // viele Etagen, kleiner Bildschirm
-      k.knopf.setAttribute("aria-label", name(e) + ", " + hier.length + " von " + alle + " Plätzen besetzt" + (stress ? ", hier ist jemand gestresst" : ""));
+      k.knopf.setAttribute("aria-label", name(e) + ", " + hier.length + " von " + alle + " Plätzen besetzt" + (stress ? ", hier ist jemand gestresst" : "") + (ohne ? ", " + k.knopf.title : ""));
       if (klein && e === sicht) k.knopf.setAttribute("aria-expanded", leiste.classList.contains("auf")); else k.knopf.removeAttribute("aria-expanded");
     });
     leiste.classList.toggle("anderswo", rot);

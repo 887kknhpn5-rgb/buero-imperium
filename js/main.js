@@ -72,7 +72,7 @@
 
   function beschriftung(t) {
     if (t.art === "kauf") return BI.upgrades.finden(t.kauf).name + (!BI.upgrades.stufe(t.kauf) ? " kaufen" : BI.upgrades.naechste(t.kauf) ? " ausbauen" : "");
-    if (t.art === "manager") return BI.managerfenster.beschriftung(t.abt, figuren);
+    if (t.art === "manager") return BI.managerfenster.beschriftung(t.abt, BI.etagen.jetzt(), figuren);
     if (t.art === "platz") return "Platz von " + t.besitzer.daten.name + " ansehen";
     return t.art === "figur" ? t.figur.daten.name + ": " + BI.figuren.text(t.figur) : "Einstellen in " + t.abt.name + ", ab " + BI.leiste.euro.format(BI.bewerber.preis(figuren));
   }
@@ -82,7 +82,7 @@
     if (t && t.art === "figur" && t.figur !== gewaehlt) waehlen(t.figur);
     else waehlen(null);
     if (t && t.art === "kauf") BI.laden.oeffnen(t.kauf);
-    if (t && t.art === "manager") BI.managerfenster.oeffnen(t.abt);
+    if (t && t.art === "manager") BI.managerfenster.oeffnen(t.abt, BI.etagen.jetzt());
     if (t && t.art === "platz") BI.platzfenster.oeffnen(t.besitzer);
     if (t && t.art === "frei") BI.personal.oeffnen(t.abt, t.nummer);
   }
@@ -203,7 +203,7 @@
     BI.config.abteilungen.forEach(function (a) {
       var n = BI.bewerber.freierPlatz(figuren, a.id);
       if (n !== null) taste("In " + a.name + " einstellen", function () { waehlen(null); BI.personal.oeffnen(a, n); });
-      taste("Manager in " + a.name, function () { waehlen(null); BI.managerfenster.oeffnen(a); });
+      taste("Manager in " + a.name, function () { waehlen(null); BI.managerfenster.oeffnen(a, BI.etagen.jetzt()); });
     });
   }
   document.getElementById("zu").addEventListener("click", function () { waehlen(null); });

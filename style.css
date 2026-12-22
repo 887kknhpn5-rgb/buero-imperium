@@ -175,8 +175,8 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 /* Viele Etagen auf kleinem Bildschirm: nur die Etage, auf der du bist. Antippen klappt alle auf. */
 .etagen.klein:not(.auf) button:not([aria-pressed=true]) { display: none; }
 .etagen.klein.auf { grid-template-columns: repeat(2, 48px); }
-.etagen.klein [aria-pressed=true]::before { content: ""; position: absolute; left: 5px; top: 9px; border: 4px solid transparent; border-top: 6px solid #1d3a45; border-bottom: 0; }
-.etagen.klein.auf [aria-pressed=true]::before { transform: rotate(180deg); }
+.etagen.klein [aria-pressed=true]:not([data-manager])::before { content: ""; position: absolute; left: 5px; top: 9px; border: 4px solid transparent; border-top: 6px solid #1d3a45; border-bottom: 0; }
+.etagen.klein.auf [aria-pressed=true]:not([data-manager])::before { transform: rotate(180deg); }
 .etagen.klein.anderswo:not(.auf) [aria-pressed=true]::after, .etagen .stress::after { content: ""; position: absolute; right: 1px; top: 1px; width: 13px; height: 13px; border-radius: 50%; background: #f0634f; border: 2px solid #fff; }
 @media (hover: hover) { .etagen button:hover:not([aria-pressed=true]) { background: #3b6777; } }
 

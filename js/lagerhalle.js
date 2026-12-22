@@ -158,7 +158,7 @@
     if (unten) { W.chefbuero(r); W.bild(r.quer ? 1302 : 598, 32, r.quer ? 70 : 46, r.quer ? 52 : 40, "kurve"); } else besprechung(g, r);
     trennwand(g, r.halle.x, r); trennwand(g, r.chef.x, r);
     BI.config.abteilungen.forEach(function (a) { W.teppich(r.zonen[a.id], a.farbe); });
-    if (!unten) gelaender(g, r);
+    if (!unten) M.umPulte(g, r, 756, STAHL, function () { gelaender(g, r); });
     else if (r.quer) {
       palette(g, 68, 838, 1); palette(g, 166, 842, 2); stapler(g, 430, 842); palette(g, 640, 840, 3); palette(g, 1010, 840, 2); palette(g, 1116, 838, 1); palette(g, 1440, 840, 3);
     }
