@@ -71,5 +71,5 @@
     return farben.every(function (k) { return /^#[0-9a-f]{6}$/i.test(d[k]); }) ? d : null;
   }
 
-  BI.bewerber = { freierPlatz: freierPlatz, preis: preis, liste: liste, kann: kann, einstellen: einstellen, staerke: staerke, wert: wert, pruefen: pruefen };
+  BI.bewerber = { freierPlatz: freierPlatz, preis: preis, liste: liste, kann: kann, einstellen: einstellen, staerke: staerke, wert: wert, pruefen: pruefen, wuerfel: wuerfel };
 })();

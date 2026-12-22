@@ -12,7 +12,7 @@
   function tageProMonat() { return BI.config.zeit.tageProWoche * BI.config.zeit.wochenProMonat; }
   function tageBisZahltag(zeit) { return tageProMonat() - zeit.tage % tageProMonat(); }
   function faellig(f) { return Math.round(f.lohn * f.monatsAnteil); }   // was am nächsten Zahltag für diese Person fällig ist
-  function lohnsumme(figuren) { return figuren.reduce(function (s, f) { return s + faellig(f); }, 0); }
+  function lohnsumme(figuren) { return figuren.reduce(function (s, f) { return s + faellig(f); }, BI.manager.faellig()); }
 
   // Nach jedem vergangenen Tag aufrufen. Gibt zurück, was passiert ist:
   // null, "bezahlt", "offen", "pleite" oder "ziel" (bezahlt und Ziel zum ersten Mal erreicht).
@@ -20,6 +20,7 @@
     if (zeit.tage % tageProMonat()) return null;
     if (k.offen) { k.ende = true; return "pleite"; }
     k.letzterMonat = { nummer: k.monat, einnahmen: k.einnahmen, loehne: lohnsumme(figuren) };
+    BI.manager.neuerMonat();
     k.monat++; k.einnahmen = 0;
     if (arbeit.geld < k.letzterMonat.loehne) { k.offen = k.letzterMonat.loehne; return "offen"; }
     zahlen(arbeit, figuren, k.letzterMonat.loehne);

@@ -191,6 +191,34 @@ BI.config = {
     finance:   { chance: 0.2, mehr: 0.5 }
   },
 
+  // Manager: höchstens einer pro Abteilung, mit eigenem Platz. Wirkt auf alle in seiner Abteilung, 1 = keine Wirkung.
+  // tempo 1.25 = 25 % schneller, sinken = wie schnell die Laune sinkt, pause = wie lange Pausen dauern, ausstattung = Preis für PC, Lampe, Stuhl und Tisch.
+  // lohn = Vielfaches vom Lohn der ersten Person in der Abteilung.
+  manager: {
+    abLeuten: 3,          // so viele Leute braucht die Abteilung, vorher bewirbt sich niemand
+    bewerber: 2,          // so viele stehen jeden Monat zur Wahl
+    starChance: 0.03,     // wie oft ein Bewerber ein Star ist: zwei Vorteile, kein Nachteil
+    starLohn: 3.2,
+    typen: [
+      { id: "antreiber", name: "Antreiber", lohn: 1.7,
+        vorteil: { art: "tempo", wert: 1.25, text: "Alle arbeiten 25 % schneller" },
+        nachteil: { art: "sinken", wert: 1.25, text: "Laune sinkt 25 % schneller" },
+        sprueche: ["Zack, zack, der Kunde wartet!", "Das geht noch schneller!", "Wer ist heute Nummer eins?"] },
+      { id: "kumpel", name: "Kumpeltyp", lohn: 1.5,
+        vorteil: { art: "sinken", wert: 0.3, text: "Laune sinkt 70 % langsamer" },
+        nachteil: { art: "pause", wert: 1.6, text: "Pausen dauern 60 % länger" },
+        sprueche: ["Alles gut bei euch?", "Macht ruhig mal Pause.", "Wer hat Lust auf Pizza?"] },
+      { id: "sparfuchs", name: "Sparfuchs", lohn: 1.5,
+        vorteil: { art: "ausstattung", wert: 0.8, text: "Ausstattung hier 20 % billiger" },
+        nachteil: { art: "tempo", wert: 0.92, text: "Alle arbeiten 8 % langsamer" },
+        sprueche: ["Da geht noch Rabatt!", "Licht aus, wenn ihr geht!", "Brauchen wir das wirklich?"] }
+    ],
+    starSprueche: ["Wir schreiben hier Geschichte.", "So macht man das!", "Ihr seid spitze, Leute!"],
+    spruchAlle: [14, 30],   // Sekunden zwischen zwei Sprüchen, von bis
+    namen: [["Frau Berger", ["lang", "dutt"]], ["Frau Yılmaz", ["lang", "dutt"]], ["Frau Sommer", ["lang", "dutt", "kurz"]], ["Frau Novak", ["lang", "dutt"]], ["Frau Okafor", ["dutt", "kurz"]], ["Frau Lindner", ["lang", "dutt"]],
+      ["Herr Vogt", ["kurz"]], ["Herr Demir", ["kurz"]], ["Herr Krause", ["kurz"]], ["Herr Rossi", ["kurz"]], ["Herr Mensah", ["kurz"]], ["Herr Falk", ["kurz"]]]
+  },
+
   figuren: {
     tempo: 105,                 // Laufgeschwindigkeit (höher = schneller)
     abstandBeimReinkommen: 1.8, // Sekunden zwischen zwei Figuren an der Tür
@@ -260,6 +288,7 @@ BI.config = {
     ziel:   { start: 250000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
+    manager: { start: 100000, wochenProMonat: 1, managerAb: 1, starChance: 0.3 },
     reich:  { start: 1000000, wochenProMonat: 4 },
     stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }
   }
@@ -271,5 +300,6 @@ BI.config = {
   BI.config.geld.start = t.start;
   BI.config.zeit.wochenProMonat = t.wochenProMonat;
   if (t.umzugNurVoll === false) BI.config.umzugNurVoll = false;
+  if (t.managerAb) { BI.config.manager.abLeuten = t.managerAb; BI.config.manager.starChance = t.starChance; }
   if (t.wartet) BI.config.arbeit.wartetAmAnfang = t.wartet;
 })();
