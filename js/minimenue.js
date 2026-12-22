@@ -32,6 +32,7 @@
   function starten(aktionen) {
     teil("reden").addEventListener("click", function () { aktionen.reden(offen); });
     teil("zurueck").addEventListener("click", function () { aktionen.zurueck(offen); });
+    teil("platz").addEventListener("click", function () { aktionen.platz(offen); });
     teil("erhoehen").addEventListener("click", function () {
       if (gefragt) { aktionen.erhoehen(offen); fragen(false); } else fragen(true);
     });
@@ -55,6 +56,7 @@
   function zeigen(arbeit, lohnOffen, zeit) {
     if (!offen) return;
     knoepfeZeigen(lohnOffen, zeit);
+    setzen("platzInfo", BI.platz.voll(offen) ? "★ voll ausgebaut" : BI.platz.erreicht(offen) + " von " + BI.platz.alle() + " Stufen");
     var art = BI.figuren.stimmung(offen), wert = Math.round(offen.zufriedenheit);
     setzen("status", offen.spruch ? "„" + offen.spruch.text + "“" : BI.figuren.text(offen));
     var abteilung = BI.config.abteilungen.filter(function (a) { return a.id === offen.daten.abteilung; })[0];

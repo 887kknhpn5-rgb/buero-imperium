@@ -11,7 +11,7 @@
     tempo.addEventListener("click", function () { z.schnell = !z.schnell; zeigen(z); });
     // Leertaste = Pause, außer man steht gerade auf einem Knopf.
     document.addEventListener("keydown", function (e) {
-      if (e.key !== " " || e.repeat || BI.meldung.offen() || BI.laden.offen() || BI.personal.offen() || BI.weg.offen() || BI.einstellungen.offen() || e.target.tagName === "BUTTON") return;
+      if (e.key !== " " || e.repeat || BI.meldung.offen() || BI.laden.offen() || BI.personal.offen() || BI.weg.offen() || BI.platzfenster.offen() || BI.einstellungen.offen() || e.target.tagName === "BUTTON") return;
       e.preventDefault(); z.pause = !z.pause; zeigen(z);
     });
     zeigen(z);

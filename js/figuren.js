@@ -124,7 +124,7 @@
   var letztesThema = -1;
   function themenJetzt() {
     var extra = BI.config.gespraecheUpgrades;
-    return Object.keys(extra).reduce(function (l, id) { return l.concat(extra[id][BI.upgrades.stufe(id) ? "mit" : "ohne"]); }, BI.config.gespraeche);
+    return Object.keys(extra).reduce(function (l, id) { return l.concat(extra[id][BI.upgrades.stufe(id) || BI.platz.irgendwo(id) ? "mit" : "ohne"]); }, BI.config.gespraeche);
   }
   function redenAnfangen(besuch, gastgeber, raum) {
     var mies = [besuch, gastgeber].some(function (f) { return stimmung(f) !== "gut"; });

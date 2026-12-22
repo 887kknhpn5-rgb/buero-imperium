@@ -259,11 +259,10 @@
     // Fortschritt vorne am Tisch
     K(g, x - 42, y - 12, 84, 9, 4.5, M.dunkler(abt.farbe, 0.55));
     if (f.fall) K(g, x - 40, y - 10, Math.max(5, 80 * f.fall.anteil), 5, 2.5, "#ffffff");
-    if (f.zustand === "arbeitet") M.oval(g, x, y - 48, 22, 9, "rgba(190,230,255,.28)");
-    // Laptop von hinten
-    K(g, x - 16, y - 50, 32, 21, 3, M.verlauf(g, 0, y - 50, 0, y - 29, "#c4ced2", "#93a1a7")); M.oval(g, x, y - 40, 2.4, 2.4, "#f4f8f9");
-    K(g, x - 18, y - 30, 36, 3, 1.5, "#7b898f");
-    BI.ausstattung.lampe(g, x - 45, y - 32, BI.upgrades.stufe("lampen"), abt.farbe);
+    BI.ausstattung.pc(g, x, y - 27, BI.platz.stufe(f, "pc"), takt, f.zustand === "arbeitet");
+    BI.ausstattung.rechner(g, x - 50, y + 8, BI.platz.stufe(f, "pc"), takt);
+    if (BI.platz.voll(f)) stern(x + 50, y - 7, 8);
+    BI.ausstattung.lampe(g, x - 45, y - 32, BI.platz.stufe(f, "lampe"), abt.farbe, takt);
     // Flasche, Tasse, Snack und das, was zuletzt vom Drucker kam
     [["flasche", 25, -37], ["tasse", 24, -24], ["snack", 12, -21]].forEach(function (d) {
       if (f.aufTisch[d[0]] > 0 && !(f.geste === "trinken" && f.trinkt === d[0])) BI.person.ding(g, d[0], x + d[1], y + d[2]);
@@ -283,6 +282,13 @@
       g.fillStyle = "#b8c2c6"; g.fillRect(x - 4, y - 26 - hoch * 2, 12, 1); g.fillRect(x - 4, y - 23 - hoch * 2, 9, 1);
     }
     if (p === stapelPlatz(abt.id)) stapel(x + 45, y - 21, arbeit.wartet[abt.id]);
+  }
+
+  // Goldener Stern vorne am Tisch: Dieser Platz ist voll ausgebaut.
+  function stern(x, y, r) {
+    var p = [];
+    for (var i = 0; i < 10; i++) { var w = i * Math.PI / 5, l = i % 2 ? r * 0.45 : r; p.push([x + Math.sin(w) * l, y - Math.cos(w) * l]); }
+    M.oval(g, x, y, r + 3, r + 3, "#1d3a45"); M.vieleck(g, p, "#ffd75e");
   }
 
   // Der Stapel mit wartenden Fällen liegt auf dem ersten Tisch der Abteilung. Marketing hat keinen.
@@ -376,6 +382,7 @@
       g.save(); g.globalAlpha = Math.min(1, (1 - t) * 3); g.translate(ax, ay - 104 - t * 34); g.scale(gr, gr);
       g.font = "800 20px 'Segoe UI', system-ui, sans-serif";
       var b = g.measureText(text).width + 40;
+      if (w.extra) K(g, -b / 2 - 3, -18, b + 6, 36, 18, "#ffd75e");   // mit Bonus: goldener Rand
       K(g, -b / 2, -15, b, 30, 15, lohn ? "#8f2f22" : "#1d3a45"); M.oval(g, -b / 2 + 16, 0, 9, 9, "#e0a02a"); M.oval(g, -b / 2 + 16, 0, 6.5, 6.5, "#ffd75e");
       g.textAlign = "left"; g.textBaseline = "middle"; g.fillStyle = "#ffffff"; g.fillText(text, -b / 2 + 30, 1);
       g.restore();
@@ -513,8 +520,8 @@
       z.plaetze.forEach(function (p, n) {
         var f = figuren.filter(function (k) { return k.daten.abteilung === a.id && k.daten.platz === n; })[0];
         if (!f) { freierPlatz(p, a, maus.platz === p); return; }
-        dazu(p.y - 1, function () { BI.ausstattung.stuhl(g, p.x, p.y, BI.upgrades.stufe("stuehle")); });
-        dazu(p.tisch.y, function () { BI.ausstattung.tisch(g, p.tisch.x, p.tisch.y, a.farbe, BI.upgrades.stufe("tische"), takt); aufDemTisch(p, a, f, arbeit, takt); });
+        dazu(p.y - 1, function () { BI.ausstattung.stuhl(g, p.x, p.y, BI.platz.stufe(f, "stuhl")); });
+        dazu(p.tisch.y, function () { BI.ausstattung.tisch(g, p.tisch.x, p.tisch.y, a.farbe, BI.platz.stufe(f, "tisch"), takt); aufDemTisch(p, a, f, arbeit, takt); });
       });
       dazu(z.moebel.y, function () { moebel[a.moebel](z.moebel.x, z.moebel.y); });
       if (raum.quer) {

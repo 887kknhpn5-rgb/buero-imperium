@@ -48,7 +48,7 @@
         if (Math.abs(x - p.tisch.x) > 60 || y < p.tisch.y - 66 || y > p.tisch.y + 8) return;
         var f = figuren.filter(function (k) { return k.daten.abteilung === a.id && k.daten.platz === n; })[0];
         if (!f) fund = { art: "frei", platz: p, nummer: n, abt: a };
-        else if (f.zustand === "arbeitet") fund = { art: "figur", figur: f };
+        else fund = f.zustand === "arbeitet" ? { art: "figur", figur: f } : { art: "platz", besitzer: f };   // Tisch von jemandem, der gerade weg ist
       });
     });
     return fund;
@@ -56,6 +56,7 @@
 
   function beschriftung(t) {
     if (t.art === "kauf") return BI.upgrades.finden(t.kauf).name + (!BI.upgrades.stufe(t.kauf) ? " kaufen" : BI.upgrades.naechste(t.kauf) ? " ausbauen" : "");
+    if (t.art === "platz") return "Platz von " + t.besitzer.daten.name + " ansehen";
     return t.art === "figur" ? t.figur.daten.name + ": " + BI.figuren.text(t.figur) : "Einstellen in " + t.abt.name + ", ab " + BI.leiste.euro.format(BI.bewerber.preis(figuren));
   }
 
@@ -64,6 +65,7 @@
     if (t && t.art === "figur" && t.figur !== gewaehlt) waehlen(t.figur);
     else waehlen(null);
     if (t && t.art === "kauf") BI.laden.oeffnen(t.kauf);
+    if (t && t.art === "platz") BI.platzfenster.oeffnen(t.besitzer);
     if (t && t.art === "frei") BI.personal.oeffnen(t.abt, t.nummer);
   }
 
@@ -201,7 +203,7 @@
     vorher = jetzt;
     if (raum) {
       kamera.verdecktZiel = gewaehlt && kamera.b < 560 ? document.getElementById("minimenue").offsetHeight + 10 : 0;
-      var spiel = kasse.ende || BI.laden.offen() || BI.personal.offen() || BI.weg.offen() || BI.einstellungen.offen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
+      var spiel = kasse.ende || BI.laden.offen() || BI.personal.offen() || BI.weg.offen() || BI.platzfenster.offen() || BI.einstellungen.offen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
       if (spiel) {
         var vorhin = arbeit.geld;
@@ -241,7 +243,7 @@
   }
 
   BI.laden.starten(function () {
-    return { arbeit: arbeit, kasse: kasse, loehne: BI.kasse.lohnsumme(figuren), tage: BI.kasse.tageBisZahltag(zeit) };
+    return { figuren: figuren, arbeit: arbeit, kasse: kasse, loehne: BI.kasse.lohnsumme(figuren), tage: BI.kasse.tageBisZahltag(zeit) };
   }, function (id) {
     if (BI.upgrades.kaufen(id, arbeit, kasse.offen)) melden("Neu im Büro: " + BI.upgrades.finden(id).name + ".");
     speichern();
@@ -252,14 +254,17 @@
     tasten(); speichern();
     melden(b.name + " fängt heute an. Der erste Lohn gilt nur für die Tage bis zum Zahltag.", 6000);
   });
+  BI.platzfenster.starten(function () { return { figuren: figuren, arbeit: arbeit, kasse: kasse }; }, speichern);
   BI.weg.starten(function () { return { figuren: figuren, arbeit: arbeit }; });
   BI.minimenue.starten({
     reden: function (f) { BI.chef.reden(f, zeit); speichern(); },
+    platz: function (f) { waehlen(null); BI.platzfenster.oeffnen(f); },
     zurueck: function (f) { BI.chef.zurueck(f, figuren); speichern(); },
     erhoehen: function (f) { BI.chef.erhoehen(f, kasse.offen); speichern(); }
   });
   BI.einstellungen.starten(speichern, anpassen);
-  if (BI.speichern.laden(spiel)) melden("Willkommen zurück! Weiter geht's in Woche " + BI.zeit.woche(zeit) + ", Tag " + BI.zeit.tag(zeit) + ".", 5000);
+  if (BI.speichern.laden(spiel)) melden("Willkommen zurück! Weiter geht's in Woche " + BI.zeit.woche(zeit) + ", Tag " + BI.zeit.tag(zeit) + "." +
+    (spiel.umgezogen ? " Stühle, Tische und Lampen gehören jetzt zu den einzelnen Plätzen, deine sind schon verteilt." : ""), spiel.umgezogen ? 10000 : 5000);
   tasten();
   setInterval(speichern, BI.config.einstellungen.speichernAlle * 1000);
   // Handys schließen Seiten oft ohne Vorwarnung, deshalb auch beim Wegwischen speichern.

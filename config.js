@@ -127,21 +127,66 @@ BI.config = {
     }
   },
 
-  // Der Laden. wirkung "tempo" = alle arbeiten so viel schneller,
-  // "laune" = bei allen sinkt die Motivation so viel langsamer. 0.03 = 3 %.
+  // Der Laden, für das ganze Team. wirkung "tempo" = alle arbeiten so viel schneller,
+  // "laune" = bei allen sinkt die Motivation so viel langsamer. 0.06 = 6 %.
   // Eine höhere Stufe ersetzt die vorige, verschiedene Upgrades zählen zusammen.
   upgrades: [
     { id: "kaffee", name: "Kaffeemaschine", wirkung: "tempo", stufen: [
-      { name: "Filterkaffee", preis: 350, wert: 0.03 }, { name: "Vollautomat", preis: 850, wert: 0.07 }, { name: "Barista-Maschine", preis: 1900, wert: 0.12 }] },
+      { name: "Filterkaffee", preis: 1000, wert: 0.06 },
+      { name: "Vollautomat", preis: 3000, wert: 0.11 },
+      { name: "Barista-Maschine", preis: 8000, wert: 0.16 },
+      { name: "Mit Mahlwerk", preis: 20000, wert: 0.2 },
+      { name: "Goldene Espressobar", preis: 45000, wert: 0.24 },
+      { name: "Roboter-Barista", preis: 90000, wert: 0.28 }] },
     { id: "snack", name: "Snackautomat", wirkung: "laune", stufen: [
-      { name: "Kleiner Automat", preis: 300, wert: 0.05 }, { name: "Mit Getränken", preis: 650, wert: 0.12 }, { name: "Snack-Paradies", preis: 1400, wert: 0.2 }] },
-    { id: "stuehle", name: "Stühle", wirkung: "laune", stufen: [
-      { name: "Gepolstert", preis: 300, wert: 0.05 }, { name: "Ergonomisch", preis: 650, wert: 0.12 }, { name: "Gaming-Stühle", preis: 1400, wert: 0.2 }] },
-    { id: "tische", name: "Schreibtische", wirkung: "tempo", stufen: [
-      { name: "Eiche", preis: 350, wert: 0.03 }, { name: "Modern weiß", preis: 850, wert: 0.07 }, { name: "Mit LED-Streifen", preis: 1900, wert: 0.12 }] },
-    { id: "lampen", name: "Lampen", wirkung: "laune", stufen: [
-      { name: "Warmes Licht", preis: 300, wert: 0.05 }, { name: "Tageslicht", preis: 650, wert: 0.12 }, { name: "Designerlampen", preis: 1400, wert: 0.2 }] }
+      { name: "Kleiner Automat", preis: 1500, wert: 0.04 },
+      { name: "Mit Getränken", preis: 4000, wert: 0.08 },
+      { name: "Snack-Paradies", preis: 9000, wert: 0.12 },
+      { name: "Mit Eistruhe", preis: 20000, wert: 0.16 },
+      { name: "Donut-Automat", preis: 40000, wert: 0.2 },
+      { name: "Goldener Automat", preis: 75000, wert: 0.24 }] }
   ],
+
+  // Ausstattung für jeden Arbeitsplatz einzeln. Wirkt nur auf die Person, die dort sitzt.
+  ausstattung: [
+    // Am Anfang steht überall ein Büro-Laptop.
+    { id: "pc", name: "PC", wirkung: "tempo", stufen: [
+      { name: "Office-PC", preis: 1000, wert: 0.15 },
+      { name: "Breitbild-PC", preis: 2400, wert: 0.28 },
+      { name: "Workstation", preis: 5500, wert: 0.4 },
+      { name: "Profi-Workstation", preis: 11000, wert: 0.52 },
+      { name: "High-End-PC", preis: 21000, wert: 0.66 },
+      { name: "KI-Supercomputer", preis: 38000, wert: 0.8 }] },
+    { id: "lampe", name: "Lampe", wirkung: "tempo", stufen: [
+      { name: "Warmes Licht", preis: 300, wert: 0.06 },
+      { name: "Tageslicht", preis: 700, wert: 0.11 },
+      { name: "Designerlampe", preis: 1500, wert: 0.16 },
+      { name: "Lavalampe", preis: 3000, wert: 0.21 },
+      { name: "RGB-Lichtstab", preis: 5500, wert: 0.25 },
+      { name: "Kristallkugel", preis: 10000, wert: 0.3 }] },
+    { id: "stuhl", name: "Stuhl", wirkung: "laune", stufen: [
+      { name: "Gepolstert", preis: 400, wert: 0.05 },
+      { name: "Ergonomisch", preis: 900, wert: 0.1 },
+      { name: "Gaming-Stuhl", preis: 1900, wert: 0.15 },
+      { name: "Chefsessel", preis: 3800, wert: 0.2 },
+      { name: "Massagesessel", preis: 7000, wert: 0.25 },
+      { name: "Goldener Thron", preis: 12500, wert: 0.3 }] },
+    { id: "tisch", name: "Tisch", wirkung: "laune", stufen: [
+      { name: "Eiche", preis: 500, wert: 0.06 },
+      { name: "Modern weiß", preis: 1100, wert: 0.12 },
+      { name: "Mit LED-Streifen", preis: 2300, wert: 0.18 },
+      { name: "Glastisch", preis: 4600, wert: 0.24 },
+      { name: "Marmor mit Gold", preis: 8500, wert: 0.3 },
+      { name: "Kommandozentrale", preis: 15000, wert: 0.36 }] }
+  ],
+
+  // Extra-Geld von voll ausgebauten Plätzen, für jeden erledigten Fall.
+  // chance: 1 = immer, 0.2 = bei 20 %. mehr: Anteil vom Geld pro Vertrag.
+  platzBonus: {
+    marketing: { chance: 1,   mehr: 0.1 },
+    sales:     { chance: 1,   mehr: 0.1 },
+    finance:   { chance: 0.2, mehr: 0.5 }
+  },
 
   figuren: {
     tempo: 105,                 // Laufgeschwindigkeit (höher = schneller)
@@ -183,7 +228,7 @@ BI.config = {
       ohne: [["Ich hab so Hunger.", "In der Küche gibt es Wasser.", "Super."]],
       mit: [["Der Automat hat meinen Euro geschluckt.", "Hast du ihn geschüttelt?", "Er hat zurückgeschüttelt."]]
     },
-    stuehle: { ohne: [["Mein Stuhl quietscht.", "Das bist du."]], mit: [["Der neue Stuhl ist ein Traum.", "Schlaf mir ja nicht ein."]] }
+    stuhl: { ohne: [["Mein Stuhl quietscht.", "Das bist du."]], mit: [["Der neue Stuhl ist ein Traum.", "Schlaf mir ja nicht ein."]] }
   },
 
   // Worüber geredet wird, wenn einer von beiden nicht zufrieden ist.
@@ -212,6 +257,7 @@ BI.config = {
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
+    reich:  { start: 500000, wochenProMonat: 4 },
     stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }
   }
 };

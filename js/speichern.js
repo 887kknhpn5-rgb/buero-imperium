@@ -35,12 +35,27 @@
       arbeit: { geld: s.arbeit.geld, erledigt: s.arbeit.erledigt, wartet: wartet },
       kasse: { offen: s.kasse.offen, zielErreicht: s.kasse.zielErreicht, ziel: zielPreis(), letzterMonat: s.kasse.letzterMonat, monat: s.kasse.monat, einnahmen: s.kasse.einnahmen },
       upgrades: BI.upgrades.stand(),
+      plaetze: BI.platz.stand(),
       saat: s.saat,
       mitarbeiter: s.figuren.map(function (f) {
         return { id: f.daten.id, daten: feste(f) ? undefined : f.daten, monatsAnteil: f.monatsAnteil, lohn: f.lohn, erhoehungen: f.erhoehungen, zufriedenheit: f.zufriedenheit, gestresst: f.gestresst,
           gespraechWoche: f.gespraechWoche, verfliegt: f.verfliegt, fall: f.fall ? f.fall.anteil : null };
       })
     });
+  }
+
+  // Früher galten Stühle, Tische und Lampen für alle. Ein alter Stand behält sie: Jeder besetzte Platz bekommt die gekaufte Stufe.
+  var ALT = { stuehle: "stuhl", tische: "tisch", lampen: "lampe" };
+  function umziehen(upgrades, figuren) {
+    var plaetze = {}, etwas = false;
+    Object.keys(ALT).forEach(function (alt) {
+      var stufe = ganz(upgrades[alt], 0, 0, 3);
+      if (!stufe) return;
+      etwas = true;
+      figuren.forEach(function (f) { var k = f.daten.abteilung + "-" + f.daten.platz; (plaetze[k] = plaetze[k] || {})[ALT[alt]] = stufe; });
+    });
+    BI.platz.setzen(plaetze);
+    return etwas;
   }
 
   // Trägt den gespeicherten Stand ein. false = es gibt keinen brauchbaren, also neues Spiel.
@@ -55,6 +70,7 @@
     if (lm && lm.nummer > 0) s.kasse.letzterMonat = { nummer: ganz(lm.nummer, 1, 1), einnahmen: zahl(lm.einnahmen, 0), loehne: zahl(lm.loehne, 0) };
     s.kasse.monat = ganz(d.kasse.monat, 1, 1); s.kasse.einnahmen = zahl(d.kasse.einnahmen, 0);
     BI.upgrades.setzen(d.upgrades || {});
+    BI.platz.setzen(d.plaetze);
     s.saat = ganz(d.saat, s.saat, 0);
     (Array.isArray(d.mitarbeiter) ? d.mitarbeiter : []).forEach(function (m) {
       var f = m && s.figuren.filter(function (k) { return k.daten.id === m.id; })[0];
@@ -68,6 +84,7 @@
       if (m.fall !== null) f.fall = { anteil: zahl(m.fall, 0, 0, 0.99) };
       BI.figuren.hinsetzen(f);
     });
+    s.umgezogen = !d.plaetze && umziehen(d.upgrades || {}, s.figuren);
     return true;
   }
 

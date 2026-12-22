@@ -92,7 +92,6 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 
 .aktionen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
 .aktionen button { min-height: 52px; padding: 6px 4px; font: 700 15px/1.25 "Segoe UI", system-ui, sans-serif; color: #1d3a45; background: #ffd75e; border: 0; border-radius: 12px; cursor: pointer; }
-.aktionen .zurueck { grid-column: 1 / -1; min-height: 46px; }
 .aktionen b, .aktionen small { display: block; white-space: nowrap; }
 .aktionen small { font-size: 13px; font-weight: 600; }
 .aktionen .frage { background: #ff9d5c; }
@@ -132,6 +131,19 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .angebot button.frage { background: #ff9d5c; }
 .personal { border-top: 6px solid var(--abteilung); }
 .personal .angebot { grid-template-columns: 64px minmax(0, 1fr) 104px; }
+.ladenteil { padding: 6px 18px 8px; font-size: 15px; color: #c7d8de; }
+.angebot .sparbalken { height: 6px; margin-top: 6px; }
+.platzfenster { border-top: 6px solid var(--abteilung); }
+#platz .ladenkopf { flex-wrap: wrap; }
+#platz .ladenkopf > div:first-child { flex: 1; min-width: 0; }
+#platz-bonus { flex-basis: 100%; }
+.blaettern { flex: none; display: flex; margin-left: 8px; }
+.ladenkopf .blaettern .zu { margin-right: 0; }
+.ladenkopf .gold { color: #ffd75e; font-weight: 700; }
+.platzfenster .angebote { padding-bottom: 8px; }
+.allesknopf { display: block; width: calc(100% - 24px); min-height: 48px; margin: 0 12px 14px; font: 700 16px "Segoe UI", system-ui, sans-serif; color: #1d3a45; background: #ffd75e; border: 0; border-radius: 12px; cursor: pointer; }
+.allesknopf[hidden], .zu[hidden] { display: none; }
+.allesknopf:disabled { background: #2f5563; color: #c7d8de; cursor: default; }
 .angebot.neu { animation: neu .8s; }
 
 /* Dein Weg: Straße mit allen Gebäuden, darunter oder daneben die Karten */
@@ -211,10 +223,16 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .oben canvas { width: 46px; height: 46px; }
   dl { gap: 3px; margin-top: 4px; }
   .minimenue { width: 440px; }
-  .aktionen { grid-template-columns: 1fr 1fr 1.4fr; gap: 6px; margin-top: 7px; }
-  .aktionen .zurueck { grid-column: auto; }
+  .aktionen { gap: 6px; margin-top: 7px; }
+  .aktionen button { min-height: 44px; padding: 3px 4px; line-height: 1.15; }
 }
 @media (max-width: 379px) {
+  .laden .angebot { grid-template-columns: 44px minmax(0, 1fr) 72px; gap: 8px; padding: 8px; }
+  .laden .angebot canvas { width: 44px; height: 44px; }
+  .laden .angebot button { font-size: 14px; padding: 0; }
+  .laden .angebot p { font-size: 13px; hyphens: auto; -webkit-hyphens: auto; }
+  .laden.personal .angebot { grid-template-columns: 44px minmax(0, 1fr); }
+  .blaettern .zu { width: 38px; }
   .kopf .zeit #wegknopf { display: none; }
   .kopf #konto { min-width: 0; }
   .konto { padding: 5px 6px; }
