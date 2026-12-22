@@ -559,6 +559,12 @@
       var pop = f.wechselZeit < 0.8 ? Math.sin(f.wechselZeit / 0.8 * Math.PI) * 9 : 0;   // kurz größer, wenn die Laune kippt
       var sy = kopfY(f) - hoch + Math.sin(f.takt * 2) * 1.5;
       BI.person.smiley(g, f.x, sy, (betont(f) ? 17 : 13) + pop, BI.figuren.stimmung(f));
+      if (f.erholtZeit < 1.6) {   // gute Pause gehabt: grünes Plus steigt auf
+        var et = f.erholtZeit / 1.6, ex = f.x + 24, ey = sy - 4 - et * 24;
+        g.save(); g.globalAlpha = Math.min(1, (1 - et) * 2.5);
+        M.linie(g, [[ex - 6, ey], [ex + 6, ey]], 8, "#ffffff"); M.linie(g, [[ex, ey - 6], [ex, ey + 6]], 8, "#ffffff"); M.linie(g, [[ex - 6, ey], [ex + 6, ey]], 4.5, "#2fa84a"); M.linie(g, [[ex, ey - 6], [ex, ey + 6]], 4.5, "#2fa84a");
+        g.restore();
+      }
       if (f.gestresst) stress(f.x, sy, f.takt);
     });
     BI.config.abteilungen.forEach(function (a) { stapelZahl(a.id, arbeit, zustand.lupe); });

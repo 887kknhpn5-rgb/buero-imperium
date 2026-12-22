@@ -12,10 +12,19 @@
       var wartet = arbeit.wartet[f.daten.abteilung], vorher = BI.figuren.stimmung(f);
       if (!f.gestresst && wartet >= BI.config.arbeit.stauAb) { f.gestresst = true; neu = f; }
       else if (f.gestresst && wartet <= c().stressEndeBei) f.gestresst = false;
-      f.zufriedenheit += (grundwert(f) - f.zufriedenheit) * (1 - Math.exp(-tage * c().wandelProTag));
+      f.zufriedenheit += (grundwert(f) - f.zufriedenheit) * (1 - Math.exp(-tage * c().wandelProTag * (f.gestresst ? c().stressTempo : 1)));
+      f.erholtZeit = (f.erholtZeit === undefined ? 9 : f.erholtZeit) + dt;
       f.wechselZeit = BI.figuren.stimmung(f) === vorher ? (f.wechselZeit || 0) + dt : 0;
     });
     return neu;
+  }
+
+  // Nach einer Pause oder einem Gespräch unter Kollegen.
+  function erholen(f, wodurch) {
+    var wert = c().erholung[wodurch];
+    if (!wert) return;
+    aendern(f, wert * (f.gestresst ? c().stressErholung : 1));
+    f.erholtZeit = 0;   // für das kleine grüne Plus
   }
 
   function aendern(f, wert) { f.zufriedenheit = Math.max(0, Math.min(100, f.zufriedenheit + wert)); }
@@ -30,5 +39,5 @@
     return BI.figuren.stimmung(f) === "gut" ? "" : "Wünscht sich mehr Lohn";
   }
 
-  BI.stimmung = { schritt: schritt, aendern: aendern, tempo: tempo, grund: grund };
+  BI.stimmung = { schritt: schritt, erholen: erholen, aendern: aendern, tempo: tempo, grund: grund };
 })();

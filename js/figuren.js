@@ -98,6 +98,7 @@
     if (g.zeit < BI.config.figuren.satzDauer) return;
     g.zeit = 0; g.nummer++;
     if (g.nummer < g.saetze.length) return;
+    BI.stimmung.erholen(g.besuch, "gespraech"); BI.stimmung.erholen(g.gastgeber, "gespraech");
     g.besuch.gespraech = g.gastgeber.gespraech = null;
     g.gastgeber.gast = null; g.gastgeber.schaut = 0; g.gastgeber.gesteWarten = 2;
     g.gastgeber.warten = Math.max(g.gastgeber.warten, 4);
@@ -141,7 +142,7 @@
         if (f.warten <= 0 && !f.geste && !f.gast && !f.fall) aufstehen(f, alle);
       } else {
         f.warten -= dt;
-        if (f.warten <= 0) { mitnehmen(f); losgehen(f, eigenerPlatz(f)); }
+        if (f.warten <= 0) { BI.stimmung.erholen(f, f.ort); mitnehmen(f); losgehen(f, eigenerPlatz(f)); }
       }
       if (f.zustand === "laeuft") return;
       var p = BI.raum.ort(raum, f.ort);

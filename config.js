@@ -50,7 +50,10 @@ BI.config = {
     gutAb: 65,        // ab hier grüner Smiley
     mittelAb: 35,     // ab hier gelber Smiley, darunter rot
     grundwert: 40,    // dahin sinkt sie von allein
-    wandelProTag: 0.12,   // wie schnell sie sich bewegt (höher = schneller)
+    wandelProTag: 0.04,   // wie schnell sie sinkt (höher = schneller)
+    erholung: { pausentisch: 4, kueche: 2, gespraech: 2 },   // so viel Laune bringt eine Pause, Wasser holen oder Reden mit Kollegen
+    stressTempo: 2,       // bei Stress sinkt sie so viel schneller ...
+    stressErholung: 0.5,  // ... und Pausen helfen nur halb so viel
     stressAbzug: 15,      // so viel tiefer sinkt sie bei Stau (Stau ab "stauAb" oben bei arbeit)
     stressEndeBei: 4,     // erst bei so wenigen wartenden Fällen ist der Stress wieder vorbei
     lohnZuSpaet: 25,      // so viel verlieren alle sofort, wenn am Zahltag das Geld fehlt
