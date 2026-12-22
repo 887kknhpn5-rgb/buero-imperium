@@ -24,12 +24,12 @@ BI.config = {
 
   // Dein Weg vom Büro zum Imperium, in dieser Reihenfolge. Plätze = Etagen x 3 Abteilungen x plaetzeProAbteilung.
   // auftrag = so viel Euro bringt ein Auftrag dort (ohne Angabe wie im Gebäude davor). preisFaktor = so viel teurer sind Laden, Ausstattung und Manager als im Büro. platzFaktor = dasselbe für neue Arbeitsplätze (ohne Angabe gilt preisFaktor). lohnFaktor = so viel mehr Lohn verlangen die Leute dort.
-  // look = wie es innen aussieht (siehe js/lagerhalle.js und js/stadtbuero.js, ohne Angabe wie das Büro). kommtBald = man kann noch nicht einziehen.
+  // look = wie es innen aussieht (siehe js/lagerhalle.js, js/stadtbuero.js und js/campus.js, ohne Angabe wie das Büro). kommtBald = man kann noch nicht einziehen.
   gebaeude: [
     { id: "buero",         name: "Büro",                    etagen: 1, preis: 0,       auftrag: { von: 700, bis: 1500 },  preisFaktor: 1, lohnFaktor: 1 },
     { id: "lagerhalle",    name: "Lagerhalle",              etagen: 2, preis: 100000,  auftrag: { von: 1500, bis: 3500 }, preisFaktor: 3.6, lohnFaktor: 1.2, look: "lagerhalle" },
     { id: "stadtbuero",    name: "Bürogebäude in der Stadt", kurz: "Bürogebäude", etagen: 3, preis: 300000,  auftrag: { von: 6000, bis: 9000 }, preisFaktor: 14, platzFaktor: 5, lohnFaktor: 3, look: "stadtbuero" },
-    { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 1000000, kommtBald: true },
+    { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 1000000, auftrag: { von: 10000, bis: 16000 }, preisFaktor: 28, platzFaktor: 6.25, lohnFaktor: 5, look: "campus" },
     { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 6, preis: 3000000, kommtBald: true },
     { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 10000000, kommtBald: true }
   ],
@@ -307,6 +307,8 @@ BI.config = {
     halle:  { start: 300000, wochenProMonat: 4, leute: 15, gebaeude: "lagerhalle" },
     umzug2: { start: 450000, wochenProMonat: 4, leute: 24, gebaeude: "lagerhalle" },
     stadt:  { start: 2000000, wochenProMonat: 4, leute: 27, gebaeude: "stadtbuero" },
+    umzug3: { start: 1500000, wochenProMonat: 4, leute: 36, gebaeude: "stadtbuero" },
+    campus: { start: 8000000, wochenProMonat: 4, leute: 39, gebaeude: "campus" },
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
