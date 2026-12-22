@@ -39,6 +39,7 @@
 
   function zahlen(arbeit, figuren, summe) {
     arbeit.geld -= summe;
+    BI.statistik.lohn(summe);
     figuren.forEach(function (f) { arbeit.fluege.push({ von: f.daten, nach: null, art: "lohn", betrag: -faellig(f), zeit: 0 }); f.monatsAnteil = 1; });
   }
 

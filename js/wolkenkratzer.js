@@ -39,7 +39,7 @@
 
   // ---------- Wände und Aussicht ----------
   // Blick aus dem Fenster. Unten sieht man Hochhäuser, ganz oben fast nur noch Wolken.
-  function ausblick(g, x, y, b, h, etage) {
+  function ausblick(g, x, y, b, h, etage, farbe) {
     var hoch = 1 - Math.min(etage, 5) * 0.15, i;
     K(g, x - 3, y - 3, b + 6, h + 6, 3, "#121a22");
     g.save(); g.beginPath(); g.rect(x, y, b, h); g.clip();
@@ -54,7 +54,7 @@
     g.restore();
     var n = Math.max(1, Math.round(b / 60));
     for (i = 1; i < n; i++) { g.fillStyle = "#121a22"; g.fillRect(x + i * b / n - 1.2, y, 2.4, h); }
-    K(g, x - 5, y + h + 1, b + 10, 5, 2, KUPFER);
+    K(g, x - 5, y + h + 1, b + 10, 5, 2, farbe || KUPFER);
   }
   function waende(g, r, a) {
     var w = r.wand, s = ARTEN[a], i;
@@ -213,13 +213,13 @@
     }
     g.restore();
   }
-  function bruestung(g, r) {
+  function bruestung(g, r, farbe) {
     var t = tief(r);
     scheiben(r).forEach(function (s) {
       var n = Math.max(1, Math.round(s[1] / 170)), i;
       g.fillStyle = "rgba(200,235,250,.16)"; g.fillRect(s[0], t.y, s[1], t.h);
       for (i = 0; i <= n; i++) K(g, s[0] + i * s[1] / n - 3, t.y, 6, t.h, 0, DUNKEL);
-      K(g, s[0] - 3, t.y - 6, s[1] + 6, 9, 1, DUNKEL); g.fillStyle = KUPFER; g.fillRect(s[0] - 3, t.y - 7, s[1] + 6, 2.4);
+      K(g, s[0] - 3, t.y - 6, s[1] + 6, 9, 1, DUNKEL); g.fillStyle = farbe || KUPFER; g.fillRect(s[0] - 3, t.y - 7, s[1] + 6, 2.4);
     });
   }
 
@@ -309,5 +309,6 @@
   }
 
   BI.looks = BI.looks || {};
-  BI.looks.wolkenkratzer = { fest: fest, tuer: tuer, fensterDa: function () { return false; }, bewegt: bewegt };   // die Fenster malt waende()
+  BI.looks.wolkenkratzer = { fest: fest, tuer: tuer, fensterDa: function () { return false; }, bewegt: bewegt,   // die Fenster malt waende()
+    teile: { ausblick: ausblick, stadt: stadt, bruestung: bruestung, wolken: wolken, sessel: sessel, palme: palme, platten: platten, mitte: mitte } };   // nutzt auch der Mega-Tower
 })();

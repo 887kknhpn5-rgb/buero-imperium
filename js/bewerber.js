@@ -19,8 +19,8 @@
   }
   function platzFrei(figuren, abteilung, n) { return !figuren.some(function (f) { return f.daten.abteilung === abteilung && f.daten.platz === n; }); }
 
-  // Jeder weitere Schreibtisch kostet mehr.
-  function preis(figuren) { return BI.gebaeude.platzpreis(c().tischPreis + c().tischMehr * Math.max(0, figuren.length - BI.config.mitarbeiter.length)); }
+  // Jeder weitere Schreibtisch kostet mehr. dazu = so viele kommen vorher noch.
+  function preis(figuren, dazu) { return BI.gebaeude.platzpreis(c().tischPreis + c().tischMehr * Math.max(0, figuren.length + (dazu || 0) - BI.config.mitarbeiter.length)); }
 
   // Drei Bewerber mit verschiedenen Stärken. Nach jeder Einstellung kommen neue.
   function liste(saat, figuren, abteilung) {
@@ -58,6 +58,25 @@
     return f;
   }
 
+  // Mehrere auf einmal: wie viele freie Plätze einer Etage das Konto gerade hergibt und was sie zusammen kosten.
+  function etagenAngebot(figuren, arbeit, etage) {
+    var frei = BI.config.abteilungen.length * BI.config.plaetzeProAbteilung - BI.etagen.auf(figuren, etage).length, n = 0, summe = 0;
+    while (n < frei && summe + preis(figuren, n) <= arbeit.geld) summe += preis(figuren, n++);
+    return { plaetze: n, preis: summe };
+  }
+  // Immer dort zuerst, wo auf der Etage am wenigsten sitzen. Es kommt jeweils der erste Bewerber. Gibt zurück, wie viele neu sind.
+  function etageBesetzen(spiel, etage) {
+    var n = etagenAngebot(spiel.figuren, spiel.arbeit, etage).plaetze, neue = 0, erster = etage * BI.config.plaetzeProAbteilung;
+    function hier(a) { return BI.etagen.auf(spiel.figuren, etage).filter(function (f) { return f.daten.abteilung === a.id; }).length; }
+    while (neue < n) {
+      var a = BI.config.abteilungen.slice().sort(function (x, y) { return hier(x) - hier(y); })[0], p = erster;
+      while (!platzFrei(spiel.figuren, a.id, p)) p++;
+      if (!einstellen(spiel.figuren, spiel.arbeit, spiel.kasse, spiel.zeit, liste(spiel.saat, spiel.figuren, a.id)[0], p)) break;
+      neue++;
+    }
+    return neue;
+  }
+
   function staerke(f) { return c().staerken.filter(function (s) { return s.id === f.daten.staerke; })[0] || null; }
   // Wirkung einer Stärke, 1 = wie alle anderen.
   function wert(f, art) { var s = staerke(f); return s && s[art] || 1; }
@@ -72,5 +91,5 @@
     return farben.every(function (k) { return /^#[0-9a-f]{6}$/i.test(d[k]); }) ? d : null;
   }
 
-  BI.bewerber = { freierPlatz: freierPlatz, preis: preis, liste: liste, kann: kann, einstellen: einstellen, staerke: staerke, wert: wert, pruefen: pruefen, wuerfel: wuerfel };
+  BI.bewerber = { freierPlatz: freierPlatz, preis: preis, liste: liste, kann: kann, einstellen: einstellen, etagenAngebot: etagenAngebot, etageBesetzen: etageBesetzen, staerke: staerke, wert: wert, pruefen: pruefen, wuerfel: wuerfel };
 })();

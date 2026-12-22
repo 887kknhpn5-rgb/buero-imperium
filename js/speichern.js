@@ -49,6 +49,7 @@
       upgrades: BI.upgrades.stand(),
       plaetze: BI.platz.stand(),
       manager: BI.manager.stand(),
+      statistik: BI.statistik.stand(),
       saat: s.saat,
       mitarbeiter: s.figuren.map(function (f) {
         return { id: f.daten.id, daten: feste(f) ? undefined : f.daten, monatsAnteil: f.monatsAnteil, lohn: f.lohn, erhoehungen: f.erhoehungen, zufriedenheit: f.zufriedenheit, gestresst: f.gestresst,
@@ -95,6 +96,7 @@
     BI.upgrades.setzen(d.upgrades || {});
     BI.platz.setzen(d.plaetze);
     BI.manager.setzen(d.manager);
+    BI.statistik.setzen(d.statistik, s.zeit.tage);
     s.saat = ganz(d.saat, s.saat, 0);
     (Array.isArray(d.mitarbeiter) ? d.mitarbeiter : []).forEach(function (m) {
       var f = m && s.figuren.filter(function (k) { return k.daten.id === m.id; })[0];
