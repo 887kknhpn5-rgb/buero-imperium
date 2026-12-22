@@ -12,6 +12,19 @@
     try { return JSON.parse(localStorage.getItem(name)); } catch (e) { return null; }   // fehlt oder kaputt
   }
 
+  // Per Doppelklick geöffnet (file:) gibt Chrome der Seite manchmal einen leeren Speicher, obwohl der Spielstand noch da ist.
+  // Beim nächsten Laden ist er wieder da. Deshalb erst ein paar Mal neu laden, bevor ein neues Spiel beginnt. window.name zählt mit.
+  (function () {
+    var runde = /^laden[1-4]$/.test(window.name) ? +window.name.slice(5) : 0, leer = false;
+    try { leer = localStorage.getItem(SPIEL) === null; } catch (e) { /* Speicher ist abgeschaltet */ }
+    if (location.protocol === "file:" && !aus && leer && runde < 4) {
+      gesperrt = true;
+      window.name = "laden" + (runde + 1);
+      document.documentElement.style.visibility = "hidden";
+      location.reload();
+    } else if (runde) window.name = "";
+  })();
+
   // Nimmt den gespeicherten Wert nur, wenn er eine brauchbare Zahl ist. So schadet ein kaputter Stand nicht.
   function zahl(wert, sonst, min, max) {
     if (typeof wert !== "number" || !isFinite(wert)) return sonst;
@@ -104,7 +117,7 @@
   // Danach muss die Seite neu geladen werden. Bis dahin wird nichts mehr gespeichert.
   function neuesSpiel() {
     gesperrt = true;
-    if (!aus) try { localStorage.removeItem(SPIEL); } catch (e) { /* dann war auch nichts gespeichert */ }
+    if (!aus) schreiben(SPIEL, "neu");   // überschreibt den alten Stand. Gar nichts hieße: vielleicht nur nicht lesbar (siehe oben)
   }
 
   // ---------- Einstellungen: bleiben auch bei einem neuen Spiel ----------
