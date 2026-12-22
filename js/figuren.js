@@ -30,6 +30,7 @@
       gespraech: null,       // { saetze, nummer, zeit, besuch, gastgeber }
       gestresst: false,      // zu viele Fälle warten (siehe stimmung.js)
       gespraechWoche: 0,     // in welcher Woche du zuletzt mit der Person geredet hast (siehe chef.js)
+      erholtZeit: 9, wechselZeit: 0,   // Sekunden seit der letzten Erholung und seit dem letzten Smiley-Wechsel (siehe stimmung.js)
       verfliegt: 0,          // Laune vom Gespräch, die wieder verschwindet
       spruch: null,          // Antwort an dich: { text, zeit }
       schaut: 0,             // Kopf zur Seite: -1 links, 1 rechts
@@ -51,7 +52,6 @@
     f.warten = zufall(c.arbeitszeitMin, c.arbeitszeitMax) * BI.bewerber.wert(f, "sitzen");
   }
 
-  function abteilung(f) { return BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0]; }
   function eigenerPlatz(f) { return f.daten.abteilung + ":" + f.daten.platz; }
 
   function losgehen(f, ziel) { f.ziel = ziel; f.zustand = "laeuft"; f.anteil = 0; f.geste = ""; f.schaut = 0; }
@@ -178,7 +178,7 @@
     f.gesteWarten -= dt;
     if (f.gesteWarten > 0) return;
     f.gesteZeit = 0;
-    if (f.fall && Math.random() < c.arbeitsGesteChance) { f.geste = abteilung(f).arbeitsGeste; return; }
+    if (f.fall && Math.random() < c.arbeitsGesteChance) { f.geste = BI.werkzeug.abteilung(f.daten.abteilung).arbeitsGeste; return; }
     // Telefonieren und Akten lesen gehören zur Arbeit. Klingeln kann es immer.
     var vorrat = ["flasche", "tasse", "snack"].filter(function (d) { return f.aufTisch[d] > 0; });
     var andere = ["klingeln", "strecken", "handy", "trinken", "denken"].filter(function (g) { return g !== f.letzteGeste && (g !== "trinken" || vorrat.length); });

@@ -1,24 +1,12 @@
 // Das Fenster für den Manager einer Abteilung: wer gerade da ist und wer sich bewirbt. Solange es offen ist, steht das Büro still.
 (function () {
-  var fenster = document.getElementById("manager"), holen = null, geaendert = null, offen = null, gefragt = null, frageEnde = 0;
+  var fenster = document.getElementById("manager"), holen = null, geaendert = null, offen = null, neu = BI.werkzeug.neu, sicher = BI.werkzeug.nachfrage();
   function teil(id) { return document.getElementById("manager-" + id); }
-  function neu(typ, klasse, eltern, text) { var e = document.createElement(typ); if (klasse) e.className = klasse; if (text) e.textContent = text; eltern.appendChild(e); return e; }
 
   // holen() gibt { figuren, arbeit, kasse, zeit, saat } zurück, geaendert(text) wird nach jeder Entscheidung gerufen.
   function starten(h, g) {
     holen = h; geaendert = g;
-    teil("zu").addEventListener("click", function () { fenster.close(); });
-    fenster.addEventListener("click", function (e) { if (e.target === fenster) fenster.close(); });
-  }
-
-  // Beim ersten Klick fragt der Knopf nach, erst der zweite zählt.
-  function fragen(knopf) {
-    clearTimeout(frageEnde);
-    if (gefragt) { gefragt.textContent = gefragt.getAttribute("data-text"); gefragt.classList.remove("frage"); }
-    gefragt = knopf;
-    if (!knopf) return;
-    knopf.textContent = "Sicher?"; knopf.classList.add("frage");
-    frageEnde = setTimeout(function () { fragen(null); }, 5000);
+    BI.werkzeug.schliessbar(fenster, teil("zu"));
   }
 
   function zeile(eltern, m, text, darf, tun) {
@@ -30,8 +18,8 @@
     BI.manager.nachteile(m).forEach(function (n) { neu("p", "minus", t, "− " + n.text); });
     neu("p", "stufe", t, BI.leiste.euro.format(m.lohn) + " Lohn im Monat");
     k = neu("button", "", z, text);
-    k.type = "button"; k.disabled = !darf; k.setAttribute("data-text", text); k.setAttribute("aria-label", m.name + ": " + text);
-    k.addEventListener("click", function () { if (gefragt !== k) { fragen(k); return; } fragen(null); tun(); });
+    k.type = "button"; k.disabled = !darf; k.setAttribute("aria-label", m.name + ": " + text);
+    sicher.knopf(k, tun);
   }
 
   function oeffnen(abteilung) {
@@ -44,7 +32,7 @@
   function zeigen() {
     var s = holen(), euro = BI.leiste.euro, id = offen.id, m = BI.manager.von(id), fehlen = BI.manager.fehlen(s.figuren, id), zu = s.kasse.offen;
     var auswahl = BI.manager.bewerber(s.saat, s.kasse.monat, s.figuren, id), tipp = teil("tipp");
-    fragen(null);
+    sicher.zurueck();
     fenster.style.setProperty("--abteilung", offen.farbe);
     teil("titel").textContent = "Manager in " + offen.name;
     teil("geld").textContent = "Konto: " + euro.format(s.arbeit.geld) + ", nächster Zahltag: " + euro.format(BI.kasse.lohnsumme(s.figuren)) + " Löhne";
@@ -83,5 +71,5 @@
     return g.star;
   }
 
-  BI.managerfenster = { starten: starten, oeffnen: oeffnen, beschriftung: beschriftung, star: star, offen: function () { return fenster.open; } };
+  BI.managerfenster = { starten: starten, oeffnen: oeffnen, beschriftung: beschriftung, star: star };
 })();

@@ -8,12 +8,6 @@
     return raum.quer || n < 2 ? { x: z.x + z.b / 2, y: z.y + z.h + 62 } : { x: (p[n - 2].x + p[n - 1].x) / 2, y: z.y + 52 };
   }
 
-  function stern(g, x, y, r, farbe) {
-    var p = [];
-    for (var i = 0; i < 10; i++) { var w = i * Math.PI / 5, l = i % 2 ? r * 0.45 : r; p.push([x + Math.sin(w) * l, y - Math.cos(w) * l]); }
-    M.vieleck(g, p, farbe);
-  }
-
   function pult(g, x, y, abt, star) {
     var farbe = star ? "#e0a02a" : abt.farbe;
     M.schatten(g, x, y + 1, 42, 7);
@@ -31,7 +25,7 @@
     g.setLineDash([9, 7]); g.lineWidth = 2.4; g.strokeStyle = dunkel; g.stroke();
     g.restore();
     M.schrift(g, "Manager", x, y - 11, 16, M.dunkler(dunkel, 0.35));
-    if (star) stern(g, x, my - 3, 12, "#8a5a00");
+    if (star) M.stern(g, x, my - 3, 12, "#8a5a00");
     else if (zu) {   // Schloss: noch zu wenige Leute
       g.beginPath(); g.arc(x, my - 5, 4.5, Math.PI, 0); g.lineWidth = 2.6; g.strokeStyle = dunkel; g.stroke();
       M.kasten(g, x - 7.5, my - 5, 15, 11, 2, dunkel);
@@ -50,7 +44,7 @@
         BI.person.malen(g, m, o.x, o.y, { pose: "steht", ansicht: "vorn", blick: 1, takt: l.takt, stimmung: "gut", traegt: "", spricht: !!l.spruch, schaut: 0,
           geste: l.geste, gesteAnteil: l.geste ? l.gesteZeit / BI.config.gesten[l.geste] : 0 });
       });
-      dazu(o.y + 12, function () { pult(g, o.x, o.y + 12, a, m.star); if (BI.managerfenster.star(a)) { M.oval(g, o.x + 38, o.y - 26, 12, 12, "#1d3a45"); stern(g, o.x + 38, o.y - 26, 10, "#ffd75e"); } });
+      dazu(o.y + 12, function () { pult(g, o.x, o.y + 12, a, m.star); if (BI.managerfenster.star(a)) { M.oval(g, o.x + 38, o.y - 26, 12, 12, "#1d3a45"); M.stern(g, o.x + 38, o.y - 26, 10, "#ffd75e"); } });
     });
   }
 

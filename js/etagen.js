@@ -49,7 +49,7 @@
     gewechselt = wechsel;
     aufbauen();
     document.addEventListener("keydown", function (e) {
-      if (document.querySelector("dialog[open]") || (e.key !== "PageUp" && e.key !== "PageDown")) return;
+      if (BI.werkzeug.fensterOffen() || (e.key !== "PageUp" && e.key !== "PageDown")) return;
       e.preventDefault(); setzen(sicht + (e.key === "PageUp" ? 1 : -1));
     });
   }

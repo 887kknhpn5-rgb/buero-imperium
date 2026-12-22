@@ -2,8 +2,13 @@
 (function () {
   function rgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
   // Mischt zwei Farben. anteil 0 = nur a, 1 = nur b.
+  // Die Ergebnisse werden gemerkt, denn pro Bild werden immer wieder dieselben Farben gemischt.
+  var gemischt = {};
   function mix(a, b, anteil) {
-    var p = rgb(a), q = rgb(b);
+    var k = a + b + anteil;
+    return gemischt[k] || (gemischt[k] = mischen(rgb(a), rgb(b), anteil));
+  }
+  function mischen(p, q, anteil) {
     return "#" + p.map(function (v, i) {
       return ("0" + Math.round(v + (q[i] - v) * anteil).toString(16)).slice(-2);
     }).join("");
@@ -24,6 +29,12 @@
     g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fillStyle = farbe; g.fill();
   }
   function schatten(g, x, y, rx, ry) { oval(g, x, y, rx, ry || rx * 0.32, "rgba(38,24,12,.2)"); }
+  // Fünfzackiger Stern um x, y
+  function stern(g, x, y, r, farbe) {
+    var p = [];
+    for (var i = 0; i < 10; i++) { var w = i * Math.PI / 5, l = i % 2 ? r * 0.45 : r; p.push([x + Math.sin(w) * l, y - Math.cos(w) * l]); }
+    vieleck(g, p, farbe);
+  }
   function vieleck(g, punkte, farbe) {
     g.beginPath();
     punkte.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
@@ -47,6 +58,6 @@
 
   BI.malen = {
     mix: mix, heller: heller, dunkler: dunkler, form: form, kasten: kasten, oval: oval,
-    schatten: schatten, vieleck: vieleck, linie: linie, verlauf: verlauf, schrift: schrift
+    schatten: schatten, stern: stern, vieleck: vieleck, linie: linie, verlauf: verlauf, schrift: schrift
   };
 })();

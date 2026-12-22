@@ -19,8 +19,7 @@
     });
     teil("vor").addEventListener("click", function () { blaettern(1); });
     teil("davor").addEventListener("click", function () { blaettern(-1); });
-    teil("zu").addEventListener("click", function () { fenster.close(); });
-    fenster.addEventListener("click", function (e) { if (e.target === fenster) fenster.close(); });
+    BI.werkzeug.schliessbar(fenster, teil("zu"));
   }
 
   // Reihenfolge wie im Büro: Etage für Etage, Abteilung für Abteilung, Platz für Platz.
@@ -44,7 +43,7 @@
 
   function zeigen(neu) {
     var s = aktion.holen(), euro = BI.leiste.euro, f = offen, zu = s.kasse.offen, p = BI.platz.paket(f);
-    var abt = BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0];
+    var abt = BI.werkzeug.abteilung(f.daten.abteilung);
     fenster.style.setProperty("--abteilung", abt.farbe);
     teil("titel").textContent = "Platz von " + f.daten.name;
     teil("text").textContent = abt.name + BI.etagen.zusatz(f) + ", Konto: " + euro.format(s.arbeit.geld);
@@ -59,5 +58,5 @@
     teil("vor").hidden = teil("davor").hidden = s.figuren.length < 2;
   }
 
-  BI.platzfenster = { starten: starten, oeffnen: oeffnen, reihe: reihe, offen: function () { return fenster.open; } };
+  BI.platzfenster = { starten: starten, oeffnen: oeffnen, reihe: reihe };
 })();

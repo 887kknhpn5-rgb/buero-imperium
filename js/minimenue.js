@@ -4,7 +4,7 @@
   function teil(name) { return fenster.querySelector("[data-teil=" + name + "]"); }
 
   var STIMMUNG = { gut: "Motiviert", mittel: "Geht so", schlecht: "Unmotiviert" };
-  var euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  function euro(n) { return BI.leiste.euro.format(n); }
 
   function setzen(name, wert) {
     if (gezeigt[name] === wert) return;
@@ -14,7 +14,7 @@
 
   function oeffnen(f) {
     offen = f; gezeigt = {}; fragen(false);
-    var abt = BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0];
+    var abt = BI.werkzeug.abteilung(f.daten.abteilung);
     fenster.style.setProperty("--abteilung", abt.farbe);
     var staerke = BI.bewerber.staerke(f);
     setzen("name", f.daten.name); setzen("abteilung", abt.name + (staerke ? ", " + staerke.name : "") + BI.etagen.zusatz(f));
@@ -48,7 +48,7 @@
     teil("erhoehen").classList.toggle("frage", gefragt);
     setzen("erhoehenTitel", gefragt ? "Sicher? Für immer" : "Lohn erhöhen");
     setzen("erhoehenInfo", BI.chef.voll(f) ? "Maximum erreicht" : lohnOffen ? "erst Löhne zahlen"
-      : gefragt ? "dann " + euro.format(BI.chef.neuerLohn(f)) : "+" + euro.format(BI.chef.neuerLohn(f) - f.lohn) + " im Monat");
+      : gefragt ? "dann " + euro(BI.chef.neuerLohn(f)) : "+" + euro(BI.chef.neuerLohn(f) - f.lohn) + " im Monat");
   }
 
   function schliessen() { offen = null; fenster.hidden = true; }
@@ -59,13 +59,13 @@
     setzen("platzInfo", BI.platz.voll(offen) ? "★ voll ausgebaut" : BI.platz.erreicht(offen) + " von " + BI.platz.alle() + " Stufen");
     var art = BI.figuren.stimmung(offen), wert = Math.round(offen.zufriedenheit);
     setzen("status", offen.spruch ? "„" + offen.spruch.text + "“" : BI.figuren.text(offen));
-    var abteilung = BI.config.abteilungen.filter(function (a) { return a.id === offen.daten.abteilung; })[0];
+    var abteilung = BI.werkzeug.abteilung(offen.daten.abteilung);
     var liegt = BI.arbeit.aufTisch(offen).length;
     var imTeam = figuren.reduce(function (s, f) { return f.daten.abteilung === abteilung.id ? s + BI.arbeit.aufTisch(f).length : s; }, 0);
-    setzen("aufgabe", abteilung.aufgabe + (offen.fall ? ", " + euro.format(offen.fall.wert) : ""));
+    setzen("aufgabe", abteilung.aufgabe + (offen.fall ? ", " + euro(offen.fall.wert) : ""));
     teil("wartezeile").hidden = abteilung === BI.config.abteilungen[0];
     setzen("wartet", (liegt === 1 ? "1 Fall" : liegt + " Fälle") + (imTeam > liegt ? ", im Team " + imTeam : ""));
-    setzen("lohn", euro.format(offen.lohn) + " im Monat");
+    setzen("lohn", euro(offen.lohn) + " im Monat");
     setzen("motivation", STIMMUNG[art] + ", Tempo " + Math.round(BI.stimmung.tempo(offen) * 100) + "\u00a0%");
     var grund = BI.stimmung.grund(offen, lohnOffen);
     teil("grundzeile").hidden = !grund;
@@ -74,8 +74,7 @@
     if (gezeigt.art !== art) {
       gezeigt.art = art;
       fenster.setAttribute("data-stimmung", art);
-      var abt = BI.config.abteilungen.filter(function (a) { return a.id === offen.daten.abteilung; })[0];
-      BI.person.portraet(teil("foto"), offen.daten, abt.farbe, art);
+      BI.person.portraet(teil("foto"), offen.daten, abteilung.farbe, art);
     }
   }
 

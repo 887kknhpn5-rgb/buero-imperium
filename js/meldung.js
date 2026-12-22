@@ -15,5 +15,5 @@
   document.getElementById("neustart").addEventListener("click", function () { BI.speichern.neuesSpiel(); location.reload(); });
   fenster.addEventListener("cancel", function (e) { e.preventDefault(); if (danach) weiter.click(); });   // Esc
 
-  BI.meldung = { zeigen: zeigen, offen: function () { return fenster.open; } };
+  BI.meldung = { zeigen: zeigen };
 })();

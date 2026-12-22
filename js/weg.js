@@ -2,11 +2,10 @@
 // Am PC läuft die Straße von links nach rechts, am Handy hochkant von oben nach unten.
 (function () {
   var M = BI.malen, fenster = document.getElementById("weg"), karte = document.getElementById("wegkarte");
-  var bild = document.getElementById("wegbild"), stationen = document.getElementById("stationen");
+  var bild = document.getElementById("wegbild"), stationen = document.getElementById("stationen"), neu = BI.werkzeug.neu;
   var schmal = window.matchMedia("(max-width: 859px)"), ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
   var holen = null, stand = null, lauf = 0;
   function teil(id) { return document.getElementById("weg-" + id); }
-  function neu(typ, klasse, eltern, text) { var e = document.createElement(typ); if (klasse) e.className = klasse; if (text) e.textContent = text; eltern.appendChild(e); return e; }
 
   // ---------- Gebäude, x/y = Mitte unten ----------
   function scheiben(g, x, y, b, h, spalten, zeilen, luft, farbe) {
@@ -229,7 +228,7 @@
     teil("text").textContent = "Konto: " + euro.format(s.arbeit.geld) + (f ? ". Du sparst auf: " + f.gebaeude.name + "." : ". Du hast alle Gebäude!");
     stationen.textContent = "";
     BI.gebaeude.liste().forEach(function (b, i) {
-      var li = neu("li", i === hier ? "hier" : i === hier + 1 ? "ziel" : i > hier ? "spaeter" : "", stationen), k = neu("div", "station", li);
+      var li = neu("li", i === hier + 1 ? "ziel" : "", stationen), k = neu("div", "station", li);
       li.style.setProperty("--hoch", Math.max(142, Math.round(hoehe(b) * 0.95 + 36)) + "px");
       neu("h3", "", k, b.name);
       neu("p", "", k, b.etagen + (b.etagen === 1 ? "\u00a0Etage, " : "\u00a0Etagen, ") + BI.gebaeude.plaetze(b) + "\u00a0Plätze");
@@ -262,10 +261,9 @@
   function starten(holenNeu) {
     holen = holenNeu;
     ["konto", "wegknopf"].forEach(function (id) { document.getElementById(id).addEventListener("click", oeffnen); });
-    teil("zu").addEventListener("click", function () { fenster.close(); });
-    fenster.addEventListener("click", function (e) { if (e.target === fenster) fenster.close(); });
+    BI.werkzeug.schliessbar(fenster, teil("zu"));
     window.addEventListener("resize", function () { if (fenster.open) { lauf++; zeichnen(stand); } });
   }
 
-  BI.weg = { haus: haus, starten: starten, oeffnen: oeffnen, offen: function () { return fenster.open; } };
+  BI.weg = { haus: haus, starten: starten };
 })();

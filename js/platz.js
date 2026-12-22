@@ -51,7 +51,6 @@
   }
 
   // Für den Spielstand
-  function kopie() { return JSON.parse(JSON.stringify(stand)); }
   function setzen(neu) {
     BI.config.abteilungen.forEach(function (a) {
       for (var n = 0; n < BI.gebaeude.proAbteilung(); n++) {
@@ -61,6 +60,6 @@
     });
   }
 
-  BI.platz = { stand: kopie, setzen: setzen, stufe: stufe, naechste: naechste, summe: summe, erreicht: erreicht, alle: alle, voll: voll, irgendwo: irgendwo,
+  BI.platz = { stand: function () { return stand; }, setzen: setzen, stufe: stufe, summe: summe, erreicht: erreicht, alle: alle, voll: voll, irgendwo: irgendwo,
     kannKaufen: kannKaufen, kaufen: kaufen, paket: paket, paketKaufen: paketKaufen, bonus: bonus };
 })();

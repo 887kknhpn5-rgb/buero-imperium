@@ -7,15 +7,12 @@
     if (o.pose !== "sitzt") M.schatten(g, x, y, 15, 5);
     var phase = o.takt * 9.5, s = o.pose === "laeuft" ? Math.sin(phase) : 0;
     var hub = o.pose === "laeuft" ? Math.abs(Math.cos(phase)) * 1.8 : Math.sin(o.takt * 1.8) * 0.4;
+    g.save(); g.translate(x, y);
     if (o.ansicht === "seite" && o.pose !== "sitzt") {
-      g.save(); g.translate(x, y); if (o.blick < 0) g.scale(-1, 1);
+      if (o.blick < 0) g.scale(-1, 1);
       seite(g, m, s, hub, o);
-      g.restore();
-    } else {
-      g.save(); g.translate(x, y);
-      gerade(g, m, s, hub, o);
-      g.restore();
-    }
+    } else gerade(g, m, s, hub, o);
+    g.restore();
   }
 
   function bein(g, m, huefteX, fussX, heben) {
@@ -88,7 +85,7 @@
       else if (o.traegt && k < 0 && !hinten) {
         ell = [-19, -51]; hand = trinkt ? [-5, -61] : [-9, -51]; dinge = o.traegt;
       } else if (o.spricht && k > 0) { ell = [20, -52]; hand = [17, -58 + Math.sin(o.takt * 6) * 3]; }
-      var vorn = dinge === "handy" && handy;
+      var vorn = dinge === "handy";
       if (dinge && !vorn) ding(g, dinge, hand[0] - (telefon ? 1 : 0), hand[1] - 2);
       M.linie(g, [[k * 13, -63.5], ell, hand], 6.6, aermel);
       M.oval(g, hand[0], hand[1] + (streckt ? 2 - 5 * rein : 2), 3.2, 3.4, m.haut);
