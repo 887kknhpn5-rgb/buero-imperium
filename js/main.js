@@ -270,16 +270,16 @@
       b.platz = BI.bewerber.freierPlatz(figuren, a);
       BI.figuren.dazu(figuren, b).warten = 1 + i * 0.7;
     }
-    if (t.voll) testVoll();
+    if (t.voll) testVoll(t.voll === true ? 99 : t.voll);
   }
   // Leistungstest: jeder Platz, der Laden und jeder Mitarbeiter auf der höchsten Stufe, dazu alle Manager.
-  function testVoll() {
+  function testVoll(hoechstens) {
     var plaetze = {}, laden = {};
-    BI.config.upgrades.forEach(function (u) { laden[u.id] = u.stufen.length; });
+    BI.config.upgrades.forEach(function (u) { laden[u.id] = Math.min(hoechstens, u.stufen.length); });
     BI.upgrades.setzen(laden);
     figuren.forEach(function (f) {
       var p = plaetze[f.daten.abteilung + "-" + f.daten.platz] = {};
-      BI.config.ausstattung.forEach(function (t) { p[t.id] = t.stufen.length; });
+      BI.config.ausstattung.forEach(function (t) { p[t.id] = Math.min(hoechstens, t.stufen.length); });
       BI.figuren.hinsetzen(f);
       while (BI.chef.erhoehen(f, 0)) { /* bis zum Maximum */ }
       f.spruch = null;

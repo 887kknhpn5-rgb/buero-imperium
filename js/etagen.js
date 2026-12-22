@@ -21,7 +21,7 @@
   // Nach dem Laden und nach jedem Umzug: ein Knopf pro Etage, die oberste oben wie im Aufzug.
   function aufbauen() {
     leiste.textContent = ""; knoepfe = []; sicht = 0;
-    leiste.hidden = anzahl() < 2;
+    leiste.hidden = anzahl() < 2; leiste.classList.toggle("viele", anzahl() > 12);
     for (var e = anzahl() - 1; e >= 0; e--) knoepfe[e] = knopf(e);
     groesse();
   }

@@ -251,8 +251,9 @@
       if (i > hier + 1) { neu("p", "leise", k, "Kommt nach: " + BI.gebaeude.liste()[i - 1].name); return; }
       neu("span", "", neu("div", "sparbalken", k)).style.transform = "scaleX(" + f.anteil.toFixed(3) + ")";
       neu("p", f.fehlt ? "" : "fertig", k, f.fehlt ? "Noch " + euro.format(f.fehlt) : "✓ Genug gespart");
-      if (BI.config.umzugNurVoll) neu("p", f.voll ? "fertig" : "", k, (f.voll ? "✓ " : "") + f.besetzt + " von " + f.plaetze + " Plätzen besetzt");
-      if (b.mindestStufe) neu("p", f.ausgebaut >= f.plaetze ? "fertig" : "", k, (f.ausgebaut >= f.plaetze ? "✓ " : "") + f.ausgebaut + " von " + f.plaetze + " Plätzen überall ab Stufe " + b.mindestStufe);
+      if (BI.config.umzugNurVoll) neu("p", f.voll ? "fertig" : "", k, (f.voll ? "✓ " : "") + f.besetzt + "/" + f.plaetze + " besetzt");
+      if (b.mindestStufe) neu("p", f.ausgebaut >= f.plaetze ? "fertig" : "", k, (f.ausgebaut >= f.plaetze ? "✓ " : "") + f.ausgebaut + "/" + f.plaetze + " ab Stufe " + b.mindestStufe);
+      if (f.pulte) neu("p", f.manager >= f.pulte ? "fertig" : "", k, (f.manager >= f.pulte ? "✓ " : "") + f.manager + "/" + f.pulte + " Manager");
       if (!f.bereit) return;
       if (b.kommtBald) { neu("p", "leise", k, "Umziehen kommt bald."); return; }
       if (s.kasse.offen) { neu("p", "leise", k, "Erst müssen die offenen Löhne bezahlt sein."); return; }
@@ -279,5 +280,5 @@
     window.addEventListener("resize", function () { if (fenster.open) { lauf++; zeichnen(stand); } });
   }
 
-  BI.weg = { haus: haus, starten: starten };
+  BI.weg = { haus: haus, hoehe: hoehe, starten: starten };
 })();

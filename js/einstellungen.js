@@ -9,7 +9,7 @@
     fps: eins(gelesen.fps, c.fpsGrenzen, 0),   // 0 = unbegrenzt
     anzeige: gelesen.anzeige === true
   };
-  if (BI.config.testStart && BI.config.testStart.voll) { wahl.fps = 0; wahl.anzeige = true; }   // Leistungstest: ohne Grenze messen
+  if (BI.config.testStart && BI.config.testStart.voll === true) { wahl.fps = 0; wahl.anzeige = true; }   // Leistungstest: ohne Grenze messen
 
   // Bildpunkte der Leinwand pro Punkt auf der Seite, b und h = Größe des Spielfelds.
   function dichte(b, h) {
