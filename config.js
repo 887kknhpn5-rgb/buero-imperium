@@ -29,9 +29,9 @@ BI.config = {
     { id: "buero",         name: "Büro",                    etagen: 1, preis: 0,       auftrag: { von: 700, bis: 1500 },  preisFaktor: 1 },
     { id: "lagerhalle",    name: "Lagerhalle",              etagen: 2, preis: 100000,  auftrag: { von: 1500, bis: 3500 }, preisFaktor: 3, look: "lagerhalle" },
     { id: "stadtbuero",    name: "Bürogebäude in der Stadt", etagen: 3, preis: 300000,  kommtBald: true },
-    { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 2000000, kommtBald: true },
-    { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 5, preis: 8000000, kommtBald: true },
-    { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 30000000, kommtBald: true }
+    { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 1000000, kommtBald: true },
+    { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 6, preis: 3000000, kommtBald: true },
+    { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 10000000, kommtBald: true }
   ],
   umzugNurVoll: true,     // true = das nächste Gebäude gibt es erst, wenn alle Plätze besetzt sind
 

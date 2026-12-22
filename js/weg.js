@@ -52,11 +52,11 @@
       M.kasten(g, -14, -17, 28, 17, 2, "#24424e"); M.kasten(g, -1, -17, 2, 17, 0, "#d9e2e6"); M.kasten(g, -19, -21, 38, 5, 2, "#e0a02a");
     },
     wolkenkratzer: function (g) {
-      var oben = [30, 36, 42, 46, 50];   // halbe Breite je Etage, von oben nach unten
-      M.linie(g, [[0, -208], [0, -186]], 3, "#8fa2ab"); M.oval(g, 0, -209, 3, 3, "#f0634f");
-      M.vieleck(g, [[-24, -180], [0, -194], [24, -180]], "#2b5468");
+      var oben = [26, 31, 37, 42, 46, 50];   // halbe Breite je Etage, von oben nach unten
+      M.linie(g, [[0, -242], [0, -220]], 3, "#8fa2ab"); M.oval(g, 0, -243, 3, 3, "#f0634f");
+      M.vieleck(g, [[-21, -214], [0, -228], [21, -214]], "#2b5468");
       oben.forEach(function (b, e) {
-        var y = -181 + e * 34;
+        var y = -215 + e * 34;
         M.kasten(g, -b, y, b * 2, 35, 2, "#2f6680"); M.kasten(g, b * 0.55, y, b * 0.45, 35, 2, "#255367");
         scheiben(g, -b + 5, y + 5, b * 2 - 10, 24, 4 + e, 3, 2.5, "#8fd0e8");
         M.kasten(g, -b - 2, y - 1, b * 2 + 4, 4, 1, "#e8c55a");
@@ -90,7 +90,7 @@
     M.linie(g, [[-6, -274], [12, -274]], 1.8, "#2b3a42"); M.linie(g, [[2, -293], [2, -297]], 2, "#2b3a42"); M.linie(g, [[-24, -297], [28, -297]], 2, "#2b3a42");
   };
   // Wie hoch die Bilder sind, damit am Handy genug Platz bleibt.
-  var HOCH = { buero: 54, lagerhalle: 84, stadtbuero: 134, campus: 96, wolkenkratzer: 212, megatower: 300 };
+  var HOCH = { buero: 54, lagerhalle: 84, stadtbuero: 134, campus: 96, wolkenkratzer: 246, megatower: 300 };
   function hoehe(b) { return HOCH[b.id] || Math.min(190, 20 + b.etagen * 28); }
 
   // Für Gebäude, die später nur in config.js dazukommen: ein schlichtes Haus mit so vielen Reihen wie Etagen.
