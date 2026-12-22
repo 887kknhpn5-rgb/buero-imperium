@@ -44,6 +44,23 @@
     return true;
   }
 
+  // Die Stufe, die jedes Teil an diesem Platz mindestens hat.
+  function ueberall(f) { return Math.min.apply(null, teile().map(function (t) { return stufe(f, t.id); })); }
+
+  // Eine ganze Etage: alle Plätze, die am weitesten zurückliegen, zusammen eine Stufe höher. null = alles voll ausgebaut.
+  function etagenPaket(leute) {
+    var alle = leute.map(function (f) { return { figur: f, paket: paket(f) }; }).filter(function (p) { return p.paket; });
+    if (!alle.length) return null;
+    var tief = Math.min.apply(null, alle.map(function (p) { return p.paket.stufe; })), was = alle.filter(function (p) { return p.paket.stufe === tief; });
+    return { stufe: tief, plaetze: was.map(function (p) { return p.figur; }), preis: was.reduce(function (s, p) { return s + p.paket.preis; }, 0) };
+  }
+  function etagenPaketKaufen(leute, arbeit, lohnOffen) {
+    var p = etagenPaket(leute);
+    if (!p || lohnOffen || arbeit.geld < p.preis) return false;
+    p.plaetze.forEach(function (f) { paketKaufen(f, arbeit, lohnOffen); });
+    return true;
+  }
+
   // Was ein erledigter Fall von diesem Platz extra bringt (0 = nichts).
   function bonus(f, wert) {
     var b = BI.config.platzBonus[f.daten.abteilung];
@@ -61,5 +78,5 @@
   }
 
   BI.platz = { stand: function () { return stand; }, setzen: setzen, stufe: stufe, summe: summe, erreicht: erreicht, alle: alle, voll: voll, irgendwo: irgendwo,
-    kannKaufen: kannKaufen, kaufen: kaufen, paket: paket, paketKaufen: paketKaufen, bonus: bonus };
+    kannKaufen: kannKaufen, kaufen: kaufen, paket: paket, paketKaufen: paketKaufen, ueberall: ueberall, etagenPaket: etagenPaket, etagenPaketKaufen: etagenPaketKaufen, bonus: bonus };
 })();

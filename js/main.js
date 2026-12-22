@@ -294,12 +294,17 @@
   BI.laden.starten(mitLohn, function (id) {
     if (BI.upgrades.kaufen(id, arbeit, kasse.offen)) melden("Neu im Büro: " + BI.upgrades.finden(id).name + ".");
     speichern();
-  });
+  }, function (leute) { if (BI.platz.etagenPaketKaufen(leute, arbeit, kasse.offen)) speichern(); });
   BI.personal.starten(holen, function (b, platz) {
     var f = BI.bewerber.einstellen(figuren, arbeit, kasse, zeit, b, platz);
     if (!f) return;
     tasten(); speichern();
     melden(b.name + " fängt heute an. Der erste Lohn gilt nur für die Tage bis zum Zahltag.");
+  }, function (etage) {
+    var neue = BI.bewerber.etageBesetzen(spiel, etage);
+    if (!neue) return;
+    tasten(); speichern();
+    melden(neue + " Neue fangen heute auf " + BI.etagen.name(etage) + " an.");
   });
   BI.managerfenster.starten(holen, function (text) { speichern(); melden(text); });
   BI.platzfenster.starten(holen, speichern);
