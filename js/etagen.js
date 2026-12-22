@@ -14,6 +14,7 @@
     e = Math.max(0, Math.min(anzahl() - 1, e));
     if (e === sicht) return;
     sicht = e;
+    knoepfe.forEach(function (k, i) { k.knopf.setAttribute("aria-pressed", i === e); });   // sofort, nicht erst im nächsten Bild
     gewechselt();
   }
 
