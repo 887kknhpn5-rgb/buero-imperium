@@ -281,7 +281,8 @@
       K(g, x - 7, y - 29 - hoch * 2, 19, 11, 1, "#ffffff");
       g.fillStyle = "#b8c2c6"; g.fillRect(x - 4, y - 26 - hoch * 2, 12, 1); g.fillRect(x - 4, y - 23 - hoch * 2, 9, 1);
     }
-    if (hatStapel(abt.id)) stapel(x + STAPEL_X, y - 20, f.stapel);   // ganz vorne, damit ihn kein Monitor verdeckt
+    // Der Stapel liegt ganz vorne, damit ihn kein Monitor verdeckt.
+    if (hatFaelle(abt.id)) stapel(x + STAPEL_X, y - 20, BI.arbeit.aufTisch(f)); else unterlagen(x + STAPEL_X, y - 20, f.fall ? f.fall.anteil : 0);
   }
 
   // Goldener Stern vorne am Tisch: Dieser Platz ist voll ausgebaut.
@@ -291,13 +292,18 @@
     M.oval(g, x, y, r + 3, r + 3, "#1d3a45"); M.vieleck(g, p, "#ffd75e");
   }
 
-  // Jeder Tisch hat rechts vorne einen Stapel mit wartenden Fällen. Marketing hat keinen.
+  // Jeder Tisch hat rechts vorne einen Stapel. Bei Marketing entstehen die Fälle erst, dort wächst ein Stapel Unterlagen.
   var STAPEL_X = 46;
-  function hatStapel(id) { return id !== BI.config.abteilungen[0].id; }
+  function hatFaelle(id) { return id !== BI.config.abteilungen[0].id; }
   function stapelHoehe(n) { return Math.min(n, 10) * 4.2; }
+  function ablage(x, y) { K(g, x - 13, y - 5, 26, 7, 1.5, "#5d4a40"); }
+  function unterlagen(x, y, anteil) {
+    ablage(x, y);
+    for (var i = 0; i < Math.ceil(anteil * 6); i++) { K(g, x - 10 + (i * 5) % 3, y - 9 - i * 3, 20, 7, 0.5, i % 2 ? "#ccd3d5" : "#dfe4e5"); K(g, x - 10 + (i * 5) % 3, y - 10 - i * 3, 20, 6, 0.5, "#ffffff"); }
+  }
   function stapel(x, y, faelle) {
     var n = faelle.length;
-    K(g, x - 13, y - 5, 26, 7, 1.5, "#5d4a40");
+    ablage(x, y);
     for (var i = 0; i < Math.min(n, 10); i++) {
       var s = (i * 5) % 3 - 1, yy = y - 7 - i * 4.2;
       if (BI.arbeit.gross(faelle[i])) { K(g, x - 12 + s, yy - 9, 24, 12, 1, "#fff3b8"); K(g, x - 12 + s, yy - 6, 24, 9, 1, i % 2 ? "#ffc928" : "#ffd84d"); continue; }   // dicker Auftrag: goldene Mappe
@@ -410,9 +416,9 @@
     g.restore();
   }
 
-  // Zahl über dem Stapel: so viele Fälle warten an diesem Tisch.
+  // Zahl über dem Stapel: so viele Fälle liegen auf diesem Tisch.
   function stapelZahl(f, lupe) {
-    var n = f.stapel.length, p = raumJetzt.zonen[f.daten.abteilung].plaetze[f.daten.platz];
+    var n = hatFaelle(f.daten.abteilung) ? BI.arbeit.aufTisch(f).length : 0, p = raumJetzt.zonen[f.daten.abteilung].plaetze[f.daten.platz];
     if (!n) return;
     var gr = Math.min(1.7, lupe), voll = BI.arbeit.stau(f), text = voll ? "Stau: " + n : String(n);
     g.font = "800 " + 16 * gr + "px 'Segoe UI', system-ui, sans-serif";
