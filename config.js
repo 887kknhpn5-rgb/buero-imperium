@@ -272,7 +272,7 @@ BI.config = {
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
-    reich:  { start: 500000, wochenProMonat: 4 },
+    reich:  { start: 1000000, wochenProMonat: 4 },
     stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }
   }
 };

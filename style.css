@@ -273,7 +273,7 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .zeit { gap: 6px; }
 }
 @media (min-width: 560px) and (max-width: 740px) { .kopf .zeit #wegknopf { display: none; } }
-@media (min-width: 560px) and (max-width: 860px) { h1 { position: absolute; clip-path: inset(50%); } }
+@media (min-width: 560px) and (max-width: 980px) { h1 { position: absolute; clip-path: inset(50%); } }
 @media (max-width: 859px) {
   /* Der Weg läuft hochkant von oben nach unten, die Karten stehen rechts daneben. */
   .wegkarte canvas { position: absolute; inset: 0; height: 100%; }
@@ -281,3 +281,4 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .wegkarte li { display: grid; align-items: center; min-height: var(--hoch, 142px); padding: 5px 0; }
   .station { height: auto; padding: 8px 11px; }
 }
+@media (min-width: 860px) and (max-width: 1100px) { .station { padding: 9px 8px; } .station .preis { font-size: 16px; } }
