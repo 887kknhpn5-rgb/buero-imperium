@@ -4,9 +4,11 @@
   var aktion = null, neu = BI.werkzeug.neu, sicher = BI.werkzeug.nachfrage();   // Einstellen lässt sich nicht zurücknehmen
   function teil(id) { return document.getElementById("personal-" + id); }
 
-  // holen() gibt { figuren, arbeit, kasse, saat } zurück, einstellen(bewerber, platz) erledigt es.
-  function starten(holen, einstellen) {
+  // holen() gibt { figuren, arbeit, kasse, saat } zurück, einstellen(bewerber, platz) und etageBesetzen(etage) erledigen es.
+  var alleHier = 0;
+  function starten(holen, einstellen, etageBesetzen) {
     aktion = { holen: holen, einstellen: einstellen };
+    sicher.knopf(teil("alle"), function () { fenster.close(); etageBesetzen(alleHier); });
     BI.werkzeug.schliessbar(fenster, teil("zu"));
   }
 
@@ -39,6 +41,11 @@
       k.type = "button"; k.disabled = !kann; k.setAttribute("aria-label", b.name + " einstellen");
       sicher.knopf(k, function () { fenster.close(); aktion.einstellen(b, platz); });
     });
+    // In Gebäuden mit mehreren Etagen geht es auch für alle freien Plätze auf einmal.
+    alleHier = BI.etagen.von({ daten: { platz: platz } });
+    var viele = BI.bewerber.etagenAngebot(s.figuren, s.arbeit, alleHier);
+    teil("alle").hidden = !kann || viele.plaetze < 2 || BI.etagen.anzahl() < 2;
+    teil("alle").textContent = "Gleich " + viele.plaetze + " Plätze auf " + BI.etagen.name(alleHier) + " besetzen: " + euro.format(viele.preis);
     fenster.showModal();
     fenster.scrollTop = 0;
   }

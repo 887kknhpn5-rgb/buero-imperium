@@ -33,8 +33,9 @@
     var n = naechstes(), alle = plaetze(jetzt());
     if (!n) return null;
     var fehlt = Math.max(0, n.preis - arbeit.geld), voll = !BI.config.umzugNurVoll || figuren.length >= alle;
+    var ausgebaut = n.mindestStufe ? figuren.filter(function (f) { return BI.platz.ueberall(f) >= n.mindestStufe; }).length : alle;
     return { gebaeude: n, fehlt: fehlt, anteil: Math.max(0, Math.min(1, arbeit.geld / n.preis)),
-      besetzt: figuren.length, plaetze: alle, voll: voll, bereit: !fehlt && voll };
+      besetzt: figuren.length, plaetze: alle, voll: voll, ausgebaut: ausgebaut, bereit: !fehlt && voll && ausgebaut >= alle };
   }
 
   // Solange noch Löhne offen sind oder das Gebäude noch nicht gebaut ist ("kommtBald" in config.js), geht es nicht.
