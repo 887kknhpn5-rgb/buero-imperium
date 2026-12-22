@@ -233,6 +233,9 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .personal .angebot { grid-template-columns: 52px minmax(0, 1fr); gap: 8px 10px; }
   .personal .angebot button { grid-column: 1 / -1; min-height: 44px; }
   .angebot .jetzt { display: none; }
+  .umzugfenster canvas { height: min(200px, 21vh); }
+  .umzugfenster .knoepfe { flex-wrap: nowrap; }
+  .umzugfenster .knoepfe button { flex: 1 1 0; padding-left: 6px; padding-right: 6px; }
 }
 @media (max-height: 420px) {
   .kopf { padding-top: 4px; padding-bottom: 4px; }
@@ -240,7 +243,7 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .minimenue { padding: 8px 12px; font-size: 14px; }
   .etagen button { height: 44px; }
   .umzugfenster { width: min(620px, 94vw); }
-  .umzugfenster canvas { height: 96px; }
+  .umzugfenster canvas { height: 72px; }
   .umzugfenster h2 { margin-top: 8px; font-size: 20px; }
   .umzugfenster ul { gap: 2px; margin-top: 6px; font-size: 15px; }
   .umzugfenster p { margin-top: 6px; }

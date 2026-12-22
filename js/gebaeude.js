@@ -19,6 +19,10 @@
     return p === grund ? grund : Math.round(p / schritt) * schritt;
   }
 
+  // Im größeren Gebäude verlangen alle etwas mehr Lohn. Beim Umzug steigt er auch für das bisherige Team, Manager behalten ihren.
+  function lohn(grund) { return Math.round(grund * angabe("lohnFaktor") / 10) * 10; }
+  function lohnNachUmzug(f) { var n = naechstes(); return n && n.lohnFaktor ? Math.round(f.lohn * n.lohnFaktor / angabe("lohnFaktor") / 10) * 10 : f.lohn; }
+
   // Was ein Auftrag hier wert ist: { von, bis }
   function auftrag() { return angabe("auftrag"); }
 
@@ -39,6 +43,7 @@
   function umziehen(arbeit, figuren, lohnOffen) {
     if (!kannUmziehen(arbeit, figuren, lohnOffen)) return false;
     arbeit.geld -= naechstes().preis;
+    figuren.forEach(function (f) { f.lohn = lohnNachUmzug(f); });
     stufe++;
     return true;
   }
@@ -49,5 +54,5 @@
   }
 
   BI.gebaeude = { liste: liste, stufe: function () { return stufe; }, plaetze: plaetze, jetzt: jetzt, naechstes: naechstes, fortschritt: fortschritt,
-    proAbteilung: proAbteilung, preis: preis, auftrag: auftrag, kannUmziehen: kannUmziehen, umziehen: umziehen, setzen: setzen };
+    proAbteilung: proAbteilung, preis: preis, lohn: lohn, lohnNachUmzug: lohnNachUmzug, auftrag: auftrag, kannUmziehen: kannUmziehen, umziehen: umziehen, setzen: setzen };
 })();
