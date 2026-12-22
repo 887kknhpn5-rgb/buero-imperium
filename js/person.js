@@ -84,7 +84,7 @@
       else if (handy) { zu([k * 18, -50], [k * 3 - 1, -52]); if (k > 0) dinge = "handy"; }
       else if (akte) zu([k * 19, -50], [k * 13, -50]);
       else if (denkt && k > 0) zu([18, -53], [5, -73]);
-      else if (geste === "trinken" && k < 0) { zu([-20, -52], [-5, -61]); dinge = "flasche"; }
+      else if (geste === "trinken" && k < 0) { zu([-20, -52], [-5, -61]); dinge = o.trinkt || "flasche"; }
       else if (o.traegt && k < 0 && !hinten) {
         ell = [-19, -51]; hand = trinkt ? [-5, -61] : [-9, -51]; dinge = o.traegt;
       } else if (o.spricht && k > 0) { ell = [20, -52]; hand = [17, -58 + Math.sin(o.takt * 6) * 3]; }
@@ -117,6 +117,11 @@
     } else if (art === "flasche") {
       M.kasten(g, x - 2, y - 15, 4, 4, 1, "#2f7fc0"); M.kasten(g, x - 4, y - 11.5, 8, 18, 3, "#8fd0ec");
       g.fillStyle = "#ffffff"; g.fillRect(x - 4, y - 4, 8, 5); g.fillStyle = "#2f7fc0"; g.fillRect(x - 4, y - 2.4, 8, 1.8);
+    } else if (art === "tasse") {
+      g.beginPath(); g.arc(x + 5, y - 1, 3, 0, Math.PI * 2); g.lineWidth = 1.8; g.strokeStyle = "#ffffff"; g.stroke();
+      M.kasten(g, x - 5, y - 6, 10, 11, 2.5, "#ffffff"); M.kasten(g, x - 5, y - 1, 10, 3, 0, "#d9583b"); M.oval(g, x, y - 5.5, 4.2, 1.5, "#5a3520");
+    } else if (art === "snack") {
+      M.vieleck(g, [[x - 5, y - 9], [x + 5, y - 9], [x + 6, y + 6], [x - 6, y + 6]], "#eeb032"); M.kasten(g, x - 5.5, y - 10, 11, 2.5, 0.5, "#c98a1e"); M.oval(g, x, y - 1, 3.6, 3.6, "#d9583b");
     } else if (art === "hefter") {
       M.kasten(g, x - 6, y - 12, 16, 20, 1.5, "#b3402f"); M.kasten(g, x - 4, y - 13, 15, 19, 1, "#ffffff"); M.kasten(g, x - 7, y - 11, 16, 20, 1.5, "#d9583b");
       M.kasten(g, x - 3, y - 7, 9, 5, 0.5, "#fff3e6");

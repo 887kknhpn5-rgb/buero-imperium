@@ -40,7 +40,7 @@ h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
 .tag { height: 6px; margin-top: 5px; border-radius: 3px; background: #12262e; overflow: hidden; }
 .tag span { display: block; height: 100%; border-radius: 3px; background: #ffd75e; transform-origin: left; }
 .kopf .zeit button { display: grid; place-items: center; }
-#pause svg { width: 22px; height: 22px; fill: currentColor; }
+#pause svg, #shop svg { width: 22px; height: 22px; fill: currentColor; }
 #pause .aus, .steht #pause .an { display: none; }
 .steht #pause .aus { display: block; }
 .kopf #tempo { font-size: 17px; }
@@ -106,6 +106,24 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .knoepfe button:not([hidden]):first-child, [data-art=pleite] #neustart { background: #ffd75e; color: #1d3a45; }
 .knoepfe button[hidden] { display: none; }
 
+/* Laden */
+.laden { margin: auto; width: min(600px, 94vw); max-height: 92vh; max-height: 92dvh; padding: 0; border: 0; border-radius: 18px; background: #1d3a45; color: #fff; box-shadow: 0 16px 50px rgba(10,20,26,.6); overflow: auto; }
+.laden::backdrop { background: rgba(10,20,26,.6); }
+.ladenkopf { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; padding: 14px 18px 10px; background: #1d3a45; }
+.ladenkopf p { font-size: 15px; line-height: 1.4; color: #c7d8de; }
+.ladenkopf b { color: #ffd75e; }
+.ladenkopf .rot { color: #ffab9c; font-weight: 700; }
+.ladenkopf .zu { margin: -4px -8px 0 0; }
+#angebote { display: grid; gap: 8px; margin: 0; padding: 2px 12px 14px; list-style: none; }
+.angebot { display: grid; grid-template-columns: 64px minmax(0, 1fr) 88px; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; background: #12262e; }
+.angebot canvas { width: 64px; height: 64px; display: block; }
+.angebot h3 { font-size: 17px; line-height: 1.25; }
+.angebot p { font-size: 14px; line-height: 1.35; }
+.angebot .stufe { color: #a9c0c8; }
+.angebot button { min-height: 48px; font: 700 16px "Segoe UI", system-ui, sans-serif; color: #1d3a45; background: #ffd75e; border: 0; border-radius: 12px; cursor: pointer; }
+.angebot button:disabled { background: #2f5563; color: #c7d8de; cursor: default; }
+.angebot.neu { animation: neu .8s; }
+
 /* Nur für Tastatur und Vorleseprogramme, sichtbar sobald man hineinspringt */
 .tasten { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 8px; }
 .tasten:not(:focus-within) { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -124,6 +142,9 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .minimenue dl { gap: 4px; margin-top: 6px; }
   .aktionen { margin-top: 10px; }
   .hinweis { width: 92%; }
+  .angebot { grid-template-columns: 52px minmax(0, 1fr) 78px; gap: 10px; }
+  .angebot canvas { width: 52px; height: 52px; }
+  .angebot .jetzt { display: none; }
 }
 @media (max-height: 420px) {
   .kopf { padding-top: 4px; padding-bottom: 4px; }

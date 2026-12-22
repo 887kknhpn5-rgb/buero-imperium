@@ -16,7 +16,7 @@ BI.config = {
   geld: {
     start: 5000,
     proVertrag: 520,      // kommt, sobald Finance einen Vertrag abgerechnet hat
-    ziel: 10000           // so viel muss am Zahltag übrig sein, nachdem alle Löhne bezahlt sind
+    ziel: 15000           // so viel muss am Zahltag übrig sein, nachdem alle Löhne bezahlt sind
   },
 
   arbeit: {
@@ -51,7 +51,7 @@ BI.config = {
     mittelAb: 35,     // ab hier gelber Smiley, darunter rot
     grundwert: 40,    // dahin sinkt sie von allein
     wandelProTag: 0.04,   // wie schnell sie sinkt (höher = schneller)
-    erholung: { pausentisch: 4, kueche: 2, gespraech: 2 },   // so viel Laune bringt eine Pause, Wasser holen oder Reden mit Kollegen
+    erholung: { pausentisch: 4, kueche: 2, kaffee: 3, snack: 3, gespraech: 2 },   // so viel Laune bringt eine Pause, Wasser, Kaffee, ein Snack oder Reden mit Kollegen
     stressTempo: 2,       // bei Stress sinkt sie so viel schneller ...
     stressErholung: 0.5,  // ... und Pausen helfen nur halb so viel
     stressAbzug: 15,      // so viel tiefer sinkt sie bei Stau (Stau ab "stauAb" oben bei arbeit)
@@ -84,6 +84,22 @@ BI.config = {
     }
   },
 
+  // Der Laden. wirkung "tempo" = alle arbeiten so viel schneller,
+  // "laune" = bei allen sinkt die Motivation so viel langsamer. 0.03 = 3 %.
+  // Eine höhere Stufe ersetzt die vorige, verschiedene Upgrades zählen zusammen.
+  upgrades: [
+    { id: "kaffee", name: "Kaffeemaschine", wirkung: "tempo", stufen: [
+      { name: "Filterkaffee", preis: 350, wert: 0.03 }, { name: "Vollautomat", preis: 850, wert: 0.07 }, { name: "Barista-Maschine", preis: 1900, wert: 0.12 }] },
+    { id: "snack", name: "Snackautomat", wirkung: "laune", stufen: [
+      { name: "Kleiner Automat", preis: 300, wert: 0.05 }, { name: "Mit Getränken", preis: 650, wert: 0.12 }, { name: "Snack-Paradies", preis: 1400, wert: 0.2 }] },
+    { id: "stuehle", name: "Stühle", wirkung: "laune", stufen: [
+      { name: "Gepolstert", preis: 300, wert: 0.05 }, { name: "Ergonomisch", preis: 650, wert: 0.12 }, { name: "Gaming-Stühle", preis: 1400, wert: 0.2 }] },
+    { id: "tische", name: "Schreibtische", wirkung: "tempo", stufen: [
+      { name: "Eiche", preis: 350, wert: 0.03 }, { name: "Modern weiß", preis: 850, wert: 0.07 }, { name: "Mit LED-Streifen", preis: 1900, wert: 0.12 }] },
+    { id: "lampen", name: "Lampen", wirkung: "laune", stufen: [
+      { name: "Warmes Licht", preis: 300, wert: 0.05 }, { name: "Tageslicht", preis: 650, wert: 0.12 }, { name: "Designerlampen", preis: 1400, wert: 0.2 }] }
+  ],
+
   figuren: {
     tempo: 105,                 // Laufgeschwindigkeit (höher = schneller)
     abstandBeimReinkommen: 1.8, // Sekunden zwischen zwei Figuren an der Tür
@@ -95,7 +111,7 @@ BI.config = {
     gesteAbstandMax: 3.5,
     arbeitsGesteChance: 0.7,    // wie oft das die typische Arbeit ist (Telefon, Ordner) und nicht Strecken oder Trinken
     gespraechChance: 0.45,     // wie oft jemand statt einer Pause Kollegen besucht (0 bis 1)
-    schluckeProFlasche: 3,      // danach ist die Flasche leer
+    schluckeProFlasche: 3,      // danach ist die Flasche oder Tasse leer
     satzDauer: 2.8              // Sekunden pro Satz in einer Sprechblase
   },
 
@@ -110,10 +126,22 @@ BI.config = {
     ["Wie war dein Wochenende?", "Viel zu kurz."],
     ["Wer hat meinen Joghurt gegessen?", "Ich nicht. Ehrlich.", "Du hast da was am Kinn."],
     ["Der Kunde von gestern war echt nett.", "Kommt vor. Selten, aber kommt vor."],
-    ["Haben wir eigentlich eine Kaffeemaschine?", "Noch nicht. Frag mal den Chef."],
     ["Meeting um drei?", "Hätte das keine Mail sein können?"],
     ["Schöne neue Pflanze.", "Die ist aus Plastik.", "Und ich gieße sie seit Wochen!"]
   ],
+
+  // Themen zum Laden: "ohne" nur, solange es das Gerät nicht gibt, "mit" erst danach.
+  gespraecheUpgrades: {
+    kaffee: {
+      ohne: [["Haben wir eigentlich eine Kaffeemaschine?", "Noch nicht. Frag mal den Chef."]],
+      mit: [["Auch einen Kaffee?", "Immer.", "Das ist dein vierter heute."], ["Die Kaffeemaschine ist das Beste hier.", "Und ich?", "Platz zwei."]]
+    },
+    snack: {
+      ohne: [["Ich hab so Hunger.", "In der Küche gibt es Wasser.", "Super."]],
+      mit: [["Der Automat hat meinen Euro geschluckt.", "Hast du ihn geschüttelt?", "Er hat zurückgeschüttelt."]]
+    },
+    stuehle: { ohne: [["Mein Stuhl quietscht.", "Das bist du."]], mit: [["Der neue Stuhl ist ein Traum.", "Schlaf mir ja nicht ein."]] }
+  },
 
   // Worüber geredet wird, wenn einer von beiden nicht zufrieden ist.
   gespraecheUnzufrieden: [
@@ -133,7 +161,7 @@ BI.config = {
 
   // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
   tests: {
-    ziel:   { start: 17000, wochenProMonat: 1 },
+    ziel:   { start: 22000, wochenProMonat: 1 },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
     stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }

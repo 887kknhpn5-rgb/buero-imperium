@@ -14,8 +14,9 @@
         ort: "tuer", ziel: null,
         anteil: 0,             // wie viel vom Weg geschafft ist (0 bis 1)
         warten: 0.9 + i * c.abstandBeimReinkommen,
-        traegt: "",            // was in der Hand ist: "flasche", "blatt", "stapel", "hefter" oder "ordner"
-        aufTisch: { papier: "", wasser: 0 },   // was am Platz abgestellt ist (wasser = Schlucke)
+        traegt: "",            // was in der Hand ist: "flasche", "tasse", "snack", "blatt", "stapel", "hefter" oder "ordner"
+        aufTisch: { papier: "", flasche: 0, tasse: 0, snack: 0 },   // was am Platz abgestellt ist (Zahl = Schlucke oder Bissen)
+        trinkt: "flasche",     // was bei der Geste "trinken" in der Hand ist
         geste: "", gesteZeit: 0, gesteWarten: zufall(1, 3),
         fall: null,            // woran gerade gearbeitet wird: { anteil } von 0 bis 1 (siehe arbeit.js)
         gast: null,            // wer gerade zu Besuch kommt oder da ist
@@ -45,7 +46,8 @@
     } else if (f.ort.indexOf("besuch:") === 0) {
       redenAnfangen(f, alle.filter(function (k) { return k.gast === f; })[0], raum);
     } else {
-      f.zustand = "pause"; f.ansicht = f.ort === "pausentisch" ? "vorn" : "hinten";
+      f.zustand = "pause"; f.ansicht = f.ort === "pausentisch" ? "vorn" : f.ort === "snack" ? "seite" : "hinten";
+      if (f.ort === "snack") f.blick = -1;
       if (f.ort === "pausentisch") f.traegt = "flasche";
       f.warten = zufall(c.pauseMin, c.pauseMax) * (f.ort === "pausentisch" ? 2.5 : 1);
     }
@@ -55,11 +57,13 @@
   function mitnehmen(f) {
     if (f.ort === "drucker") f.traegt = eins(["blatt", "stapel", "hefter"]);
     if (f.ort === "kueche") f.traegt = "flasche";
+    if (f.ort === "kaffee") f.traegt = "tasse";
+    if (f.ort === "snack") f.traegt = "snack";
     if (f.ort === "moebel:finance") f.traegt = "ordner";
   }
   // ... und stellt es am eigenen Tisch ab.
   function abstellen(f) {
-    if (f.traegt === "flasche") f.aufTisch.wasser = BI.config.figuren.schluckeProFlasche;
+    if (f.traegt in f.aufTisch) f.aufTisch[f.traegt] = BI.config.figuren.schluckeProFlasche;
     else if (f.traegt) f.aufTisch.papier = f.traegt;
     f.traegt = "";
   }
@@ -78,15 +82,19 @@
       return;
     }
     var eigenes = "moebel:" + f.daten.abteilung;   // zweimal in der Liste = doppelt so oft
-    var ziele = [eigenes, eigenes, "kueche", "drucker", "pausentisch"].filter(function (o) { return frei(alle, o); });
+    var ziele = [eigenes, eigenes, "kueche", "drucker", "pausentisch"].concat(["kaffee", "snack"].filter(BI.upgrades.stufe)).filter(function (o) { return frei(alle, o); });
     if (ziele.length) losgehen(f, eins(ziele)); else f.warten = 3;
   }
 
   // ---------- Gespräche ----------
   var letztesThema = -1;
+  function themenJetzt() {
+    var extra = BI.config.gespraecheUpgrades;
+    return Object.keys(extra).reduce(function (l, id) { return l.concat(extra[id][BI.upgrades.stufe(id) ? "mit" : "ohne"]); }, BI.config.gespraeche);
+  }
   function redenAnfangen(besuch, gastgeber, raum) {
     var mies = [besuch, gastgeber].some(function (f) { return stimmung(f) !== "gut"; });
-    var themen = mies && Math.random() < 0.6 ? BI.config.gespraecheUnzufrieden : BI.config.gespraeche, n;
+    var themen = mies && Math.random() < 0.6 ? BI.config.gespraecheUnzufrieden : themenJetzt(), n;
     do { n = Math.floor(Math.random() * themen.length); } while (n === letztesThema && themen.length > 1);
     letztesThema = n;
     var g = { saetze: themen[n], nummer: 0, zeit: 0, besuch: besuch, gastgeber: gastgeber };
@@ -121,7 +129,7 @@
     if (f.geste) {
       f.gesteZeit += dt;
       if (f.gesteZeit >= BI.config.gesten[f.geste]) {
-        if (f.geste === "trinken") f.aufTisch.wasser--;
+        if (f.geste === "trinken") f.aufTisch[f.trinkt]--;
         if (f.geste === "klingeln") { f.geste = "telefon"; f.gesteZeit = 0; return; }
         f.geste = ""; f.gesteWarten = zufall(c.gesteAbstandMin, c.gesteAbstandMax); }
       return;
@@ -131,8 +139,10 @@
     f.gesteZeit = 0;
     if (f.fall && Math.random() < c.arbeitsGesteChance) { f.geste = abteilung(f).arbeitsGeste; return; }
     // Telefonieren und Akten lesen gehören zur Arbeit. Klingeln kann es immer.
-    var andere = ["klingeln", "strecken", "handy", "trinken", "denken"].filter(function (g) { return g !== f.letzteGeste && (g !== "trinken" || f.aufTisch.wasser > 0); });
+    var vorrat = ["flasche", "tasse", "snack"].filter(function (d) { return f.aufTisch[d] > 0; });
+    var andere = ["klingeln", "strecken", "handy", "trinken", "denken"].filter(function (g) { return g !== f.letzteGeste && (g !== "trinken" || vorrat.length); });
     f.geste = f.letzteGeste = eins(andere);
+    if (f.geste === "trinken") f.trinkt = eins(vorrat);
   }
 
   function schritt(alle, raum, dt) {
@@ -199,14 +209,14 @@
       return "Redet mit " + (g.besuch === f ? g.gastgeber : g.besuch).daten.name;
     }
     if (f.zustand === "arbeitet") {
-      return { strecken: "Streckt sich", telefon: "Telefoniert", handy: "Ist am Handy", trinken: "Trinkt Wasser", denken: "Denkt nach",
+      return { strecken: "Streckt sich", telefon: "Telefoniert", handy: "Ist am Handy", trinken: { flasche: "Trinkt Wasser", tasse: "Trinkt Kaffee", snack: "Isst einen Snack" }[f.trinkt], denken: "Denkt nach",
         klingeln: "Telefon klingelt", akte: "Prüft einen Ordner" }[f.geste] || (f.fall ? "Arbeitet" : "Hat nichts zu tun");
     }
     var amMoebel = { marketing: ["Plant die Kampagne", "Geht zur Pinnwand"], sales: ["Plant die Strategie", "Geht zum Whiteboard"], finance: ["Sucht einen Ordner", "Geht zum Ordnerregal"] }[f.daten.abteilung];
     if ((f.ziel || f.ort).indexOf("moebel:") === 0) return amMoebel[f.zustand === "pause" ? 0 : 1];
-    if (f.zustand === "pause") return { kueche: "Holt Wasser", drucker: "Druckt etwas aus", pausentisch: "Macht Pause" }[f.ort];
+    if (f.zustand === "pause") return { kueche: "Holt Wasser", kaffee: "Macht sich einen Kaffee", snack: "Zieht sich einen Snack", drucker: "Druckt etwas aus", pausentisch: "Macht Pause" }[f.ort];
     if (f.ziel.indexOf("besuch:") === 0) return "Geht zu Kollegen";
-    return { kueche: "Geht in die Küche", drucker: "Geht zum Drucker", pausentisch: "Geht in die Pause" }[f.ziel] || "Geht zum Platz";
+    return { kueche: "Geht in die Küche", kaffee: "Geht zur Kaffeemaschine", snack: "Geht zum Snackautomaten", drucker: "Geht zum Drucker", pausentisch: "Geht in die Pause" }[f.ziel] || "Geht zum Platz";
   }
 
   BI.figuren = {

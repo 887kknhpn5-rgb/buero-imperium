@@ -12,7 +12,9 @@
       var wartet = arbeit.wartet[f.daten.abteilung], vorher = BI.figuren.stimmung(f);
       if (!f.gestresst && wartet >= BI.config.arbeit.stauAb) { f.gestresst = true; neu = f; }
       else if (f.gestresst && wartet <= c().stressEndeBei) f.gestresst = false;
-      f.zufriedenheit += (grundwert(f) - f.zufriedenheit) * (1 - Math.exp(-tage * c().wandelProTag * (f.gestresst ? c().stressTempo : 1)));
+      var rate = c().wandelProTag * (f.gestresst ? c().stressTempo : 1), ziel = grundwert(f);
+      if (ziel < f.zufriedenheit) rate *= Math.max(0.1, 1 - BI.upgrades.summe("laune"));   // Upgrades bremsen nur das Sinken
+      f.zufriedenheit += (ziel - f.zufriedenheit) * (1 - Math.exp(-tage * rate));
       f.erholtZeit = (f.erholtZeit === undefined ? 9 : f.erholtZeit) + dt;
       f.wechselZeit = BI.figuren.stimmung(f) === vorher ? (f.wechselZeit || 0) + dt : 0;
     });
@@ -29,8 +31,8 @@
 
   function aendern(f, wert) { f.zufriedenheit = Math.max(0, Math.min(100, f.zufriedenheit + wert)); }
 
-  // 1 = volles Tempo, je nach Smiley weniger. Jede Lohnerhöhung macht dauerhaft schneller.
-  function tempo(f) { return c().tempo[BI.figuren.stimmung(f)] * (1 + f.erhoehungen * BI.config.chef.erhoehung.leistung); }
+  // 1 = volles Tempo, je nach Smiley weniger. Lohnerhöhungen und Upgrades machen dauerhaft schneller.
+  function tempo(f) { return c().tempo[BI.figuren.stimmung(f)] * (1 + f.erhoehungen * BI.config.chef.erhoehung.leistung) * (1 + BI.upgrades.summe("tempo")); }
 
   // Kurze Erklärung für das Minimenü. Leer, wenn alles gut ist.
   function grund(f, lohnOffen) {

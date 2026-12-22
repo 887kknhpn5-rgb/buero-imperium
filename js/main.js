@@ -39,6 +39,10 @@
     }).sort(function (a, b) { return b.y - a.y; })[0];
     if (figur) return { art: "figur", figur: figur };
     var fund = null;
+    [["kaffee", 24, 48], ["snack", 30, 104]].forEach(function (k) {
+      var p = raum[k[0]];
+      if (Math.abs(x - p.x) < k[1] + luft && y < p.y + 6 && y > p.y - k[2]) fund = { art: "kauf", kauf: k[0] };
+    });
     BI.config.abteilungen.forEach(function (a) {
       raum.zonen[a.id].plaetze.forEach(function (p, n) {
         if (Math.abs(x - p.tisch.x) > 60 || y < p.tisch.y - 66 || y > p.tisch.y + 8) return;
@@ -51,6 +55,7 @@
   }
 
   function beschriftung(t) {
+    if (t.art === "kauf") return BI.upgrades.finden(t.kauf).name + (!BI.upgrades.stufe(t.kauf) ? " kaufen" : BI.upgrades.naechste(t.kauf) ? " ausbauen" : "");
     return t.art === "figur" ? t.figur.daten.name + ": " + BI.figuren.text(t.figur) : "Freier Platz in " + t.abt.name;
   }
 
@@ -58,6 +63,7 @@
     var t = treffer(px, py);
     if (t && t.art === "figur" && t.figur !== gewaehlt) waehlen(t.figur);
     else waehlen(null);
+    if (t && t.art === "kauf") BI.laden.oeffnen(t.kauf);
     if (t && t.art === "frei") melden("Hier ist Platz für neue Mitarbeiter. Einstellen kannst du sie in einer späteren Version.");
   }
 
@@ -181,7 +187,7 @@
     vorher = jetzt;
     if (raum) {
       kamera.verdecktZiel = gewaehlt && kamera.b < 560 ? document.getElementById("minimenue").offsetHeight + 10 : 0;
-      var spiel = kasse.ende ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
+      var spiel = kasse.ende || BI.laden.offen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
       if (spiel) {
         var vorhin = arbeit.geld;
@@ -220,6 +226,11 @@
     requestAnimationFrame(schleife);
   }
 
+  BI.laden.starten(function () {
+    return { arbeit: arbeit, kasse: kasse, loehne: BI.kasse.lohnsumme(figuren), tage: BI.kasse.tageBisZahltag(zeit) };
+  }, function (id) {
+    if (BI.upgrades.kaufen(id, arbeit, kasse.offen)) melden("Neu im Büro: " + BI.upgrades.finden(id).name + ".");
+  });
   BI.minimenue.starten({
     reden: function (f) { BI.chef.reden(f, zeit); },
     erhoehen: function (f) { BI.chef.erhoehen(f, kasse.offen); }

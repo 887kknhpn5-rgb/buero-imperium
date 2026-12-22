@@ -11,7 +11,7 @@
       sofa: { x: 560, y: WAND + 58 }, regal: { x: 1046, y: WAND + 18 },
       fenster: [470, 580, 860, 1194, 1396], uhr: { x: 700, y: 48 }
     } : {
-      breite: 700, hoehe: 1122, start: { x: 300, y: 500 }, tisch: { x: 88, y: 298 }, streifen: 362, gangY: 392,
+      breite: 700, hoehe: 1122, start: { x: 300, y: 500 }, tisch: { x: 102, y: 318 }, streifen: 362, gangY: 392,
       kueche: { x: 0, b: 255 }, halle: { x: 255, b: 170 }, chef: { x: 425, b: 275 },
       tuer: { x: 312, y: WAND }, drucker: { x: 390, y: WAND + 30 }, wasser: { x: 226, y: WAND + 28 },
       sofa: null, regal: null,
@@ -19,6 +19,9 @@
     };
     r.quer = quer;
     r.wand = WAND;
+    // Plätze für Geräte aus dem Laden: auf der Küchenzeile und links an der Wand.
+    r.kaffee = { x: quer ? 322 : 136, y: WAND - 25 };
+    r.snack = { x: quer ? 48 : 34, y: quer ? 272 : 258 };
     r.flurX = 42;
     r.zonen = {};
 
@@ -61,11 +64,14 @@
     return z;
   }
 
-  // Zugang = Punkte vom Flur bis zum Ort. Ein Ort ist "tuer", "kueche", "drucker", "pausentisch",
+  // Zugang = Punkte vom Flur bis zum Ort. Ein Ort ist "tuer", "kueche", "kaffee", "snack", "drucker", "pausentisch",
   // "marketing:0" (Abteilung und Platznummer), "besuch:marketing:0" oder "moebel:marketing" (Whiteboard, Ordnerregal ...).
   function zugang(r, name) {
     if (name === "tuer") return [{ x: r.tuer.x, y: r.gangY }, { x: r.tuer.x, y: r.tuer.y + 6 }];
     if (name === "kueche") return [{ x: r.wasser.x - 8, y: r.gangY }, { x: r.wasser.x - 8, y: r.wasser.y + 20 }];
+    var gasse = r.wasser.x - 50;
+    if (name === "kaffee") return [{ x: gasse, y: r.gangY }, { x: gasse, y: WAND + 48 }, { x: r.kaffee.x, y: WAND + 48 }];
+    if (name === "snack") return [{ x: gasse, y: r.gangY }, { x: gasse, y: r.snack.y - 14 }, { x: r.snack.x + 48, y: r.snack.y - 14 }];
     if (name === "drucker") return [{ x: r.drucker.x, y: r.gangY }, { x: r.drucker.x, y: r.drucker.y + 20 }];
     if (name === "pausentisch") {
       return [{ x: r.wasser.x - 50, y: r.gangY }, { x: r.wasser.x - 50, y: r.tisch.y - 46 }, { x: r.tisch.x, y: r.tisch.y - 46 }, { x: r.tisch.x, y: r.tisch.y - 32 }];

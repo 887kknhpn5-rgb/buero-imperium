@@ -254,21 +254,6 @@
     M.schrift(g, abt.name, t[0] + 14 + b / 2, z.y - 22, 25, "#ffffff");
   }
 
-  function stuhl(p) {
-    M.schatten(g, p.x, p.y + 4, 21, 6);
-    M.linie(g, [[p.x, p.y - 8], [p.x, p.y + 2]], 5, "#2a353b");
-    K(g, p.x - 18, p.y - 45, 36, 42, 10, M.verlauf(g, p.x - 18, 0, p.x + 18, 0, "#53646d", "#36444b"));
-  }
-
-  function schreibtisch(p, abt) {
-    var x = p.tisch.x, y = p.tisch.y, b = 118;
-    M.schatten(g, x, y + 8, b / 2 + 4, 7);
-    K(g, x - b / 2 + 4, y - 17, 5, 25, 1, "#3d4a50"); K(g, x + b / 2 - 9, y - 17, 5, 25, 1, "#3d4a50");
-    K(g, x - b / 2 + 9, y - 18, b - 18, 20, 2, M.verlauf(g, 0, y - 18, 0, y + 2, M.heller(abt.farbe, 0.2), abt.farbe));
-    K(g, x - b / 2, y - 42, b, 26, 4, M.verlauf(g, 0, y - 42, 0, y - 16, "#e8c698", "#d3a66f"));
-    g.fillStyle = "#a87a48"; g.fillRect(x - b / 2 + 2, y - 18, b - 4, 3);
-  }
-
   function aufDemTisch(p, abt, f, arbeit, takt) {
     var x = p.tisch.x, y = p.tisch.y;
     // Fortschritt vorne am Tisch
@@ -278,12 +263,11 @@
     // Laptop von hinten
     K(g, x - 16, y - 50, 32, 21, 3, M.verlauf(g, 0, y - 50, 0, y - 29, "#c4ced2", "#93a1a7")); M.oval(g, x, y - 40, 2.4, 2.4, "#f4f8f9");
     K(g, x - 18, y - 30, 36, 3, 1.5, "#7b898f");
-    // Lampe
-    M.oval(g, x - 45, y - 32, 6, 2.6, "#33424a");
-    M.linie(g, [[x - 45, y - 33], [x - 49, y - 48], [x - 39, y - 57]], 2, "#33424a");
-    M.vieleck(g, [[x - 42, y - 61], [x - 32, y - 55], [x - 36, y - 49], [x - 44, y - 55]], abt.farbe);
-    // Wasserflasche und das, was zuletzt vom Drucker kam
-    if (f.aufTisch.wasser > 0 && f.geste !== "trinken") BI.person.ding(g, "flasche", x + 25, y - 37);
+    BI.ausstattung.lampe(g, x - 45, y - 32, BI.upgrades.stufe("lampen"), abt.farbe);
+    // Flasche, Tasse, Snack und das, was zuletzt vom Drucker kam
+    [["flasche", 25, -37], ["tasse", 24, -24], ["snack", 12, -21]].forEach(function (d) {
+      if (f.aufTisch[d[0]] > 0 && !(f.geste === "trinken" && f.trinkt === d[0])) BI.person.ding(g, d[0], x + d[1], y + d[2]);
+    });
     telefon(x - 31, y - 22, f.geste === "telefon", f.geste === "klingeln", takt);
     if (f.geste === "telefon") {   // Kabel zum Hörer
       var t = f.gesteZeit / BI.config.gesten.telefon, dran = Math.min(1, t * 6, (1 - t) * 6);
@@ -429,6 +413,16 @@
     M.linie(g, [[x - 8, y - 14], [x + 8, y - 14]], 3.6, dunkel); M.linie(g, [[x, y - 22], [x, y - 6]], 3.6, dunkel);
   }
 
+  // Gestrichelter Umriss für Geräte aus dem Laden. Antippen öffnet ihn.
+  function zuKaufen(x, y, b, h, hell) {
+    g.save();
+    M.form(g, x - b / 2, y - h, b, h, 6); g.fillStyle = hell ? "rgba(255,255,255,.8)" : "rgba(255,255,255,.5)"; g.fill();
+    g.setLineDash([6, 5]); g.lineWidth = 2.2; g.strokeStyle = "#1d3a45"; g.stroke();
+    g.restore();
+    M.oval(g, x, y - h / 2, 12, 12, "#ffd75e");
+    M.linie(g, [[x - 5.5, y - h / 2], [x + 5.5, y - h / 2]], 3, "#1d3a45"); M.linie(g, [[x, y - h / 2 - 5.5], [x, y - h / 2 + 5.5]], 3, "#1d3a45");
+  }
+
   // ---------- Was sich bewegt ----------
   function fenster(x, takt) {
     var y = 24, b = 84, h = 66;
@@ -519,8 +513,8 @@
       z.plaetze.forEach(function (p, n) {
         var f = figuren.filter(function (k) { return k.daten.abteilung === a.id && k.daten.platz === n; })[0];
         if (!f) { freierPlatz(p, a, maus.platz === p); return; }
-        dazu(p.y - 1, function () { stuhl(p); });
-        dazu(p.tisch.y, function () { schreibtisch(p, a); aufDemTisch(p, a, f, arbeit, takt); });
+        dazu(p.y - 1, function () { BI.ausstattung.stuhl(g, p.x, p.y, BI.upgrades.stufe("stuehle")); });
+        dazu(p.tisch.y, function () { BI.ausstattung.tisch(g, p.tisch.x, p.tisch.y, a.farbe, BI.upgrades.stufe("tische"), takt); aufDemTisch(p, a, f, arbeit, takt); });
       });
       dazu(z.moebel.y, function () { moebel[a.moebel](z.moebel.x, z.moebel.y); });
       if (raum.quer) {
@@ -533,6 +527,14 @@
     dazu(ti.y - 33, function () { hocker(ti.x, ti.y - 24); });
     dazu(ti.y + 16, function () { kuechentisch(ti.x, ti.y); });
     dazu(raum.wasser.y, function () { wasserspender(raum.wasser); });
+    var kaffee = BI.upgrades.stufe("kaffee"), snack = BI.upgrades.stufe("snack"), kp = raum.kaffee, sp = raum.snack;
+    dazu(raum.wand, function () {
+      if (kaffee) BI.ausstattung.kaffee(g, kp.x, kp.y, kaffee, takt, figuren.some(function (f) { return f.zustand === "pause" && f.ort === "kaffee"; }));
+      else zuKaufen(kp.x, kp.y, 34, 38, maus.kauf === "kaffee");
+    });
+    dazu(sp.y, function () {
+      if (snack) BI.ausstattung.snack(g, sp.x, sp.y, snack, takt); else zuKaufen(sp.x, sp.y, 50, 84, maus.kauf === "snack");
+    });
     dazu(raum.drucker.y, function () { drucker(raum.drucker, figuren.some(function (f) { return f.zustand === "pause" && f.ort === "drucker"; }), takt); });
     dazu(raum.streifen, function () { chefglas(raum); });
     dazu(raum.wand + 66, function () { pflanze(kanten(raum.chef) - 34, raum.wand + (raum.quer ? 120 : 96), 1.05, takt); });
@@ -544,7 +546,7 @@
       dazu(f.y, function () {
         BI.person.malen(g, f.daten, f.x, f.y + (sitzt ? 30 : 0), {
           pose: sitzt ? "sitzt" : f.zustand === "laeuft" ? "laeuft" : "steht", ansicht: f.ansicht, blick: f.blick, takt: f.takt,
-          beine: f.zustand === "pause", traegt: f.traegt, stimmung: BI.figuren.stimmung(f), spricht: BI.figuren.spricht(f), schaut: f.schaut,
+          beine: f.zustand === "pause", traegt: f.traegt, trinkt: f.trinkt, stimmung: BI.figuren.stimmung(f), spricht: BI.figuren.spricht(f), schaut: f.schaut,
           geste: f.geste, gesteAnteil: f.geste ? f.gesteZeit / BI.config.gesten[f.geste] : 0
         });
       });
