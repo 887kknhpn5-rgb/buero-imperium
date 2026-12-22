@@ -12,17 +12,21 @@
   var bilder = {}, stempelBilder = {}, nummer = 0, bild = 0, raum = null, g = null;
   var m = 0, tx = 0, ty = 0, massSeit = 0, takt = -1, steht = false, dt = 0, bedarf = 0, guthaben = 0, sicht = [0, 0, 0, 0];
 
+  // Leinwände, die niemand mehr braucht, sofort leeren. Sonst sammelt sich ihr Speicher an, das iPhone erlaubt nur begrenzt viel davon.
+  function leeren(e) { if (e) e.leinwand.width = e.leinwand.height = 0; }
+  function weg(name) { leeren(bilder[name]); delete bilder[name]; }
+
   // Einmal am Anfang von jedem Bild
   function anfang(ctx, r, t) {
     var k = ctx.getTransform();
     bild++; g = ctx;
-    if (raum !== r) { raum = r; bilder = {}; }
+    if (raum !== r) { raum = r; Object.keys(bilder).forEach(weg); }
     if (m !== k.a) { m = k.a; massSeit = bild; }
     tx = k.e; ty = k.f;
     dt = Math.abs(t - takt); steht = !dt; takt = t;
     guthaben = Math.min(guthaben, 1) + bedarf * 1.1; bedarf = 0;
     sicht = [-tx / m, -ty / m, (ctx.canvas.width - tx) / m, (ctx.canvas.height - ty) / m];
-    if (bild % 300 === 0) Object.keys(bilder).forEach(function (s) { if (bild - bilder[s].gesehen > 300) delete bilder[s]; });
+    if (bild % 300 === 0) Object.keys(bilder).forEach(function (s) { if (bild - bilder[s].gesehen > 300) weg(s); });
   }
 
   function sichtbar(b) { return b[2] > sicht[0] && b[0] < sicht[2] && b[3] > sicht[1] && b[1] < sicht[3]; }
@@ -48,7 +52,7 @@
   function malen(name, box, abstand, stand, zeichne) {
     if (!sichtbar(box)) return;
     var l = Math.floor(box[0] * m), o = Math.floor(box[1] * m), b = Math.ceil(box[2] * m) - l, h = Math.ceil(box[3] * m) - o;
-    if (!abstand || b * h > GROESSE) { delete bilder[name]; zeichne(g); return; }
+    if (!abstand || b * h > GROESSE) { weg(name); zeichne(g); return; }
     var e = bilder[name] || (bilder[name] = neu(abstand));
     bedarf += Math.min(1, dt / abstand);
     if (faellig(e, box, abstand, stand)) {
@@ -78,6 +82,7 @@
     if (!sichtbar([x - r, y - r, x + r, y + r])) return;
     var e = stempelBilder[name], n = Math.ceil(r * m * FEIN) + 1;
     if (!e || (e.m !== m && bild - massSeit > RUHE)) {
+      leeren(e);
       e = stempelBilder[name] = { leinwand: document.createElement("canvas"), m: m, n: n };
       e.leinwand.width = e.leinwand.height = n * 2;
       var c = e.leinwand.getContext("2d");
