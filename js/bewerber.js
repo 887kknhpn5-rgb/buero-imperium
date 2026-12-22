@@ -20,7 +20,7 @@
   function platzFrei(figuren, abteilung, n) { return !figuren.some(function (f) { return f.daten.abteilung === abteilung && f.daten.platz === n; }); }
 
   // Jeder weitere Schreibtisch kostet mehr.
-  function preis(figuren) { return BI.gebaeude.preis(c().tischPreis + c().tischMehr * Math.max(0, figuren.length - BI.config.mitarbeiter.length)); }
+  function preis(figuren) { return BI.gebaeude.platzpreis(c().tischPreis + c().tischMehr * Math.max(0, figuren.length - BI.config.mitarbeiter.length)); }
 
   // Drei Bewerber mit verschiedenen Stärken. Nach jeder Einstellung kommen neue.
   function liste(saat, figuren, abteilung) {
