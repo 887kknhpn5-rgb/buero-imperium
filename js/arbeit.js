@@ -29,7 +29,7 @@
       }
       f.fall.anteil += dt * BI.stimmung.tempo(f) / abt.sekundenProFall;
       if (f.fall.anteil < 1) return;
-      var wert = f.fall.wert;
+      var wert = Math.round(f.fall.wert * BI.manager.wert(f, "auftrag"));
       f.fall = null;
       fertig(a, i, f, figuren, wert);
     });

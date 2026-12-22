@@ -16,6 +16,8 @@
     var m = von(f.daten.abteilung, BI.etagen.von(f));
     return !m ? 1 : vorteile(m).concat(nachteile(m)).reduce(function (w, e) { return e.art === art ? w * e.wert : w; }, 1);
   }
+  // Der Monatslohn einer Person mit dem, was der Manager hier ausmacht. lohn = statt ihres jetzigen, zum Beispiel nach einer Erhöhung.
+  function teamlohn(f, lohn) { return Math.round((lohn || f.lohn) * wert(f, "teamlohn")); }
   // Ein Teil der Ausstattung zu dem Preis, den der Manager dieser Person aushandelt.
   function angebot(f, teil) {
     var rabatt = wert(f, "ausstattung");
@@ -153,6 +155,6 @@
     });
   }
 
-  BI.manager = { von: von, wert: wert, angebot: angebot, vorteile: vorteile, nachteile: nachteile, typName: typName, fehlen: fehlen, pulte: pulte, unbesetzt: unbesetzt, bewerber: bewerber, stars: stars,
+  BI.manager = { von: von, wert: wert, teamlohn: teamlohn, angebot: angebot, vorteile: vorteile, nachteile: nachteile, typName: typName, fehlen: fehlen, pulte: pulte, unbesetzt: unbesetzt, bewerber: bewerber, stars: stars,
     kann: kann, einstellen: einstellen, entlassen: entlassen, lohnsumme: lohnsumme, faellig: faellig, neuerMonat: neuerMonat, schritt: schritt, stand: kopie, setzen: setzen };
 })();

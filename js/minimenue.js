@@ -48,7 +48,7 @@
     teil("erhoehen").classList.toggle("frage", gefragt);
     setzen("erhoehenTitel", gefragt ? "Sicher? Für immer" : "Lohn erhöhen");
     setzen("erhoehenInfo", BI.chef.voll(f) ? "Maximum erreicht" : lohnOffen ? "erst Löhne zahlen"
-      : gefragt ? "dann " + euro(BI.chef.neuerLohn(f)) : "+" + euro(BI.chef.neuerLohn(f) - f.lohn) + " im Monat");
+      : gefragt ? "dann " + euro(BI.manager.teamlohn(f, BI.chef.neuerLohn(f))) : "+" + euro(BI.manager.teamlohn(f, BI.chef.neuerLohn(f)) - BI.manager.teamlohn(f)) + " im Monat");
   }
 
   function schliessen() { offen = null; fenster.hidden = true; }
@@ -65,7 +65,7 @@
     setzen("aufgabe", abteilung.aufgabe + (offen.fall ? ", " + euro(offen.fall.wert) : ""));
     teil("wartezeile").hidden = abteilung === BI.config.abteilungen[0];
     setzen("wartet", (liegt === 1 ? "1 Fall" : liegt + " Fälle") + (imTeam > liegt ? ", im Team " + imTeam : ""));
-    setzen("lohn", euro(offen.lohn) + " im Monat");
+    setzen("lohn", euro(BI.manager.teamlohn(offen)) + " im Monat");
     setzen("motivation", STIMMUNG[art] + ", Tempo " + Math.round(BI.stimmung.tempo(offen) * 100) + "\u00a0%");
     var grund = BI.stimmung.grund(offen, lohnOffen);
     teil("grundzeile").hidden = !grund;
