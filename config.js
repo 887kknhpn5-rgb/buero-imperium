@@ -75,7 +75,7 @@ BI.config = {
       { id: "schnell",  name: "schnell",   text: "Arbeitet 15 % schneller, kostet aber mehr.", lohn: 1.15, tempo: 1.15 },
       { id: "sparsam",  name: "günstig",   text: "Braucht wenig Lohn, arbeitet 8 % langsamer.", lohn: 0.82, tempo: 0.92 },
       { id: "gelassen", name: "gelassen",  text: "Die Laune sinkt 30 % langsamer.", lohn: 1.04, sinken: 0.7 },
-      { id: "fleissig", name: "fleißig",   text: "Bleibt 15 % länger am Platz und macht weniger Pausen.", lohn: 1.04, sitzen: 1.15 },
+      { id: "fleissig", name: "fleißig",   text: "Bleibt 15 % länger am Platz und macht weniger Pausen.", lohn: 1.02, sitzen: 1.15 },
       { id: "gesellig", name: "gesellig",  text: "Pausen und Gespräche heben die Laune 50 % mehr.", lohn: 1.02, erholung: 1.5 }
     ],
     // Name und passende Frisuren
