@@ -11,7 +11,7 @@
 
   function stufe(f, id) { return platz(f.daten)[id]; }
   function naechste(f, id) {   // null = voll ausgebaut
-    var n = finden(id).stufen[stufe(f, id)];
+    var n = BI.manager.angebot(f, finden(id)).stufen[stufe(f, id)];
     return n ? { name: n.name, wert: n.wert, preis: BI.gebaeude.preis(n.preis) } : null;
   }
   function summe(f, art) {

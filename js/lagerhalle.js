@@ -160,7 +160,7 @@
     BI.config.abteilungen.forEach(function (a) { W.teppich(r.zonen[a.id], a.farbe); });
     if (!unten) gelaender(g, r);
     else if (r.quer) {
-      palette(g, 90, 838, 1); palette(g, 196, 842, 2); stapler(g, 420, 842); palette(g, 640, 840, 3); palette(g, 1010, 840, 2); palette(g, 1116, 838, 1); palette(g, 1440, 840, 3);
+      palette(g, 68, 838, 1); palette(g, 166, 842, 2); stapler(g, 430, 842); palette(g, 640, 840, 3); palette(g, 1010, 840, 2); palette(g, 1116, 838, 1); palette(g, 1440, 840, 3);
     }
   }
 

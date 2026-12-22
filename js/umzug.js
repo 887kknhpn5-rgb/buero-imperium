@@ -69,7 +69,7 @@
     punkt(neues.etagen + " Etagen mit " + BI.gebaeude.plaetze(neues) + " Plätzen statt " + BI.gebaeude.plaetze(alt) + ".");
     if (neues.auftrag && alt.auftrag) punkt("Ein Auftrag bringt " + geldspanne(neues) + " statt " + geldspanne(alt) + ".");
     if (teurer > 1) punkt("Upgrades und neue Schreibtische kosten dort " + teurer.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + "-mal so viel.");
-    punkt("Dein ganzes Team und alles Gekaufte kommt mit.");
+    punkt("Dein ganzes Team, deine Manager und alles Gekaufte kommen mit.");
     teil("geld").textContent = "Danach bleiben " + euro.format(rest) + " auf dem Konto. Löhne in " + (s.tage === 1 ? "1 Tag: " : s.tage + " Tagen: ") + euro.format(s.loehne) +
       (fehlt > 0 ? ". Bis dahin musst du noch " + euro.format(fehlt) + " verdienen!" : ".");
     teil("geld").classList.toggle("rot", fehlt > 0);

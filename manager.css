@@ -1,0 +1,7 @@
+/* Fenster für die Manager, ergänzt .laden und .personal aus style.css */
+#manager [hidden] { display: none; }
+#manager .ladenteil { padding-top: 2px; }
+#manager .plus { color: #7fe0a0; font-weight: 600; }
+#manager .minus { color: #ffab9c; font-weight: 600; }
+#manager .star { box-shadow: inset 0 0 0 3px #ffd75e; }
+#manager-eigener button:not(.frage) { background: #2f5563; color: #fff; }

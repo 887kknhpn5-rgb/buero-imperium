@@ -52,7 +52,7 @@
     hinweis.textContent = zu ? "Erst müssen die offenen Löhne bezahlt sein." : bonusText(f);
     hinweis.classList.toggle("rot", !!zu); hinweis.classList.toggle("gold", !zu && BI.platz.voll(f));
     BI.config.ausstattung.forEach(function (t) {
-      BI.laden.zeileZeigen(zeilen[t.id], t, BI.platz.stufe(f, t.id), BI.platz.kannKaufen(f, t.id, s.arbeit, zu), neu && neu.indexOf(t.id) >= 0);
+      BI.laden.zeileZeigen(zeilen[t.id], BI.manager.angebot(f, t), BI.platz.stufe(f, t.id), BI.platz.kannKaufen(f, t.id, s.arbeit, zu), neu && neu.indexOf(t.id) >= 0);
     });
     alles.hidden = !p;
     if (p) { alles.textContent = (p.teile.length > 1 ? "Alles auf Stufe " + p.stufe : "Letztes Teil auf Stufe " + p.stufe) + ": " + euro.format(p.preis); alles.disabled = !!zu || s.arbeit.geld < p.preis; }
