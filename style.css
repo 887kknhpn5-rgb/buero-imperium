@@ -180,8 +180,9 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .minimenue { padding: 8px 12px; font-size: 14px; }
   .oben canvas { width: 46px; height: 46px; }
   dl { gap: 3px; margin-top: 4px; }
-  .aktionen { gap: 6px; margin-top: 7px; }
-  .aktionen .zurueck { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; }
+  .minimenue { width: 440px; }
+  .aktionen { grid-template-columns: 1fr 1fr 1.4fr; gap: 6px; margin-top: 7px; }
+  .aktionen .zurueck { grid-column: auto; }
 }
 @media (max-width: 379px) {
   .konto { padding: 5px 6px; }
