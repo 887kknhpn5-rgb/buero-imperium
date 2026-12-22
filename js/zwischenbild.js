@@ -1,15 +1,16 @@
 // Zwischenbilder machen das Malen schnell: Möbel, Pflanzen und sitzende Leute werden auf eine eigene kleine Leinwand gemalt
 // und danach nur noch kopiert. Ein Tisch besteht aus rund 80 Formen, die Kopie ist ein einziger Befehl.
-// Was sich bewegt, wird mehrmals pro Sekunde neu gemalt (abstand in Spielsekunden), aber reihum und nie alles im selben Bild.
+// Was sich bewegt, wird mehrmals pro Sekunde neu gemalt (abstand in Spielsekunden), aber reihum und nie alles im selben Bild:
+// Jedes Bild gibt es ein Guthaben, so groß wie der Durchschnitt. Ist es aufgebraucht, kommt der Rest im nächsten Bild dran.
 (function () {
   // So oft wird neu gemalt: FEST = steht still, LANGSAM = Lichter, Blätter und Wolken, FLOTT = Leute (etwa 50-mal pro Sekunde)
-  var FEST = 2, LANGSAM = 0.05, FLOTT = 0.02;
+  var FEST = 2, LANGSAM = 0.07, FLOTT = 0.02;
   var RUHE = 8;            // so viele Bilder nach dem Zoomen wird wieder scharf gemalt
   var FEIN = 2;            // Stempel sind doppelt so fein, weil sie auch zwischen zwei Bildpunkten liegen dürfen
   var PAUSE = 12;          // steht das Spiel, ist jedes Zwischenbild nach so vielen Bildern einmal dran (z. B. nach einem Kauf)
   var GROESSE = 4e6;       // mehr Bildpunkte bekommt kein Zwischenbild, dann wird direkt gemalt
   var bilder = {}, stempelBilder = {}, nummer = 0, bild = 0, raum = null, g = null;
-  var m = 0, tx = 0, ty = 0, massSeit = 0, takt = -1, steht = false, sicht = [0, 0, 0, 0];
+  var m = 0, tx = 0, ty = 0, massSeit = 0, takt = -1, steht = false, dt = 0, bedarf = 0, guthaben = 0, sicht = [0, 0, 0, 0];
 
   // Einmal am Anfang von jedem Bild
   function anfang(ctx, r, t) {
@@ -18,7 +19,8 @@
     if (raum !== r) { raum = r; bilder = {}; }
     if (m !== k.a) { m = k.a; massSeit = bild; }
     tx = k.e; ty = k.f;
-    steht = t === takt; takt = t;
+    dt = Math.abs(t - takt); steht = !dt; takt = t;
+    guthaben = Math.min(guthaben, 1) + bedarf * 1.1; bedarf = 0;
     sicht = [-tx / m, -ty / m, (ctx.canvas.width - tx) / m, (ctx.canvas.height - ty) / m];
     if (bild % 300 === 0) Object.keys(bilder).forEach(function (s) { if (bild - bilder[s].gesehen > 300) delete bilder[s]; });
   }
@@ -34,7 +36,11 @@
   function faellig(e, box, abstand, stand) {
     if (!e.m || e.stand !== stand || box.some(function (v, i) { return v !== e.box[i]; })) return true;
     if (e.m !== m && bild - massSeit > RUHE + e.nr % RUHE) return true;
-    return steht ? bild - e.bild >= PAUSE : Math.abs(takt - e.takt) >= abstand;
+    if (steht) return bild - e.bild >= PAUSE;
+    var alt = Math.abs(takt - e.takt);
+    if (alt < abstand || (guthaben < 1 && alt < abstand * 2)) return false;
+    guthaben--;
+    return true;
   }
 
   // name = eindeutig in diesem Raum, box = [links, oben, rechts, unten] in Büro-Maßen, alles Gemalte muss hineinpassen.
@@ -44,6 +50,7 @@
     var l = Math.floor(box[0] * m), o = Math.floor(box[1] * m), b = Math.ceil(box[2] * m) - l, h = Math.ceil(box[3] * m) - o;
     if (!abstand || b * h > GROESSE) { delete bilder[name]; zeichne(g); return; }
     var e = bilder[name] || (bilder[name] = neu(abstand));
+    bedarf += Math.min(1, dt / abstand);
     if (faellig(e, box, abstand, stand)) {
       var c = e.g;
       if (e.leinwand.width !== b || e.leinwand.height !== h) {
