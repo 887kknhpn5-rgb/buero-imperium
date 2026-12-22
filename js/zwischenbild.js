@@ -3,8 +3,8 @@
 // Was sich bewegt, wird mehrmals pro Sekunde neu gemalt (abstand in Spielsekunden), aber reihum und nie alles im selben Bild:
 // Jedes Bild gibt es ein Guthaben, so groß wie der Durchschnitt. Ist es aufgebraucht, kommt der Rest im nächsten Bild dran.
 (function () {
-  // So oft wird neu gemalt: FEST = steht still, LANGSAM = Lichter, Blätter und Wolken, FLOTT = Leute (etwa 50-mal pro Sekunde)
-  var FEST = 2, LANGSAM = 0.07, FLOTT = 0.02;
+  // So oft wird neu gemalt: FEST = steht still, LANGSAM = Lichter, Blätter und Wolken, FLOTT = Leute (etwa 40-mal pro Sekunde)
+  var FEST = 2, LANGSAM = 0.07, FLOTT = 0.025;
   var RUHE = 8;            // so viele Bilder nach dem Zoomen wird wieder scharf gemalt
   var FEIN = 2;            // Stempel sind doppelt so fein, weil sie auch zwischen zwei Bildpunkten liegen dürfen
   var PAUSE = 12;          // steht das Spiel, ist jedes Zwischenbild nach so vielen Bildern einmal dran (z. B. nach einem Kauf)
