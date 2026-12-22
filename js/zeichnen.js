@@ -179,19 +179,19 @@
     M.schatten(g, 0, 0, 15, 5);
     var i, w = Math.sin(takt * 0.9 + x) * 0.025;
     if (art === "bogenhanf") {
-      for (i = 0; i < 7; i++) blatt((i - 3) * 0.13 + w, 46 + (i * 11) % 17, 5.5, i % 2 ? "#3d7d4c" : "#5a9c58", "#b9cf7a", -20);
+      for (i = 0; i < 7; i++) blatt((i - 3) * 0.13 + w, 46 + (i * 11) % 17, 5.5, i % 2 ? "#3d7d4c" : "#5a9c58", "#b9cf7a");
     } else {
       // Zimmerpalme: hinten dunkle, vorn helle Blätter
       [[-1.25, 36], [1.25, 36], [-0.85, 48], [0.85, 48], [-0.42, 56], [0.42, 56], [0, 60], [-1.05, 30], [1.0, 31], [-0.25, 42], [0.3, 40]].forEach(function (b, n) {
-        blatt(b[0] + w * (1 + n % 3), b[1], 8, n < 7 ? M.mix("#24633f", "#3c8a52", n / 7) : "#5fae62", "#8fce86", -20);
+        blatt(b[0] + w * (1 + n % 3), b[1], 8, n < 7 ? M.mix("#24633f", "#3c8a52", n / 7) : "#5fae62", "#8fce86");
       });
     }
     M.vieleck(g, [[-13, -25], [13, -25], [9.5, 1], [-9.5, 1]], M.verlauf(g, -13, 0, 13, 0, "#fbf8f2", "#cfc6b8"));
     K(g, -14.5, -28, 29, 6, 2, "#f6f2ea"); M.oval(g, 0, -27.5, 12, 2, "#4a3426");
     g.restore();
   }
-  function blatt(winkel, laenge, breite, farbe, ader, unten) {
-    g.save(); g.translate(0, unten - 7); g.rotate(winkel);
+  function blatt(winkel, laenge, breite, farbe, ader) {
+    g.save(); g.translate(0, -27); g.rotate(winkel);
     g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-breite, -laenge * 0.35, -breite * 0.8, -laenge * 0.75, 0, -laenge);
     g.bezierCurveTo(breite * 0.8, -laenge * 0.75, breite, -laenge * 0.35, 0, 0);
     g.fillStyle = farbe; g.fill();
@@ -254,7 +254,7 @@
     M.schrift(g, abt.name, t[0] + 14 + b / 2, z.y - 22, 25, "#ffffff");
   }
 
-  function aufDemTisch(p, abt, f, arbeit, takt) {
+  function aufDemTisch(p, abt, f, takt) {
     var x = p.tisch.x, y = p.tisch.y;
     // Fortschritt vorne am Tisch
     K(g, x - 42, y - 12, 84, 9, 4.5, M.dunkler(abt.farbe, 0.55));
@@ -287,9 +287,7 @@
 
   // Goldener Stern vorne am Tisch: Dieser Platz ist voll ausgebaut.
   function stern(x, y, r) {
-    var p = [];
-    for (var i = 0; i < 10; i++) { var w = i * Math.PI / 5, l = i % 2 ? r * 0.45 : r; p.push([x + Math.sin(w) * l, y - Math.cos(w) * l]); }
-    M.oval(g, x, y, r + 3, r + 3, "#1d3a45"); M.vieleck(g, p, "#ffd75e");
+    M.oval(g, x, y, r + 3, r + 3, "#1d3a45"); M.stern(g, x, y, r, "#ffd75e");
   }
 
   // Jeder Tisch hat rechts vorne einen Stapel. Bei Marketing entstehen die Fälle erst, dort wächst ein Stapel Unterlagen.
@@ -556,7 +554,7 @@
         var f = figuren.filter(function (k) { return k.daten.abteilung === a.id && k.daten.platz === n; })[0];
         if (!f) { freierPlatz(p, a, maus.platz === p); return; }
         dazu(p.y - 1, function () { BI.ausstattung.stuhl(g, p.x, p.y, BI.platz.stufe(f, "stuhl")); });
-        dazu(p.tisch.y, function () { BI.ausstattung.tisch(g, p.tisch.x, p.tisch.y, a.farbe, BI.platz.stufe(f, "tisch"), takt); aufDemTisch(p, a, f, arbeit, takt); });
+        dazu(p.tisch.y, function () { BI.ausstattung.tisch(g, p.tisch.x, p.tisch.y, a.farbe, BI.platz.stufe(f, "tisch"), takt); aufDemTisch(p, a, f, takt); });
       });
       dazu(z.moebel.y, function () { moebel[a.moebel](z.moebel.x, z.moebel.y); });
       if (raum.quer) {

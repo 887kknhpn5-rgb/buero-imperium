@@ -101,5 +101,5 @@
     window.addEventListener("resize", function () { if (fenster.open) { bild.width = 0; malen(fahrt, 0); } });
   }
 
-  BI.umzug = { starten: starten, oeffnen: oeffnen, offen: function () { return fenster.open; } };
+  BI.umzug = { starten: starten, oeffnen: oeffnen };
 })();

@@ -1,21 +1,19 @@
 // Das Fenster vom Laden. Solange es offen ist, steht das Büro still.
 (function () {
   var fenster = document.getElementById("laden"), liste = document.getElementById("angebote");
-  var zeilen = {}, aktion = null, stand = null;
+  var zeilen = {}, aktion = null, neu = BI.werkzeug.neu;
   function prozent(w) { return Math.round(w * 100) + "\u00a0%"; }
   function wirkung(u, wert) {
     var alle = BI.config.upgrades.indexOf(u) >= 0;
     return u.wirkung === "tempo" ? (alle ? "Alle " : "Arbeitet ") + prozent(wert) + " schneller" : "Laune sinkt " + prozent(wert) + " langsamer";
   }
 
-  function neu(typ, klasse, eltern) { var e = document.createElement(typ); if (klasse) e.className = klasse; eltern.appendChild(e); return e; }
-
   // Eine Zeile mit Bild, Stufe, Wirkung und Preis. Auch das Fenster für einzelne Plätze benutzt sie.
   function zeile(eltern, u, kaufen) {
     var z = neu("li", "angebot", eltern), t;
     z.bild = neu("canvas", "", z); z.bild.width = z.bild.height = 168; z.bild.setAttribute("aria-hidden", "true");
     t = neu("div", "", z);
-    neu("h3", "", t).textContent = u.name;
+    neu("h3", "", t, u.name);
     z.stufe = neu("p", "stufe", t);
     t = neu("p", "", t); z.wirkung = neu("span", "", t); z.jetzt = neu("span", "jetzt", t);
     z.knopf = neu("button", "", z); z.knopf.type = "button";
@@ -40,8 +38,7 @@
     aktion = { holen: holen, kaufen: kaufen };
     BI.config.upgrades.forEach(function (u) { zeilen[u.id] = zeile(liste, u, function () { aktion.kaufen(u.id); zeigen(u.id); }); });
     document.getElementById("shop").addEventListener("click", function () { oeffnen(); });
-    document.getElementById("laden-zu").addEventListener("click", function () { fenster.close(); });
-    fenster.addEventListener("click", function (e) { if (e.target === fenster) fenster.close(); });   // daneben geklickt
+    BI.werkzeug.schliessbar(fenster, document.getElementById("laden-zu"));
   }
 
   function oeffnen(id) {
@@ -52,8 +49,7 @@
   }
 
   function zeigen(gekauft) {
-    stand = aktion.holen();
-    var euro = BI.leiste.euro, offen = stand.kasse.offen;
+    var stand = aktion.holen(), euro = BI.leiste.euro, offen = stand.kasse.offen;
     document.getElementById("laden-geld").textContent = euro.format(stand.arbeit.geld);
     var warnung = document.getElementById("laden-lohn");
     warnung.textContent = offen ? "Erst müssen die offenen Löhne bezahlt sein." : "Löhne in " + (stand.tage === 1 ? "1 Tag: " : stand.tage + " Tagen: ") + euro.format(stand.loehne);
@@ -69,17 +65,17 @@
     var etage = -1;
     BI.platzfenster.reihe().forEach(function (f) {
       if (BI.etagen.anzahl() > 1 && BI.etagen.von(f) !== etage) { etage = BI.etagen.von(f); neu("li", "ladenetage", plaetze).textContent = BI.etagen.name(etage); }
-      var abt = BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0], n = BI.platz.erreicht(f), alle = BI.platz.alle();
+      var abt = BI.werkzeug.abteilung(f.daten.abteilung), n = BI.platz.erreicht(f), alle = BI.platz.alle();
       var z = neu("li", "angebot", plaetze), b = neu("canvas", "", z), t = neu("div", "", z), k;
       b.width = b.height = 168; b.setAttribute("aria-hidden", "true");
       BI.person.portraet(b, f.daten, abt.farbe, BI.figuren.stimmung(f));
-      neu("h3", "", t).textContent = f.daten.name + ", " + abt.name;
-      neu("p", "stufe", t).textContent = BI.platz.voll(f) ? "★ Voll ausgebaut" : n + " von " + alle + " Stufen";
+      neu("h3", "", t, f.daten.name + ", " + abt.name);
+      neu("p", "stufe", t, BI.platz.voll(f) ? "★ Voll ausgebaut" : n + " von " + alle + " Stufen");
       neu("span", "", neu("div", "sparbalken", t)).style.transform = "scaleX(" + n / alle + ")";
-      k = neu("button", "", z); k.type = "button"; k.textContent = "Ansehen"; k.setAttribute("aria-label", "Platz von " + f.daten.name + " ansehen");
+      k = neu("button", "", z, "Ansehen"); k.type = "button"; k.setAttribute("aria-label", "Platz von " + f.daten.name + " ansehen");
       k.addEventListener("click", function () { fenster.close(); BI.platzfenster.oeffnen(f); });
     });
   }
 
-  BI.laden = { starten: starten, oeffnen: oeffnen, zeile: zeile, zeileZeigen: zeileZeigen, offen: function () { return fenster.open; } };
+  BI.laden = { starten: starten, oeffnen: oeffnen, zeile: zeile, zeileZeigen: zeileZeigen };
 })();

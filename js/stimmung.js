@@ -15,8 +15,8 @@
       var rate = c().wandelProTag * (f.gestresst ? c().stressTempo : 1), ziel = grundwert(f);
       if (ziel < f.zufriedenheit) rate *= Math.max(0.1, 1 - BI.upgrades.summe("laune") - BI.platz.summe(f, "laune")) * BI.bewerber.wert(f, "sinken") * BI.manager.wert(f, "sinken");   // Upgrades bremsen nur das Sinken
       f.zufriedenheit += (ziel - f.zufriedenheit) * (1 - Math.exp(-tage * rate));
-      f.erholtZeit = (f.erholtZeit === undefined ? 9 : f.erholtZeit) + dt;
-      f.wechselZeit = BI.figuren.stimmung(f) === vorher ? (f.wechselZeit || 0) + dt : 0;
+      f.erholtZeit = f.erholtZeit + dt;
+      f.wechselZeit = BI.figuren.stimmung(f) === vorher ? f.wechselZeit + dt : 0;
     });
     return neu;
   }

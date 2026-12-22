@@ -73,13 +73,12 @@
         test: "Testadresse: Hier wird nichts gespeichert.", fehler: "Dein Browser erlaubt kein Speichern. Beim Schließen ist der Spielstand weg." }[BI.speichern.zustand()];
       fenster.showModal();
     });
-    document.getElementById("menue-zu").addEventListener("click", function () { fenster.close(); });
-    fenster.addEventListener("click", function (e) { if (e.target === fenster) fenster.close(); });
+    BI.werkzeug.schliessbar(fenster, document.getElementById("menue-zu"));
     neu.addEventListener("click", function () {
       if (!sicher) { fragen(true); return; }
       BI.speichern.neuesSpiel(); location.reload();
     });
   }
 
-  BI.einstellungen = { starten: starten, dichte: dichte, hintergrund: hintergrund, dran: dran, offen: function () { return fenster.open; } };
+  BI.einstellungen = { starten: starten, dichte: dichte, hintergrund: hintergrund, dran: dran };
 })();

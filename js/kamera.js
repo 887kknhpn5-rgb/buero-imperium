@@ -15,6 +15,7 @@
     if (neu) {
       k.zoom = b < 560 ? BI.config.ansicht.startZoomHandy : BI.config.ansicht.startZoom;
       k.x = raum.start.x; k.y = raum.start.y;
+      if (raum.start.oben) k.y = Math.min(k.y, raum.start.oben + h / 2 / mass(k));
     }
     begrenzen(k);
   }

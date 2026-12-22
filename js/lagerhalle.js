@@ -3,7 +3,7 @@
 // Was ein Eintrag nicht mitbringt, wird wie im Büro gemalt.
 (function () {
   var M = BI.malen, K = M.kasten;
-  var STAHL = "#46606c", GELB = "#f0b429", ORANGE = "#e08a35";
+  var STAHL = "#46606c", GELB = "#f0b429";
 
   // ---------- Boden ----------
   function beton(g, x, y, b, h) {

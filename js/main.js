@@ -225,7 +225,7 @@
     vorher = jetzt;
     if (raum) {
       kamera.verdecktZiel = gewaehlt && kamera.b < 560 ? document.getElementById("minimenue").offsetHeight + 10 : 0;
-      var spiel = kasse.ende || BI.laden.offen() || BI.personal.offen() || BI.managerfenster.offen() || BI.weg.offen() || BI.umzug.offen() || BI.platzfenster.offen() || BI.einstellungen.offen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
+      var spiel = kasse.ende || BI.werkzeug.fensterOffen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
       if (spiel) {
         var vorhin = arbeit.geld;
@@ -276,23 +276,23 @@
     }
   }
 
-  BI.laden.starten(function () {
-    return { figuren: figuren, arbeit: arbeit, kasse: kasse, loehne: BI.kasse.lohnsumme(figuren), tage: BI.kasse.tageBisZahltag(zeit) };
-  }, function (id) {
+  function holen() { return spiel; }
+  function mitLohn() { return { figuren: figuren, arbeit: arbeit, kasse: kasse, loehne: BI.kasse.lohnsumme(figuren), tage: BI.kasse.tageBisZahltag(zeit) }; }
+  BI.laden.starten(mitLohn, function (id) {
     if (BI.upgrades.kaufen(id, arbeit, kasse.offen)) melden("Neu im Büro: " + BI.upgrades.finden(id).name + ".");
     speichern();
   });
-  BI.personal.starten(function () { return { figuren: figuren, arbeit: arbeit, kasse: kasse, saat: spiel.saat }; }, function (b, platz) {
+  BI.personal.starten(holen, function (b, platz) {
     var f = BI.bewerber.einstellen(figuren, arbeit, kasse, zeit, b, platz);
     if (!f) return;
     tasten(); speichern();
     melden(b.name + " fängt heute an. Der erste Lohn gilt nur für die Tage bis zum Zahltag.", 6000);
   });
-  BI.managerfenster.starten(function () { return { figuren: figuren, arbeit: arbeit, kasse: kasse, zeit: zeit, saat: spiel.saat }; }, function (text) { speichern(); melden(text, 6000); });
-  BI.platzfenster.starten(function () { return { figuren: figuren, arbeit: arbeit, kasse: kasse }; }, speichern);
-  BI.weg.starten(function () { return { figuren: figuren, arbeit: arbeit, kasse: kasse }; });
+  BI.managerfenster.starten(holen, function (text) { speichern(); melden(text, 6000); });
+  BI.platzfenster.starten(holen, speichern);
+  BI.weg.starten(holen);
   BI.umzug.starten({
-    holen: function () { return { figuren: figuren, arbeit: arbeit, kasse: kasse, loehne: BI.kasse.lohnsumme(figuren), tage: BI.kasse.tageBisZahltag(zeit) }; },
+    holen: mitLohn,
     umziehen: function () {
       if (!BI.gebaeude.umziehen(arbeit, figuren, kasse.offen)) return false;
       einziehen(); speichern();
