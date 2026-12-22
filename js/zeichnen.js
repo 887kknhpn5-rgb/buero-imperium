@@ -542,6 +542,7 @@
     raum.fenster.forEach(function (x) { if (!eigen.fensterDa || eigen.fensterDa(raum, x)) fenster(x, takt); });
     uhr(raum.uhr, takt);
     if (eigen.tuer) eigen.tuer(g, raum, zustand.tuerOffen); else tuer(raum, zustand.tuerOffen);
+    if (eigen.bewegt) eigen.bewegt(g, raum, takt);
 
     function dazu(y, malen) { liste.push({ y: y, malen: malen }); }
     var figuren = zustand.figuren, maus = zustand.unterMaus || {};
