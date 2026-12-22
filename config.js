@@ -38,6 +38,7 @@ BI.config = {
   arbeit: {
     wartetAmAnfang: 1,    // so viele Fälle liegen zu Beginn schon bei Sales und Finance
     stauAb: 5,            // ab so vielen Fällen auf einem Tisch wird die Anzeige rot, und die Person hat Stress
+    ausgleichAlle: 0.4,   // Sekunden, bis der nächste Fall von einem vollen Tisch zu einem leereren wandert
     flugDauer: 1.2,       // Sekunden, bis ein Fall beim nächsten Tisch ankommt
     geldDauer: 2          // Sekunden, das "+850 €" zu sehen ist
   },
