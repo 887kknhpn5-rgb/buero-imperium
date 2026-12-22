@@ -380,14 +380,18 @@
   };
 
   // ---------- Fälle, die zum nächsten Tisch fliegen, und das Geld ----------
-  // Der Tisch zu einem Platz, undefined = er steht auf einer anderen Etage. Fälle dorthin fliegen zum Aufzug.
+  // Der Tisch zu einem Platz, undefined = er steht auf einer anderen Etage.
   function tischHier(abteilung, platz) { var p = raumJetzt.zonen[abteilung].plaetze[platz]; return p && p.tisch; }
-  function aufzug() { return { x: raumJetzt.aufzug.x, y: raumJetzt.aufzug.y - 10 }; }
 
   function flug(w, lupe, figuren) {
     var von = tischHier(w.von.abteilung, w.von.platz), nach = w.nach && tischHier(w.nach, w.ziel.daten.platz);
-    if (!von && !nach) return;   // passiert ganz auf einer anderen Etage
-    var a = von || aufzug(), ax = a.x, ay = a.y - 44, gr = Math.min(1.7, lupe * 1.15);
+    var gr = Math.min(1.7, lupe * 1.15);
+    if (w.nach && BI.rohrpost.etagen(w.von, w.ziel.daten)) {
+      BI.rohrpost.flug(g, raumJetzt, w, gr, von && { x: von.x, y: von.y - 44 }, nach && { x: nach.x + STAPEL_X, y: nach.y - 34 }, bogen);
+      return;
+    }
+    if (!von) return;   // passiert auf einer anderen Etage
+    var ax = von.x, ay = von.y - 44;
     if (!w.nach) {
       var t = w.zeit / BI.config.arbeit.geldDauer, lohn = w.betrag < 0, text = (lohn ? "−" : "+") + Math.abs(w.betrag).toLocaleString("de-DE") + " €";
       if (lohn) {   // über der Person, die ihn bekommt
@@ -403,10 +407,13 @@
       g.restore();
       return;
     }
-    var p = nach || { x: aufzug().x - STAPEL_X, y: aufzug().y + 34 }, s = Math.min(1, w.zeit / BI.config.arbeit.flugDauer);
-    s = s * s * (3 - 2 * s);
-    var x = ax + (p.x + STAPEL_X - ax) * s, y = ay + (p.y - 34 - ay) * s - Math.sin(s * Math.PI) * 90;
-    g.save(); g.translate(x, y); g.rotate(Math.sin(s * Math.PI) * 0.18); g.scale(gr, gr);
+    bogen({ x: ax, y: ay }, { x: nach.x + STAPEL_X, y: nach.y - 34 }, w.zeit / w.dauer, gr, w);
+  }
+
+  // Ein Fall fliegt im Bogen von a nach b, s = 0 bis 1.
+  function bogen(a, b, s, gr, w) {
+    s = Math.min(1, s); s = s * s * (3 - 2 * s);
+    g.save(); g.translate(a.x + (b.x - a.x) * s, a.y + (b.y - a.y) * s - Math.sin(s * Math.PI) * 90); g.rotate(Math.sin(s * Math.PI) * 0.18); g.scale(gr, gr);
     var dick = BI.arbeit.gross(w.wert);
     if (dick) { M.oval(g, 0, 0, 34, 34, "rgba(255,216,77,.35)"); K(g, -20, -24, 40, 46, 5, "#ffc928"); }
     else K(g, -15, -17, 32, 38, 3, "rgba(20,30,40,.25)");
@@ -501,6 +508,7 @@
     g = fest.getContext("2d"); g.scale(mass, mass);
     if (look(raum).fest) look(raum).fest(g, raum, { dielen: dielen, kacheln: kacheln, teppich: teppich, kueche: kueche, chefbuero: chefbuero, sofa: sofa, regal: regal, bild: bild });
     else bueroMalen(raum);
+    BI.rohrpost.fest(g, raum);
     festRaum = raum; festMass = mass;
     return fest;
   }

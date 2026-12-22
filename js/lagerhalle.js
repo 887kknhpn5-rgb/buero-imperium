@@ -100,14 +100,14 @@
     K(g, x + b / 2 - 46, 58, 92, 34, 3, "#fff6e6"); M.schrift(g, "TOR 1", x + b / 2, 76, 22, "#8a4a12");
     warnstreifen(g, x, w - 9, b, 9);
   }
-  function fahrstuhl(g, x, w, offen, zahl) {
+  function fahrstuhl(g, x, w, offen, zahl, schmal) {
     K(g, x - 34, w - 108, 68, 108, 2, STAHL);
     g.fillStyle = "#fff0c4"; g.fillRect(x - 27, w - 100, 54, 100); g.fillStyle = "#c9a869"; g.fillRect(x - 27, w - 10, 54, 10);
     var b = 27 * (1 - 0.85 * offen);
     [[x - 27, 1], [x + 27 - b, -1]].forEach(function (t) { g.fillStyle = M.verlauf(g, t[0], 0, t[0] + b, 0, "#d3dde1", "#a3b3ba"); g.fillRect(t[0], w - 100, b, 100); });
     if (offen < 0.05) { g.fillStyle = "#6d808a"; g.fillRect(x - 1, w - 100, 2, 100); }
     K(g, x - 17, w - 125, 34, 15, 3, "#1d282d"); M.schrift(g, "▲ " + zahl, x, w - 117, 11, "#ffd75e");
-    K(g, x + 38, w - 60, 7, 14, 2, "#dfe6e8"); M.oval(g, x + 41.5, w - 53, 2, 2, "#5fcf6b");
+    if (!schmal) { K(g, x + 38, w - 60, 7, 14, 2, "#dfe6e8"); M.oval(g, x + 41.5, w - 53, 2, 2, "#5fcf6b"); }   // am Handy hängt dort die Rohrpost
   }
 
   // Oben gibt es statt des Chefbüros einen Besprechungsraum.
@@ -167,7 +167,7 @@
   // Die Tür: unten ein kleines Rolltor, das hochfährt, oben der Aufzug.
   function tuer(g, r, offen) {
     var x = r.tuer.x, w = r.wand;
-    if (r.etage) { fahrstuhl(g, x, w, offen, r.etage + 1); return; }
+    if (r.etage) { fahrstuhl(g, x, w, offen, r.etage + 1, !r.quer); return; }
     K(g, x - 36, w - 112, 72, 112, 2, STAHL);
     g.fillStyle = M.verlauf(g, 0, w - 100, 0, w, "#d8effa", "#a9cf9a"); g.fillRect(x - 29, w - 100, 58, 100);   // draußen
     g.fillStyle = "#8f9a9e"; g.fillRect(x - 29, w - 14, 58, 14);
