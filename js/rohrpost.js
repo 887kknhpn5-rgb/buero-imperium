@@ -40,7 +40,10 @@
     var s = t / rohrzeit, a = etage(w.von), b = etage(w.ziel.daten);
     s = s * s * (3 - 2 * s);
     var hoehe = a + (b - a) * s - r.etage;   // 0 = an der Station, 0,5 = an der Decke, -0,5 = am Boden
-    if (Math.abs(hoehe) < 0.5) kapsel(g, station.x, hoehe > 0 ? r.rohr.y * (1 - 2 * hoehe) : r.rohr.y - 2 * hoehe * (r.wand - r.rohr.y), BI.arbeit.gross(w.wert));
+    if (Math.abs(hoehe) >= 0.5) return;   // gerade auf einer anderen Etage
+    g.save(); g.beginPath(); g.rect(station.x - 20, 0, 40, r.wand); g.clip();   // verschwindet in Decke und Boden
+    kapsel(g, station.x, hoehe > 0 ? r.rohr.y * (1 - 2 * hoehe) : r.rohr.y - 2 * hoehe * (r.wand - r.rohr.y), BI.arbeit.gross(w.wert));
+    g.restore();
   }
   function kapsel(g, x, y, gross) {
     M.kasten(g, x - 8, y - 14, 16, 28, 7, gross ? "#e0a02a" : "#d9583b");

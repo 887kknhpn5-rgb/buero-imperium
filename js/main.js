@@ -235,7 +235,7 @@
         BI.chef.schritt(figuren, spiel);
         BI.manager.schritt(spiel);
         var gestresst = BI.stimmung.schritt(figuren, spiel);
-        if (gestresst) melden(gestresst.daten.name + BI.etagen.zusatz(gestresst) + (BI.etagen.anzahl() > 1 ? "," : "") + " ist gestresst: " + gestresst.stapel.length + " Fälle liegen auf dem Tisch.", 6000);
+        if (gestresst) melden(gestresst.daten.name + BI.etagen.zusatz(gestresst) + (BI.etagen.anzahl() > 1 ? "," : "") + " ist gestresst: " + BI.arbeit.aufTisch(gestresst).length + " Fälle liegen auf dem Tisch.", 6000);
         if (BI.kasse.nachzahlen(kasse, arbeit, figuren)) melden("Geschafft! Die offenen Löhne sind bezahlt.", 6000);
         if (BI.zeit.schritt(zeit, spiel)) tagVorbei();
       }

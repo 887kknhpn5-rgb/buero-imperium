@@ -60,10 +60,11 @@
     var art = BI.figuren.stimmung(offen), wert = Math.round(offen.zufriedenheit);
     setzen("status", offen.spruch ? "„" + offen.spruch.text + "“" : BI.figuren.text(offen));
     var abteilung = BI.config.abteilungen.filter(function (a) { return a.id === offen.daten.abteilung; })[0];
-    var wartet = offen.stapel.length, imTeam = BI.arbeit.gesamt(figuren, abteilung.id);
+    var liegt = BI.arbeit.aufTisch(offen).length;
+    var imTeam = figuren.reduce(function (s, f) { return f.daten.abteilung === abteilung.id ? s + BI.arbeit.aufTisch(f).length : s; }, 0);
     setzen("aufgabe", abteilung.aufgabe + (offen.fall ? ", " + euro.format(offen.fall.wert) : ""));
     teil("wartezeile").hidden = abteilung === BI.config.abteilungen[0];
-    setzen("wartet", (wartet === 1 ? "1 Fall" : wartet + " Fälle") + (imTeam > wartet ? ", im Team " + imTeam : ""));
+    setzen("wartet", (liegt === 1 ? "1 Fall" : liegt + " Fälle") + (imTeam > liegt ? ", im Team " + imTeam : ""));
     setzen("lohn", euro.format(offen.lohn) + " im Monat");
     setzen("motivation", STIMMUNG[art] + ", Tempo " + Math.round(BI.stimmung.tempo(offen) * 100) + "\u00a0%");
     var grund = BI.stimmung.grund(offen, lohnOffen);

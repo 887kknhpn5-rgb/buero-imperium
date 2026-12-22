@@ -5,7 +5,7 @@
   // Jeder hat seinen eigenen Stapel: f.stapel ist die Liste mit dem Wert jedes wartenden Falls in Euro. Marketing nicht, dort entstehen die Fälle.
   function erstellen(figuren) {
     figuren.forEach(function (f) { f.stapel = nummer(f.daten.abteilung) ? neueFaelle(BI.config.arbeit.wartetAmAnfang) : []; });
-    return { geld: BI.config.geld.start, fluege: [], erledigt: 0 };
+    return { geld: BI.config.geld.start, fluege: [], erledigt: 0, ausgleich: 0 };
   }
 
   function nummer(id) { for (var i = 0; i < kette.length; i++) if (kette[i].id === id) return i; }
@@ -33,6 +33,8 @@
       f.fall = null;
       fertig(a, i, f, figuren, wert);
     });
+    a.ausgleich += dt;
+    if (a.ausgleich >= BI.config.arbeit.ausgleichAlle) { a.ausgleich = 0; kette.slice(1).forEach(function (abt) { ausgleichen(a, team(figuren, abt.id)); }); }
     a.fluege.forEach(function (w) {
       w.zeit += dt;
       if (w.nach && w.zeit >= w.dauer) { w.ziel.stapel.push(w.wert); w.fertig = true; }
@@ -43,6 +45,8 @@
 
   function team(figuren, id) { return figuren.filter(function (f) { return f.daten.abteilung === id; }); }
   function gesamt(figuren, id) { return team(figuren, id).reduce(function (s, f) { return s + f.stapel.length; }, 0); }
+  // Alles, was auf dem Tisch liegt: der Fall, an dem gerade gearbeitet wird, und die wartenden.
+  function aufTisch(f) { return f.fall ? [f.fall.wert].concat(f.stapel) : f.stapel; }
   function unterwegs(a, f) { return a.fluege.filter(function (w) { return w.ziel === f; }).length; }
 
   // Ein neuer Fall geht an den Platz mit dem kleinsten Stapel. Bei Gleichstand entscheidet der Zufall.
@@ -61,8 +65,24 @@
       return k !== f && (k.stapel.length > 1 || k.stapel.length && (k.fall || k.zustand !== "arbeitet"));   // den einzigen Fall behält, wer gleich selbst anfängt
     }).filter(function (k) { return !fern(k) || k.stapel.length >= BI.config.arbeit.rohrpost.lohntAb; })
       .sort(function (x, y) { return fern(x) - fern(y) || y.stapel.length - x.stapel.length; })[0];
-    if (!k) return;
+    if (k) abgeben(a, k, f);
+  }
+  function abgeben(a, k, f) {
     a.fluege.push({ wert: k.stapel.shift(), von: k.daten, nach: f.daten.abteilung, ziel: f, art: kette[nummer(f.daten.abteilung) - 1].ergebnis, betrag: 0, zeit: 0, dauer: BI.rohrpost.dauer(k.daten, f.daten) });
+  }
+
+  // Liegt bei jemandem deutlich mehr als bei anderen, wandern Fälle zum kleinsten Stapel. So bekommen auch Neue sofort ihren Anteil.
+  // Erst auf jeder Etage für sich, zwischen den Etagen nur bei einem größeren Unterschied.
+  function ausgleichen(a, leute) {
+    var etagen = {};
+    leute.forEach(function (f) { var e = BI.etagen.von(f); (etagen[e] = etagen[e] || []).push(f); });
+    Object.keys(etagen).forEach(function (e) { angleichen(a, etagen[e], 1); });
+    if (Object.keys(etagen).length > 1) angleichen(a, leute, BI.config.arbeit.rohrpost.lohntAb);
+  }
+  function angleichen(a, leute, erlaubt) {
+    function last(f) { return f.stapel.length + unterwegs(a, f); }
+    var sortiert = leute.slice().sort(function (x, y) { return last(x) - last(y); }), wenig = sortiert[0], viel = sortiert[sortiert.length - 1];
+    if (viel.stapel.length && last(viel) - last(wenig) > erlaubt) abgeben(a, viel, wenig);
   }
 
   // Weiter an die nächste Abteilung. Nach der letzten kommt das Geld.
@@ -76,5 +96,5 @@
 
   function stau(f) { return f.stapel.length >= BI.config.arbeit.stauAb; }
 
-  BI.arbeit = { erstellen: erstellen, schritt: schritt, stau: stau, gesamt: gesamt, neueFaelle: neueFaelle, gross: gross };
+  BI.arbeit = { erstellen: erstellen, schritt: schritt, stau: stau, gesamt: gesamt, aufTisch: aufTisch, neueFaelle: neueFaelle, gross: gross };
 })();

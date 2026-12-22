@@ -38,13 +38,14 @@ BI.config = {
   arbeit: {
     wartetAmAnfang: 1,    // so viele Fälle liegen zu Beginn schon bei Sales und Finance
     stauAb: 5,            // ab so vielen Fällen auf einem Tisch wird die Anzeige rot, und die Person hat Stress
+    ausgleichAlle: 0.4,   // Sekunden, bis der nächste Fall von einem vollen Tisch zu einem leereren wandert
     flugDauer: 1.2,       // Sekunden, bis ein Fall beim nächsten Tisch ankommt
     // Rohrpost: bringt Fälle auf eine andere Etage. Zuerst wird aber immer auf der eigenen Etage verteilt.
     rohrpost: {
       weg: 0.9,           // Sekunden vom Tisch zum Rohr und vom Rohr zum Tisch
-      start: 0.5,         // Sekunden im Rohr, dazu kommt für jede Etage:
+      start: 1.1,         // Sekunden im Rohr, dazu kommt für jede Etage:
       proEtage: 0.7,
-      lohntAb: 2          // so viele Fälle muss ein Tisch auf einer anderen Etage leerer sein, damit sich das Rohr lohnt
+      lohntAb: 1          // ab so vielen Fällen Unterschied lohnt sich das Rohr. Höher = mehr bleibt auf der eigenen Etage
     },
     geldDauer: 2          // Sekunden, das "+850 €" zu sehen ist
   },
