@@ -21,7 +21,10 @@
     r.quer = quer; r.etage = etage || 0; r.look = BI.gebaeude.jetzt().look || "";
     r.aufzug = quer && !r.etage && r.look ? { x: 1041, y: WAND } : r.tuer;
     r.rohr = quer ? { x: 828, y: 88 } : { x: 363, y: 84 };   // Station der Rohrpost (siehe rohrpost.js)
-    if (BI.gebaeude.jetzt().etagen > 1) r.start.oben = r.rohr.y - 34;   // beim Start soll die ganze Station im Bild sein
+    if (BI.gebaeude.jetzt().etagen > 1) {
+      r.start.oben = r.rohr.y - 34;   // beim Start soll die ganze Station im Bild sein
+      if (!quer) r.drucker = { x: 396, y: WAND + 64 };   // steht weiter vorne, damit das Rohr frei bleibt
+    }
     r.wand = WAND;
     // Plätze für Geräte aus dem Laden: auf der Küchenzeile und links an der Wand.
     r.kaffee = { x: quer ? 322 : 136, y: WAND - 25 };
