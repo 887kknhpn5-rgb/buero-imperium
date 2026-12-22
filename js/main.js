@@ -65,7 +65,7 @@
     gewaehlt = f;
     // Am Handy begleitet die Ansicht die Person, damit das Minimenü sie nicht verdeckt.
     kamera.folgt = f && kamera.b < 560 ? f : null;
-    if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); BI.minimenue.zeigen(arbeit, kasse.offen); } else BI.minimenue.schliessen();
+    if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); BI.minimenue.zeigen(arbeit, kasse.offen, zeit); } else BI.minimenue.schliessen();
   }
 
   // ---------- Zahltag ----------
@@ -180,6 +180,7 @@
     var dt = Math.min((jetzt - vorher) / 1000, 0.1);   // nach einem Tab-Wechsel nicht springen
     vorher = jetzt;
     if (raum) {
+      kamera.verdecktZiel = gewaehlt && kamera.b < 560 ? document.getElementById("minimenue").offsetHeight + 10 : 0;
       var spiel = kasse.ende ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
       if (spiel) {
@@ -187,6 +188,7 @@
         BI.arbeit.schritt(arbeit, figuren, spiel);
         kasse.einnahmen += arbeit.geld - vorhin;
         BI.figuren.schritt(figuren, raum, spiel);
+        BI.chef.schritt(figuren, spiel);
         var gestresst = BI.stimmung.schritt(figuren, arbeit, spiel);
         if (gestresst) melden(gestresst.daten.name + " ist gestresst: " + arbeit.wartet[gestresst.daten.abteilung] + " Fälle warten.", 6000);
         if (BI.kasse.nachzahlen(kasse, arbeit, figuren)) melden("Geschafft! Die offenen Löhne sind bezahlt.", 6000);
@@ -210,14 +212,18 @@
       if (gewaehlt) {
         var mm = BI.kamera.mass(kamera), mitte = gewaehlt.y - (BI.figuren.sitzt(gewaehlt) ? 25 : 55);
         // Steht Besuch daneben, rückt das Fenster weiter weg.
-        var luft = gewaehlt.gespraech ? 112 : gewaehlt.zustand === "arbeitet" ? 66 : 34;
-        BI.minimenue.zeigen(arbeit, kasse.offen);
+        var luft = gewaehlt.gespraech || gewaehlt.spruch ? 112 : gewaehlt.zustand === "arbeitet" ? 66 : 34;
+        BI.minimenue.zeigen(arbeit, kasse.offen, zeit);
         BI.minimenue.platzieren((gewaehlt.x - e.x) * mm, (mitte - e.y) * mm, luft * mm, kamera.b, kamera.h);
       }
     }
     requestAnimationFrame(schleife);
   }
 
+  BI.minimenue.starten({
+    reden: function (f) { BI.chef.reden(f, zeit); },
+    erhoehen: function (f) { BI.chef.erhoehen(f, kasse.offen); }
+  });
   BI.leiste.starten(zeit);
   anpassen();
   window.addEventListener("resize", anpassen);

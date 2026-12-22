@@ -3,7 +3,7 @@
   function c() { return BI.config.zufriedenheit; }
 
   // Der Wert, bei dem sich die Zufriedenheit auf Dauer einpendelt.
-  function grundwert(f) { return c().grundwert - (f.gestresst ? c().stressAbzug : 0); }
+  function grundwert(f) { return c().grundwert + f.erhoehungen * BI.config.chef.erhoehung.grundwert - (f.gestresst ? c().stressAbzug : 0); }
 
   // Gibt zurück, wer gerade neu in Stress geraten ist (sonst null).
   function schritt(figuren, arbeit, dt) {
@@ -24,19 +24,19 @@
     var wert = c().erholung[wodurch];
     if (!wert) return;
     aendern(f, wert * (f.gestresst ? c().stressErholung : 1));
-    f.erholtZeit = 0;   // für das kleine grüne Plus
+    f.erholtZeit = 0; f.plusGross = false;   // für das kleine grüne Plus
   }
 
   function aendern(f, wert) { f.zufriedenheit = Math.max(0, Math.min(100, f.zufriedenheit + wert)); }
 
-  // 1 = volles Tempo. Der kleinste Wert ist die Untergrenze, langsamer wird niemand.
-  function tempo(f) { return c().tempo[BI.figuren.stimmung(f)]; }
+  // 1 = volles Tempo, je nach Smiley weniger. Jede Lohnerhöhung macht dauerhaft schneller.
+  function tempo(f) { return c().tempo[BI.figuren.stimmung(f)] * (1 + f.erhoehungen * BI.config.chef.erhoehung.leistung); }
 
   // Kurze Erklärung für das Minimenü. Leer, wenn alles gut ist.
   function grund(f, lohnOffen) {
     if (lohnOffen) return "Lohn kommt zu spät";
     if (f.gestresst) return "Stress, zu viele Fälle";
-    return BI.figuren.stimmung(f) === "gut" ? "" : "Wünscht sich mehr Lohn";
+    return BI.figuren.stimmung(f) === "gut" ? "" : BI.chef.voll(f) ? "Möchte mal reden" : "Wünscht sich mehr Lohn";
   }
 
   BI.stimmung = { schritt: schritt, erholen: erholen, aendern: aendern, tempo: tempo, grund: grund };

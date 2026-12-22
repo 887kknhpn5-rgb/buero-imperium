@@ -560,9 +560,11 @@
       var sy = kopfY(f) - hoch + Math.sin(f.takt * 2) * 1.5;
       BI.person.smiley(g, f.x, sy, (betont(f) ? 17 : 13) + pop, BI.figuren.stimmung(f));
       if (f.erholtZeit < 1.6) {   // gute Pause gehabt: grünes Plus steigt auf
-        var et = f.erholtZeit / 1.6, ex = f.x + 24, ey = sy - 4 - et * 24;
+        var et = f.erholtZeit / 1.6, r = f.plusGross ? 10 : 6, ex = f.x + 20 + r, ey = sy - 4 - et * 24;
         g.save(); g.globalAlpha = Math.min(1, (1 - et) * 2.5);
-        M.linie(g, [[ex - 6, ey], [ex + 6, ey]], 8, "#ffffff"); M.linie(g, [[ex, ey - 6], [ex, ey + 6]], 8, "#ffffff"); M.linie(g, [[ex - 6, ey], [ex + 6, ey]], 4.5, "#2fa84a"); M.linie(g, [[ex, ey - 6], [ex, ey + 6]], 4.5, "#2fa84a");
+        [[r + 2, "#ffffff"], [r * 0.75, "#2fa84a"]].forEach(function (s) {
+          M.linie(g, [[ex - r, ey], [ex + r, ey]], s[0], s[1]); M.linie(g, [[ex, ey - r], [ex, ey + r]], s[0], s[1]);
+        });
         g.restore();
       }
       if (f.gestresst) stress(f.x, sy, f.takt);

@@ -8,7 +8,7 @@
     return BI.config.mitarbeiter.map(function (m, i) {
       return {
         daten: m,
-        lohn: m.lohn,
+        lohn: m.lohn, erhoehungen: 0,
         zufriedenheit: BI.config.zufriedenheit.start,
         zustand: "draussen",   // draussen | laeuft | arbeitet | pause | besuch
         ort: "tuer", ziel: null,
@@ -21,6 +21,9 @@
         gast: null,            // wer gerade zu Besuch kommt oder da ist
         gespraech: null,       // { saetze, nummer, zeit, besuch, gastgeber }
         gestresst: false,      // zu viele Fälle warten (siehe stimmung.js)
+        gespraechWoche: 0,     // in welcher Woche du zuletzt mit der Person geredet hast (siehe chef.js)
+        verfliegt: 0,          // Laune vom Gespräch, die wieder verschwindet
+        spruch: null,          // Antwort an dich: { text, zeit }
         schaut: 0,             // Kopf zur Seite: -1 links, 1 rechts
         takt: i * 1.7,         // für Beine, Arme und Blinzeln
         x: 0, y: 0, ansicht: "vorn", blick: 1
@@ -107,9 +110,10 @@
 
   function spricht(f) {
     var g = f.gespraech;
-    return !!g && (g.nummer % 2 ? g.gastgeber : g.besuch) === f;
+    if (!g) return !!f.spruch;
+    return (g.nummer % 2 ? g.gastgeber : g.besuch) === f;
   }
-  function satz(f) { return f.gespraech.saetze[f.gespraech.nummer]; }
+  function satz(f) { return f.gespraech ? f.gespraech.saetze[f.gespraech.nummer] : f.spruch.text; }
 
   // ---------- Gesten am Tisch ----------
   function gesten(f, dt) {

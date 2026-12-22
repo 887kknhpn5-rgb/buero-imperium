@@ -15,7 +15,7 @@ BI.config = {
 
   geld: {
     start: 5000,
-    proVertrag: 480,      // kommt, sobald Finance einen Vertrag abgerechnet hat
+    proVertrag: 520,      // kommt, sobald Finance einen Vertrag abgerechnet hat
     ziel: 10000           // so viel muss am Zahltag übrig sein, nachdem alle Löhne bezahlt sind
   },
 
@@ -23,7 +23,7 @@ BI.config = {
     wartetAmAnfang: 1,    // so viele Fälle liegen zu Beginn schon bei Sales und Finance
     stauAb: 6,            // ab so vielen wartenden Fällen wird die Anzeige rot
     flugDauer: 1.2,       // Sekunden, bis ein Fall beim nächsten Tisch ankommt
-    geldDauer: 2          // Sekunden, die "+480 €" zu sehen ist
+    geldDauer: 2          // Sekunden, die "+520 €" zu sehen ist
   },
 
   // Plätze pro Abteilung. Besetzt ist, wer unten einen "platz" hat (0 = erster Tisch).
@@ -58,6 +58,30 @@ BI.config = {
     stressEndeBei: 4,     // erst bei so wenigen wartenden Fällen ist der Stress wieder vorbei
     lohnZuSpaet: 25,      // so viel verlieren alle sofort, wenn am Zahltag das Geld fehlt
     tempo: { gut: 1, mittel: 0.8, schlecht: 0.6 }   // Arbeitstempo je Smiley, langsamer wird niemand
+  },
+
+  // Was du als Chef tun kannst (Knöpfe im Fenster der Mitarbeiter).
+  chef: {
+    gespraech: {
+      laune: 12,          // so viel Laune bringt es sofort (Reden mit Kollegen bringt nur 2)
+      verfliegt: 0.75,    // dieser Teil davon ist nach ein paar Tagen wieder weg
+      tage: 5             // ... und zwar nach so vielen Tagen
+    },
+    erhoehung: {
+      lohn: 0.08,         // 8 % mehr Lohn, für immer
+      leistung: 0.06,     // 6 % schneller, für immer
+      laune: 20,          // so viel Laune bringt sie sofort
+      grundwert: 8,       // und so viel höher bleibt die Laune auf Dauer
+      hoechstens: 5       // so oft pro Person
+    },
+    spruchDauer: 3.5,     // Sekunden, die eine Antwort zu lesen ist
+    antworten: {
+      gut: ["Danke, läuft bei mir!", "Schön, dass du fragst.", "Alles bestens, Chef!"],
+      mittel: ["Danke, das tut gut.", "Gut, dass wir reden.", "Okay, weiter geht's."],
+      schlecht: ["Endlich hört mal jemand zu.", "Das war nötig. Danke."],
+      stress: ["Puh, es ist echt viel.", "Danke, ich schaff das."],
+      erhoehung: ["Mehr Geld? Danke, Chef!", "Wow, das hat sich gelohnt!", "Jetzt geb ich richtig Gas!"]
+    }
   },
 
   figuren: {

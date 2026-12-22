@@ -1,7 +1,7 @@
 // Die Ansicht: verschieben (ziehen, wischen, Pfeiltasten) und zoomen (Mausrad, zwei Finger, Knöpfe).
 (function () {
   function erstellen() {
-    return { raum: null, b: 1, h: 1, x: 0, y: 0, zoom: 1, grund: 1, folgt: null, mausX: 0, mausY: 0, sx: 0, sy: 0 };
+    return { raum: null, b: 1, h: 1, x: 0, y: 0, zoom: 1, grund: 1, folgt: null, verdeckt: 0, verdecktZiel: 0, mausX: 0, mausY: 0, sx: 0, sy: 0 };
   }
   function mass(k) { return k.grund * k.zoom; }
 
@@ -24,7 +24,7 @@
   function begrenzen(k) {
     k.zoom = Math.max(k.minZoom, Math.min(BI.config.ansicht.maxZoom, k.zoom));
     k.x = klemme(k.x, k.b / 2 / mass(k), k.raum.breite);
-    k.y = klemme(k.y, k.h / 2 / mass(k), k.raum.hoehe);
+    k.y = klemme(k.y, k.h / 2 / mass(k), k.raum.hoehe + k.verdeckt / mass(k));
   }
 
   function schieben(k, dx, dy) { k.folgt = null; k.x -= dx / mass(k); k.y -= dy / mass(k); begrenzen(k); }
@@ -38,9 +38,12 @@
   }
 
   function schritt(k, dt) {
+    // Liegt am Handy das Minimenü unten im Bild, darf die Ansicht um dessen Höhe weiter nach unten.
+    if (Math.abs(k.verdecktZiel - k.verdeckt) > 0.5) { k.verdeckt += (k.verdecktZiel - k.verdeckt) * (1 - Math.exp(-dt * 8)); begrenzen(k); }
+    else k.verdeckt = k.verdecktZiel;
     if (k.folgt) {
       var t = 1 - Math.exp(-dt * 4);
-      k.x += (k.folgt.x - k.x) * t; k.y += (k.folgt.y + 40 / mass(k) - k.y) * t;
+      k.x += (k.folgt.x - k.x) * t; k.y += (k.folgt.y + (k.verdeckt ? k.verdeckt / 2 / mass(k) - 65 : 40 / mass(k)) - k.y) * t;
       begrenzen(k);
     }
     // Das Bild folgt der Maus ein kleines Stück.
@@ -53,7 +56,7 @@
     var m = mass(k);
     return {
       x: klemme(k.x + k.sx / m, k.b / 2 / m, k.raum.breite) - k.b / 2 / m,
-      y: klemme(k.y + k.sy / m, k.h / 2 / m, k.raum.hoehe) - k.h / 2 / m
+      y: klemme(k.y + k.sy / m, k.h / 2 / m, k.raum.hoehe + k.verdeckt / m) - k.h / 2 / m
     };
   }
 

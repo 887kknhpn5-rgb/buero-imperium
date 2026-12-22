@@ -13,18 +13,47 @@
   }
 
   function oeffnen(f) {
-    offen = f; gezeigt = {};
+    offen = f; gezeigt = {}; fragen(false);
     var abt = BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0];
     fenster.style.setProperty("--abteilung", abt.farbe);
     setzen("name", f.daten.name); setzen("abteilung", abt.name);
     fenster.hidden = false;
   }
+  // ---------- Knöpfe ----------
+  // Eine Lohnerhöhung lässt sich nicht zurücknehmen. Deshalb fragt der Knopf einmal nach.
+  var gefragt = false, frageEnde = 0;
+  function fragen(ja) {
+    gefragt = ja;
+    clearTimeout(frageEnde);
+    if (ja) frageEnde = setTimeout(function () { gefragt = false; }, 5000);
+  }
+
+  function starten(aktionen) {
+    teil("reden").addEventListener("click", function () { aktionen.reden(offen); });
+    teil("erhoehen").addEventListener("click", function () {
+      if (gefragt) { aktionen.erhoehen(offen); fragen(false); } else fragen(true);
+    });
+  }
+
+  function knoepfeZeigen(lohnOffen, zeit) {
+    var f = offen, da = f.zustand !== "draussen", darf = BI.chef.kannReden(f, zeit), erhoehen = BI.chef.kannErhoehen(f, lohnOffen);
+    teil("reden").disabled = !darf;
+    setzen("redenInfo", darf || !da ? "gratis, wirkt kurz" : "wieder ab Woche " + (BI.zeit.woche(zeit) + 1));
+    if (!erhoehen && gefragt) fragen(false);
+    teil("erhoehen").disabled = !erhoehen;
+    teil("erhoehen").classList.toggle("frage", gefragt);
+    setzen("erhoehenTitel", gefragt ? "Sicher? Für immer" : "Lohn erhöhen");
+    setzen("erhoehenInfo", BI.chef.voll(f) ? "Maximum erreicht" : lohnOffen ? "erst Löhne zahlen"
+      : gefragt ? "dann " + euro.format(BI.chef.neuerLohn(f)) : "+" + euro.format(BI.chef.neuerLohn(f) - f.lohn) + " im Monat");
+  }
+
   function schliessen() { offen = null; fenster.hidden = true; }
 
-  function zeigen(arbeit, lohnOffen) {
+  function zeigen(arbeit, lohnOffen, zeit) {
     if (!offen) return;
+    knoepfeZeigen(lohnOffen, zeit);
     var art = BI.figuren.stimmung(offen), wert = Math.round(offen.zufriedenheit);
-    setzen("status", BI.figuren.text(offen));
+    setzen("status", offen.spruch ? "„" + offen.spruch.text + "“" : BI.figuren.text(offen));
     var abteilung = BI.config.abteilungen.filter(function (a) { return a.id === offen.daten.abteilung; })[0];
     var wartet = arbeit.wartet[abteilung.id];
     setzen("aufgabe", abteilung.aufgabe + (offen.fall ? ", " + Math.floor(offen.fall.anteil * 100) + "\u00a0%" : ""));
@@ -55,5 +84,5 @@
     fenster.style.transform = "translate(" + Math.round(x) + "px," + Math.round(y) + "px)";
   }
 
-  BI.minimenue = { oeffnen: oeffnen, schliessen: schliessen, zeigen: zeigen, platzieren: platzieren };
+  BI.minimenue = { starten: starten, oeffnen: oeffnen, schliessen: schliessen, zeigen: zeigen, platzieren: platzieren };
 })();

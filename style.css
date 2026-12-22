@@ -84,6 +84,14 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 [data-stimmung=mittel] .balken span { background: #ffcf3f; }
 [data-stimmung=schlecht] .balken span { background: #f0634f; }
 
+.aktionen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.aktionen button { min-height: 52px; padding: 6px 4px; font: 700 15px/1.25 "Segoe UI", system-ui, sans-serif; color: #1d3a45; background: #ffd75e; border: 0; border-radius: 12px; cursor: pointer; }
+.aktionen b, .aktionen small { display: block; white-space: nowrap; }
+.aktionen small { font-size: 13px; font-weight: 600; }
+.aktionen .frage { background: #ff9d5c; }
+.aktionen button:disabled { background: #2f5563; color: #c7d8de; cursor: default; }
+@media (hover: hover) { .aktionen button:hover:not(:disabled) { filter: brightness(1.08); } }
+
 /* Großes Fenster: pleite oder Ziel erreicht */
 .meldung {
   margin: auto; width: min(420px, 92vw); padding: 24px; border: 0; border-top: 8px solid #2f8f63; border-radius: 18px;
@@ -111,7 +119,10 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .zoom, .zeit + .zoom { margin-left: auto; }
   .zeit { order: 1; width: 100%; margin: 0; }
   .datum { flex: 1; }
-  .minimenue { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; }
+  .minimenue { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; padding: 10px 14px 12px; }
+  .minimenue .oben canvas { width: 46px; height: 46px; }
+  .minimenue dl { gap: 4px; margin-top: 6px; }
+  .aktionen { margin-top: 10px; }
   .hinweis { width: 92%; }
 }
 @media (max-height: 420px) {
