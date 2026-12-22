@@ -34,6 +34,7 @@
       kasse: { offen: s.kasse.offen, zielErreicht: s.kasse.zielErreicht, ziel: zielPreis(), letzterMonat: s.kasse.letzterMonat, monat: s.kasse.monat, einnahmen: s.kasse.einnahmen },
       upgrades: BI.upgrades.stand(),
       plaetze: BI.platz.stand(),
+      manager: BI.manager.stand(),
       saat: s.saat,
       mitarbeiter: s.figuren.map(function (f) {
         return { id: f.daten.id, daten: feste(f) ? undefined : f.daten, monatsAnteil: f.monatsAnteil, lohn: f.lohn, erhoehungen: f.erhoehungen, zufriedenheit: f.zufriedenheit, gestresst: f.gestresst,
@@ -78,6 +79,7 @@
     s.kasse.monat = ganz(d.kasse.monat, 1, 1); s.kasse.einnahmen = zahl(d.kasse.einnahmen, 0);
     BI.upgrades.setzen(d.upgrades || {});
     BI.platz.setzen(d.plaetze);
+    BI.manager.setzen(d.manager);
     s.saat = ganz(d.saat, s.saat, 0);
     (Array.isArray(d.mitarbeiter) ? d.mitarbeiter : []).forEach(function (m) {
       var f = m && s.figuren.filter(function (k) { return k.daten.id === m.id; })[0];

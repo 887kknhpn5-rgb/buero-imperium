@@ -10,7 +10,7 @@
   }
 
   function stufe(f, id) { return platz(f.daten)[id]; }
-  function naechste(f, id) { return finden(id).stufen[stufe(f, id)] || null; }   // null = voll ausgebaut
+  function naechste(f, id) { return BI.manager.angebot(f, finden(id)).stufen[stufe(f, id)] || null; }   // null = voll ausgebaut
   function summe(f, art) {
     return teile().reduce(function (s, t) { var n = stufe(f, t.id); return t.wirkung === art && n ? s + t.stufen[n - 1].wert : s; }, 0);
   }

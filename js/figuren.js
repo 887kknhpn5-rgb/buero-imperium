@@ -62,7 +62,7 @@
       f.zustand = "pause"; f.ansicht = f.ort === "pausentisch" ? "vorn" : f.ort === "snack" ? "seite" : "hinten";
       if (f.ort === "snack") f.blick = -1;
       if (f.ort === "pausentisch") f.traegt = "flasche";
-      f.warten = zufall(c.pauseMin, c.pauseMax) * (f.ort === "pausentisch" ? 2.5 : 1);
+      f.warten = zufall(c.pauseMin, c.pauseMax) * (f.ort === "pausentisch" ? 2.5 : 1) * BI.manager.wert(f, "pause");
     }
   }
 

@@ -536,6 +536,8 @@
       } else dazu(z.y + 30, function () { pflanze(z.x + z.b - 20, z.y + 30, 0.8, takt, "bogenhanf"); });
     });
 
+    BI.managerbild.dazu(g, raum, dazu, figuren, maus);
+
     var ti = raum.tisch;
     dazu(ti.y - 33, function () { hocker(ti.x, ti.y - 24); });
     dazu(ti.y + 16, function () { kuechentisch(ti.x, ti.y); });
@@ -586,6 +588,7 @@
     });
     figuren.forEach(function (f) { stapelZahl(f, zustand.lupe); });
     arbeit.fluege.forEach(function (w) { flug(w, zustand.lupe, figuren); });
+    BI.managerbild.sprueche(raum, function (text, x, y) { blase(text, x, y, zustand.lupe, raum); });
     figuren.forEach(function (f) {
       if (BI.figuren.spricht(f)) blase(BI.figuren.satz(f), f.x, kopfY(f) - 20, zustand.lupe, raum);
     });
