@@ -97,7 +97,10 @@
     aktion = a;
     teil("los").addEventListener("click", los);
     teil("spaeter").addEventListener("click", function () { fenster.close(); });
-    fenster.addEventListener("close", function () { lauf++; });
+    fenster.addEventListener("close", function () {
+      lauf++;
+      if (fertig && !BI.gebaeude.naechstes()) { fertig = false; BI.feier.oeffnen(); }   // ins letzte Gebäude eingezogen
+    });
     window.addEventListener("resize", function () { if (fenster.open) { bild.width = 0; malen(fahrt, 0); } });
   }
 

@@ -7,6 +7,7 @@
 <title>Büro-Imperium</title>
 <link rel="stylesheet" href="style.css?v=31">
 <link rel="stylesheet" href="manager.css?v=31">
+<link rel="stylesheet" href="feier.css?v=31">
 </head>
 <body>
 <header class="kopf">
@@ -152,6 +153,16 @@
   </div>
 </dialog>
 
+<dialog class="laden feierfenster" id="feier" aria-labelledby="feier-titel">
+  <canvas id="feier-bild" aria-hidden="true"></canvas>
+  <h2 id="feier-titel"></h2>
+  <p id="feier-text"></p>
+  <div id="feier-statistik"></div>
+  <div id="feier-weg"></div>
+  <p id="feier-dank"></p>
+  <div class="knoepfe"><button type="button" id="feier-weiter">Weiterspielen</button></div>
+</dialog>
+
 <dialog class="laden menue" id="menue" aria-labelledby="menue-titel">
   <div class="ladenkopf">
     <h2 id="menue-titel">Einstellungen</h2>
@@ -216,6 +227,7 @@
 <script src="js/managerfenster.js?v=31"></script>
 <script src="js/weg.js?v=31"></script>
 <script src="js/umzug.js?v=31"></script>
+<script src="js/feier.js?v=31"></script>
 <script src="js/einstellungen.js?v=31"></script>
 <script src="js/main.js?v=31"></script>
 </body>

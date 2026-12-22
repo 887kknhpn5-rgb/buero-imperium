@@ -271,6 +271,7 @@
       BI.figuren.dazu(figuren, b).warten = 1 + i * 0.7;
     }
     if (t.voll) testVoll();
+    if (t.statistik) { zeit.tage = t.tage; arbeit.erledigt = t.erledigt; BI.statistik.setzen(t.statistik, 0); }
   }
   // Leistungstest: jeder Platz, der Laden und jeder Mitarbeiter auf der höchsten Stufe, dazu alle Manager.
   function testVoll() {
@@ -312,6 +313,7 @@
   BI.managerfenster.starten(holen, function (text) { speichern(); melden(text); });
   BI.platzfenster.starten(holen, speichern);
   BI.weg.starten(holen);
+  BI.feier.starten(holen);
   BI.umzug.starten({
     holen: mitLohn,
     umziehen: function () {
@@ -339,5 +341,6 @@
   BI.leiste.starten(zeit);
   anpassen();
   window.addEventListener("resize", anpassen);
+  if (BI.config.testStart && BI.config.testStart.statistik) BI.feier.oeffnen();
   requestAnimationFrame(function (t) { vorher = t; schleife(t); });
 })();
