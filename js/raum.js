@@ -19,7 +19,8 @@
       fenster: [504], uhr: { x: 388, y: 48 }
     };
     r.quer = quer; r.etage = etage || 0; r.look = BI.gebaeude.jetzt().look || "";
-    r.aufzug = quer && !r.etage && r.look ? { x: 1041, y: WAND } : r.tuer;   // hier kommen Fälle von anderen Etagen an
+    r.aufzug = quer && !r.etage && r.look ? { x: 1041, y: WAND } : r.tuer;
+    r.rohr = quer ? { x: 828, y: 88 } : { x: 363, y: 84 };   // Station der Rohrpost (siehe rohrpost.js)
     r.wand = WAND;
     // Plätze für Geräte aus dem Laden: auf der Küchenzeile und links an der Wand.
     r.kaffee = { x: quer ? 322 : 136, y: WAND - 25 };
