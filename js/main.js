@@ -264,6 +264,7 @@
 
   // Nur für Testadressen: gleich im richtigen Gebäude und mit mehr Leuten anfangen.
   function testAufbau(t) {
+    if (t.statistik) { zeit.tage = t.tage; arbeit.erledigt = t.erledigt; BI.statistik.setzen(t.statistik, 0); }
     if (t.gebaeude) BI.gebaeude.setzen(t.gebaeude);
     for (var i = figuren.length; i < (t.leute || 0); i++) {
       var a = BI.config.abteilungen[i % 3].id, b = BI.bewerber.liste(spiel.saat, figuren, a)[0];
@@ -312,6 +313,7 @@
   BI.managerfenster.starten(holen, function (text) { speichern(); melden(text); });
   BI.platzfenster.starten(holen, speichern);
   BI.weg.starten(holen);
+  BI.feier.starten(holen);
   BI.umzug.starten({
     holen: mitLohn,
     umziehen: function () {
@@ -339,5 +341,6 @@
   BI.leiste.starten(zeit);
   anpassen();
   window.addEventListener("resize", anpassen);
+  if (BI.config.testStart && BI.config.testStart.statistik) BI.feier.oeffnen();
   requestAnimationFrame(function (t) { vorher = t; schleife(t); });
 })();

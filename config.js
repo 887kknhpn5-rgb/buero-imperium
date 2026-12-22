@@ -319,6 +319,9 @@ BI.config = {
     finale: { start: 75000000, wochenProMonat: 4, leute: 120, gebaeude: "megatower", voll: 4 },
     ring:   { start: 500000000, wochenProMonat: 4, leute: 240, gebaeude: "ring", voll: true },
     max:    { start: 100000000, wochenProMonat: 4, leute: 72, gebaeude: "wolkenkratzer", voll: true },
+    // Die Abschlussfeier mit ausgedachten Zahlen. Mit "ab: 210" sieht man, was bei älteren Spielständen dabeisteht.
+    feier:  { start: 10000000, wochenProMonat: 4, leute: 120, gebaeude: "megatower", voll: true, tage: 1312, erledigt: 6840,
+      statistik: { ab: null, sekunden: 21840, verdient: 184300000, loehne: 61250000, groesster: 39600, einzuege: { lagerhalle: 118, stadtbuero: 264, campus: 402, wolkenkratzer: 655, megatower: 930, ring: 1310 } } },
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },

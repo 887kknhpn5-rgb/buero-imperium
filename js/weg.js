@@ -246,7 +246,13 @@
       neu("h3", "", k, b.name);
       neu("p", "", k, b.etagen + (b.etagen === 1 ? "\u00a0Etage, " : "\u00a0Etagen, ") + BI.gebaeude.plaetze(b) + "\u00a0Plätze");
       if (b.auftrag) neu("p", "", k, "Pro Auftrag " + b.auftrag.von.toLocaleString("de-DE") + " bis " + euro.format(b.auftrag.bis).replace(/\s/g, "\u00a0"));
-      if (i <= hier) { neu("p", "marke", k, i === hier ? "Du bist hier" : "Geschafft"); return; }
+      if (i <= hier) {
+        neu("p", "marke", k, i === hier ? "Du bist hier" : "Geschafft");
+        if (f || i < hier) return;
+        var nochmal = neu("button", "umziehen", k, "Feier und Statistik");   // im letzten Gebäude
+        nochmal.type = "button"; nochmal.addEventListener("click", function () { fenster.close(); BI.feier.oeffnen(); });
+        return;
+      }
       neu("p", "preis", k, euro.format(b.preis));
       if (i > hier + 1) { neu("p", "leise", k, "Kommt nach: " + BI.gebaeude.liste()[i - 1].name); return; }
       neu("span", "", neu("div", "sparbalken", k)).style.transform = "scaleX(" + f.anteil.toFixed(3) + ")";
