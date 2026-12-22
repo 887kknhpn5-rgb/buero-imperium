@@ -33,6 +33,8 @@
   function zoneQuer(i, anzahl) {
     var b = 500, x = 20 + i * 510, y = 432, mitte = x + b / 2;
     var z = { x: x, y: y, b: b, h: 322, wandTeile: [[x, mitte - 52], [mitte + 52, x + b]], plaetze: [] };
+    z.moebel = { x: mitte + 124, y: y + 34 };
+    z.moebelZugang = [{ x: mitte, y: 396 }, { x: mitte, y: y + 60 }, { x: mitte + 100, y: y + 60 }];
     for (var n = 0; n < anzahl; n++) {
       var px = mitte + (n % 2 ? 142 : -142), py = y + 110 + Math.floor(n / 2) * 152;
       z.plaetze.push({
@@ -47,6 +49,8 @@
   function zoneHoch(r, i, anzahl) {
     var x = 84, b = 606, y = 434 + i * 230, zelle = b / anzahl;
     var z = { x: x, y: y, b: b, h: 184, wandTeile: [[x, x + b]], plaetze: [] };
+    z.moebel = { x: x + 290, y: y + 30 };
+    z.moebelZugang = [{ x: r.flurX, y: y + 90 }, { x: x + 264, y: y + 90 }, { x: x + 264, y: y + 58 }];
     for (var n = 0; n < anzahl; n++) {
       var px = x + zelle * (n + 0.5), py = y + 116, gasse = y + 90;
       z.plaetze.push({
@@ -58,7 +62,7 @@
   }
 
   // Zugang = Punkte vom Flur bis zum Ort. Ein Ort ist "tuer", "kueche", "drucker", "pausentisch",
-  // "marketing:0" (Abteilung und Platznummer) oder "besuch:marketing:0".
+  // "marketing:0" (Abteilung und Platznummer), "besuch:marketing:0" oder "moebel:marketing" (Whiteboard, Ordnerregal ...).
   function zugang(r, name) {
     if (name === "tuer") return [{ x: r.tuer.x, y: r.gangY }, { x: r.tuer.x, y: r.tuer.y + 6 }];
     if (name === "kueche") return [{ x: r.wasser.x - 8, y: r.gangY }, { x: r.wasser.x - 8, y: r.wasser.y + 20 }];
@@ -67,6 +71,7 @@
       return [{ x: r.wasser.x - 50, y: r.gangY }, { x: r.wasser.x - 50, y: r.tisch.y - 46 }, { x: r.tisch.x, y: r.tisch.y - 46 }, { x: r.tisch.x, y: r.tisch.y - 32 }];
     }
     var t = name.split(":");
+    if (t[0] === "moebel") return r.zonen[t[1]].moebelZugang;
     if (t[0] === "besuch") {   // neben dem Tisch eines Kollegen, zum Reden
       var p = r.zonen[t[1]].plaetze[+t[2]], z = p.zugang, links = r.quer && p.x > z[0].x;
       return z.slice(0, z.length - 2).concat([{ x: p.x + (links ? -74 : 74), y: z[z.length - 2].y }]);
@@ -81,7 +86,10 @@
 
   // Weg als Liste von Punkten: raus auf den Flur, am Flur entlang, rein zum Ziel.
   function weg(r, von, nach) {
-    var a = zugang(r, von).slice().reverse(), b = zugang(r, nach);
+    var a = zugang(r, von).slice().reverse(), b = zugang(r, nach).slice();
+    // Beides in derselben Abteilung: ohne Umweg über den Flur.
+    var e = a.length - 1;
+    if (a[e].x === b[0].x && a[e].y === b[0].y && (a[e - 1].x === b[1].x || a[e - 1].y === b[1].y)) return a.slice(0, e).concat(b.slice(1));
     var ende = a[a.length - 1], anfang = b[0];
     var ecke = ende.x !== anfang.x && ende.y !== anfang.y ? [{ x: r.flurX, y: r.gangY }] : [];
     return a.concat(ecke, b);

@@ -1,7 +1,9 @@
-// Die Leiste oben: Woche und Tag, Pause und Tempo.
+// Die Leiste oben: Geld, Woche und Tag, Pause und Tempo.
 (function () {
   var datum = document.getElementById("datum"), balken = document.getElementById("tagbalken");
   var pause = document.getElementById("pause"), tempo = document.getElementById("tempo"), leiste = document.getElementById("zeit");
+  var geld = document.getElementById("geld"), betrag = null;
+  var euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
   var gezeigt = "";
 
   function starten(z) {
@@ -26,5 +28,13 @@
     tempo.setAttribute("aria-pressed", z.schnell);
   }
 
-  BI.leiste = { starten: starten, zeigen: zeigen };
+  function geldZeigen(wert) {
+    if (wert === betrag) return;
+    geld.classList.remove("neu");
+    if (betrag !== null) { void geld.offsetWidth; geld.classList.add("neu"); }   // kurz aufblinken, wenn Geld kommt
+    betrag = wert;
+    geld.textContent = euro.format(wert);
+  }
+
+  BI.leiste = { starten: starten, zeigen: zeigen, geldZeigen: geldZeigen };
 })();

@@ -4,10 +4,26 @@ var BI = window.BI || {};
 
 BI.config = {
   abteilungen: [
-    { id: "marketing", name: "Marketing", farbe: "#d9583b" },
-    { id: "sales",     name: "Sales",     farbe: "#d9951a" },
-    { id: "finance",   name: "Finance",   farbe: "#2f8f63" }
+    // Die Arbeit wandert von oben nach unten. sekundenProFall = reine Arbeitszeit am Tisch, Pausen kommen dazu.
+    { id: "marketing", name: "Marketing", farbe: "#d9583b", sekundenProFall: 10, aufgabe: "Kunden gewinnen",
+      ergebnis: "kunde", arbeitsGeste: "telefon", moebel: "pinnwand" },
+    { id: "sales",     name: "Sales",     farbe: "#d9951a", sekundenProFall: 11, aufgabe: "Vertrag abschließen",
+      ergebnis: "vertrag", arbeitsGeste: "telefon", moebel: "whiteboard" },
+    { id: "finance",   name: "Finance",   farbe: "#2f8f63", sekundenProFall: 12, aufgabe: "Vertrag abrechnen",
+      ergebnis: "geld", arbeitsGeste: "akte", moebel: "ordner" }
   ],
+
+  geld: {
+    start: 5000,
+    proVertrag: 480       // kommt, sobald Finance einen Vertrag abgerechnet hat
+  },
+
+  arbeit: {
+    wartetAmAnfang: 1,    // so viele Fälle liegen zu Beginn schon bei Sales und Finance
+    stauAb: 6,            // ab so vielen wartenden Fällen wird die Anzeige rot
+    flugDauer: 1.2,       // Sekunden, bis ein Fall beim nächsten Tisch ankommt
+    geldDauer: 2          // Sekunden, die "+480 €" zu sehen ist
+  },
 
   // Plätze pro Abteilung. Besetzt ist, wer unten einen "platz" hat (0 = erster Tisch).
   plaetzeProAbteilung: 4,
@@ -40,15 +56,16 @@ BI.config = {
     arbeitszeitMax: 22,         // ... und höchstens, dann gehen sie kurz weg
     pauseMin: 2.5,              // Sekunden in der Küche, am Drucker oder am Pausentisch
     pauseMax: 4.5,
-    gesteAbstandMin: 2,         // Sekunden zwischen zwei Gesten am Tisch
-    gesteAbstandMax: 5,
-    gespraechChance: 0.6,      // wie oft jemand statt einer Pause Kollegen besucht (0 bis 1)
+    gesteAbstandMin: 1.5,       // Sekunden zwischen zwei Gesten am Tisch
+    gesteAbstandMax: 3.5,
+    arbeitsGesteChance: 0.7,    // wie oft das die typische Arbeit ist (Telefon, Ordner) und nicht Strecken oder Trinken
+    gespraechChance: 0.45,     // wie oft jemand statt einer Pause Kollegen besucht (0 bis 1)
     schluckeProFlasche: 3,      // danach ist die Flasche leer
     satzDauer: 2.8              // Sekunden pro Satz in einer Sprechblase
   },
 
   // Was die Mitarbeiter am Tisch zwischendurch tun, mit Dauer in Sekunden.
-  gesten: { strecken: 2, telefon: 5.5, handy: 5, trinken: 2.8, denken: 2.6 },
+  gesten: { telefon: 6.5, akte: 5, klingeln: 1.8, strecken: 2, handy: 4, trinken: 2.8, denken: 2.6 },
 
   // Kleine Gespräche. Der erste Satz kommt vom Besuch, dann geht es abwechselnd weiter.
   gespraeche: [

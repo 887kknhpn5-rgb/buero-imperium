@@ -23,6 +23,9 @@ h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
   width: 44px; height: 44px; font: 700 24px/1 "Segoe UI", system-ui, sans-serif; color: #fff;
   background: #2f5563; border: 0; border-radius: 12px; cursor: pointer; touch-action: manipulation;
 }
+.geld { padding: 6px 12px; border-radius: 10px; background: #12262e; color: #ffd75e; font-size: 18px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.geld.neu { animation: geld .7s; }
+@keyframes geld { 30% { background: #2f8f63; color: #fff; } }
 .zeit { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .zeit + .zoom { margin-left: 0; }
 .datum { min-width: 132px; margin-right: 4px; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -54,7 +57,7 @@ button:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
 
 /* Minimenü: neben der Figur, am Handy hochkant unten */
 .minimenue {
-  position: absolute; left: 0; top: 0; width: 262px; padding: 14px; border-radius: 16px;
+  position: absolute; left: 0; top: 0; width: 292px; padding: 14px; border-radius: 16px;
   background: #1d3a45; color: #fff; border-top: 6px solid var(--abteilung);
   box-shadow: 0 10px 30px rgba(10,20,26,.45); font-size: 15px;
 }
@@ -66,7 +69,7 @@ h2 { font-size: 20px; line-height: 1.2; }
 .zu { width: 44px; height: 44px; margin: -8px -8px auto 0; font: 400 28px/1 "Segoe UI", system-ui, sans-serif; color: #c7d8de; background: none; border: 0; border-radius: 10px; cursor: pointer; }
 @media (hover: hover) { .zu:hover { background: #2a4d5a; color: #fff; } }
 dl { display: grid; gap: 8px; margin-top: 12px; }
-dl > div { display: flex; justify-content: space-between; gap: 12px; }
+dl > div:not([hidden]) { display: flex; justify-content: space-between; gap: 12px; }
 dt { color: #a9c0c8; }
 dd { margin: 0; font-weight: 600; text-align: right; }
 dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: hidden; }
@@ -88,6 +91,7 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .minimenue { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; }
   .hinweis { width: 92%; }
 }
+@media (max-width: 379px) { h1 { position: absolute; clip-path: inset(50%); } }
 @media (max-height: 420px) {
   .kopf { padding-top: 4px; padding-bottom: 4px; }
   .minimenue { padding: 8px 12px; font-size: 14px; }

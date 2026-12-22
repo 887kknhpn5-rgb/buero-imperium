@@ -3,7 +3,7 @@
   var leinwand = document.getElementById("buero"), ctx = leinwand.getContext("2d");
   var hinweis = document.getElementById("hinweis"), schild = document.getElementById("schild");
   var figuren = BI.figuren.erstellen(), kamera = BI.kamera.erstellen();
-  var zeit = BI.zeit.erstellen();
+  var zeit = BI.zeit.erstellen(), arbeit = BI.arbeit.erstellen();
   var raum, dichte = 1, bildMass = 0, bildAlt = 0;
   var gewaehlt = null, unterMaus = null, tuerOffen = 0, takt = 0, hinweisZeit = 0;
 
@@ -65,7 +65,7 @@
     gewaehlt = f;
     // Am Handy begleitet die Ansicht die Person, damit das Minimenü sie nicht verdeckt.
     kamera.folgt = f && kamera.b < 560 ? f : null;
-    if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); } else BI.minimenue.schliessen();
+    if (f) { hinweis.classList.remove("sichtbar"); BI.minimenue.oeffnen(f); BI.minimenue.zeigen(arbeit); } else BI.minimenue.schliessen();
   }
 
   function melden(text) {
@@ -166,7 +166,8 @@
       takt += spiel;
       BI.zeit.schritt(zeit, spiel);
       BI.leiste.zeigen(zeit);
-      if (spiel) BI.figuren.schritt(figuren, raum, spiel);
+      if (spiel) { BI.arbeit.schritt(arbeit, figuren, spiel); BI.figuren.schritt(figuren, raum, spiel); }
+      BI.leiste.geldZeigen(arbeit.geld);
       var ziel = BI.figuren.tuerSollOffen(figuren, raum) ? 1 : 0;
       tuerOffen += (ziel - tuerOffen) * Math.min(1, spiel * 7);
       BI.kamera.schritt(kamera, dt);
@@ -176,14 +177,14 @@
       ctx.clearRect(0, 0, leinwand.width, leinwand.height);
       ctx.setTransform(m, 0, 0, m, -Math.round(e.x * m), -Math.round(e.y * m));   // ganze Bildpunkte, sonst wird es unscharf
       BI.zeichnen(ctx, raum, hintergrundMass(jetzt), {
-        figuren: figuren, gewaehlt: gewaehlt && gewaehlt.daten.id, unterMaus: unterMaus, tuerOffen: tuerOffen, takt: takt,
+        figuren: figuren, arbeit: arbeit, gewaehlt: gewaehlt && gewaehlt.daten.id, unterMaus: unterMaus, tuerOffen: tuerOffen, takt: takt,
         lupe: Math.max(1, 0.93 / BI.kamera.mass(kamera))
       });
       if (gewaehlt) {
         var mm = BI.kamera.mass(kamera), mitte = gewaehlt.y - (BI.figuren.sitzt(gewaehlt) ? 25 : 55);
         // Steht Besuch daneben, rückt das Fenster weiter weg.
         var luft = gewaehlt.gespraech ? 112 : gewaehlt.zustand === "arbeitet" ? 66 : 34;
-        BI.minimenue.zeigen();
+        BI.minimenue.zeigen(arbeit);
         BI.minimenue.platzieren((gewaehlt.x - e.x) * mm, (mitte - e.y) * mm, luft * mm, kamera.b, kamera.h);
       }
     }

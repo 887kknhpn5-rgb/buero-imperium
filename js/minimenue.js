@@ -18,14 +18,18 @@
     fenster.style.setProperty("--abteilung", abt.farbe);
     setzen("name", f.daten.name); setzen("abteilung", abt.name);
     fenster.hidden = false;
-    zeigen();
   }
   function schliessen() { offen = null; fenster.hidden = true; }
 
-  function zeigen() {
+  function zeigen(arbeit) {
     if (!offen) return;
     var art = BI.figuren.stimmung(offen), wert = Math.round(offen.zufriedenheit);
     setzen("status", BI.figuren.text(offen));
+    var abteilung = BI.config.abteilungen.filter(function (a) { return a.id === offen.daten.abteilung; })[0];
+    var wartet = arbeit.wartet[abteilung.id];
+    setzen("aufgabe", abteilung.aufgabe + (offen.fall ? ", " + Math.floor(offen.fall.anteil * 100) + "\u00a0%" : ""));
+    teil("wartezeile").hidden = abteilung === BI.config.abteilungen[0];
+    setzen("wartet", wartet === 1 ? "1 Fall" : wartet + " Fälle");
     setzen("lohn", euro.format(offen.lohn) + " im Monat");
     setzen("motivation", STIMMUNG[art]);
     if (gezeigt.wert !== wert) { gezeigt.wert = wert; teil("balken").style.width = wert + "%"; }

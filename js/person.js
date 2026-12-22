@@ -55,18 +55,19 @@
     var trinkt = geste === "trinken" || (o.pose === "sitzt" && o.traegt === "flasche" && !o.spricht && o.takt % 5 > 3);
     var mund = o.spricht || (telefon && Math.sin(o.takt * 0.9) > -0.3);
     var gesicht = {
-      neigen: (sitzt && !geste ? Math.sin(o.takt * 0.7) * 1.2 : 0) + (o.schaut || 0) * 2.6,
-      runter: handy ? 1.4 * rein : 0,
+      neigen: (sitzt && !geste ? Math.sin(o.takt * 0.7) * 1.2 : 0) + (geste === "klingeln" ? -2.4 : 0) + (akte ? Math.sin(o.takt * 1.6) * 1.4 : 0) + (o.schaut || 0) * 2.6,
+      runter: handy || akte ? 1.4 * rein : 0,
       offen: mund && Math.sin(o.takt * 14) > 0,
       gaehnt: streckt && rein > 0.9
     };
     // Sonst liegt der Kopf vor den Armen. Geht eine Hand zum Gesicht, kommt der Kopf zuerst.
+    var akte = geste === "akte";
     var kopfZuerst = streckt || telefon || denkt || trinkt;
     if (kopfZuerst) kopf(g, m, o.takt, hinten, gesicht);
     [-1, 1].forEach(function (k) {
       var ell, hand, dinge = "";
       if (sitzt) {
-        var tippt = o.beine || o.spricht || handy ? 0 : Math.sin(o.takt * 15 + k * 1.4) * 1.2;
+        var tippt = o.beine || o.spricht || handy || akte ? 0 : Math.sin(o.takt * 15 + k * 1.4) * 1.2;
         ell = [k * 19, -47]; hand = [k * 9, -38 + tippt];
       } else if (o.pose === "steht" && hinten) {
         ell = [k * 18, -54]; hand = [k * 10, -58 + Math.sin(o.takt * 3 + k) * 1.5];
@@ -78,8 +79,9 @@
         hand = [hand[0] + (h[0] - hand[0]) * rein, hand[1] + (h[1] - hand[1]) * rein];
       }
       if (streckt) zu([k * 21, -78], [k * 13, -107]);
-      else if (telefon && k < 0) { zu([-20, -55], [-11, -80]); dinge = "handy"; }
+      else if (telefon && k < 0) { zu([-20, -55], [-11, -80]); dinge = "hoerer"; }
       else if (handy) { zu([k * 18, -50], [k * 3 - 1, -52]); if (k > 0) dinge = "handy"; }
+      else if (akte) zu([k * 19, -50], [k * 13, -50]);
       else if (denkt && k > 0) zu([18, -53], [5, -73]);
       else if (geste === "trinken" && k < 0) { zu([-20, -52], [-5, -61]); dinge = "flasche"; }
       else if (o.traegt && k < 0 && !hinten) {
@@ -92,13 +94,26 @@
       if (vorn) ding(g, dinge, hand[0] - 2, hand[1] - 1);
     });
     if (!kopfZuerst) kopf(g, m, o.takt, hinten, gesicht);
+    if (akte && rein > 0.5) offenerOrdner(g, o.takt);
+  }
+
+  // Aufgeschlagener Ordner, von hinten gesehen. Ab und zu wird umgeblättert.
+  function offenerOrdner(g, takt) {
+    var um = Math.max(0, Math.sin(takt * 2.4));
+    M.vieleck(g, [[-13, -63], [0, -60], [13, -63], [13, -46], [0, -43], [-13, -46]], "#ffffff");
+    if (um > 0) M.vieleck(g, [[0, -61], [11 - um * 20, -66 - um * 2], [11 - um * 20, -52], [0, -45]], "#e8eded");
+    M.vieleck(g, [[-14, -60], [0, -57], [0, -41], [-14, -44]], "#3f7fa6"); M.vieleck(g, [[14, -60], [0, -57], [0, -41], [14, -44]], "#356c8e");
   }
 
   // Was man in der Hand hält oder auf dem Tisch abstellt. x, y ist die Stelle, an der man es greift.
   function ding(g, art, x, y) {
     var i;
     if (art === "handy") M.kasten(g, x - 3.5, y - 7, 7, 12, 1.5, "#20282d");
-    else if (art === "flasche") {
+    else if (art === "hoerer") {
+      M.linie(g, [[x, y - 8], [x - 2.5, y], [x, y + 8]], 4, "#27333a"); M.oval(g, x + 1, y - 8, 3.4, 3, "#27333a"); M.oval(g, x + 1, y + 8, 3.4, 3, "#27333a");
+    } else if (art === "ordner") {
+      M.kasten(g, x - 6, y - 14, 17, 22, 1.5, "#1f6a48"); M.kasten(g, x - 7, y - 14, 5, 22, 1, "#2f8f63"); M.kasten(g, x - 6, y - 10, 3, 8, 0.5, "#ffffff");
+    } else if (art === "flasche") {
       M.kasten(g, x - 2, y - 15, 4, 4, 1, "#2f7fc0"); M.kasten(g, x - 4, y - 11.5, 8, 18, 3, "#8fd0ec");
       g.fillStyle = "#ffffff"; g.fillRect(x - 4, y - 4, 8, 5); g.fillStyle = "#2f7fc0"; g.fillRect(x - 4, y - 2.4, 8, 1.8);
     } else if (art === "hefter") {

@@ -1,0 +1,46 @@
+// Der Arbeitsablauf: Marketing gewinnt Kunden, Sales macht daraus Verträge, Finance rechnet ab. Dann kommt das Geld.
+(function () {
+  var kette = BI.config.abteilungen;   // die Reihenfolge in config.js ist die Reihenfolge der Arbeit
+
+  function erstellen() {
+    var a = { geld: BI.config.geld.start, wartet: {}, fluege: [], erledigt: 0 };
+    kette.forEach(function (abt, i) { a.wartet[abt.id] = i ? BI.config.arbeit.wartetAmAnfang : 0; });
+    return a;
+  }
+
+  function nummer(id) { for (var i = 0; i < kette.length; i++) if (kette[i].id === id) return i; }
+
+  function schritt(a, figuren, dt) {
+    figuren.forEach(function (f) {
+      if (f.zustand !== "arbeitet" || f.gespraech) return;   // unterwegs oder im Gespräch bleibt die Arbeit liegen
+      var i = nummer(f.daten.abteilung), abt = kette[i];
+      if (!f.fall) {
+        if (f.warten <= 0 && !f.gast) return;                // erst mal Pause, dann der nächste Fall
+        if (i && !a.wartet[abt.id]) return;                  // nichts zu tun
+        if (i) a.wartet[abt.id]--;
+        f.fall = { anteil: 0 };
+      }
+      f.fall.anteil += dt / abt.sekundenProFall;
+      if (f.fall.anteil < 1) return;
+      f.fall = null;
+      fertig(a, i, f);
+    });
+    a.fluege.forEach(function (w) {
+      w.zeit += dt;
+      if (w.nach && w.zeit >= BI.config.arbeit.flugDauer) { a.wartet[w.nach]++; w.fertig = true; }
+      if (!w.nach && w.zeit >= BI.config.arbeit.geldDauer) w.fertig = true;
+    });
+    a.fluege = a.fluege.filter(function (w) { return !w.fertig; });
+  }
+
+  // Weiter an die nächste Abteilung. Nach der letzten kommt das Geld.
+  function fertig(a, i, f) {
+    var naechste = kette[i + 1];
+    if (!naechste) { a.geld += BI.config.geld.proVertrag; a.erledigt++; }
+    a.fluege.push({ von: f.daten, nach: naechste ? naechste.id : null, art: kette[i].ergebnis, zeit: 0 });
+  }
+
+  function stau(a, id) { return a.wartet[id] >= BI.config.arbeit.stauAb; }
+
+  BI.arbeit = { erstellen: erstellen, schritt: schritt, stau: stau };
+})();

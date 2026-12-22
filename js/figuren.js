@@ -14,9 +14,10 @@
         ort: "tuer", ziel: null,
         anteil: 0,             // wie viel vom Weg geschafft ist (0 bis 1)
         warten: 0.9 + i * c.abstandBeimReinkommen,
-        traegt: "",            // was in der Hand ist: "flasche", "blatt", "stapel" oder "hefter"
+        traegt: "",            // was in der Hand ist: "flasche", "blatt", "stapel", "hefter" oder "ordner"
         aufTisch: { papier: "", wasser: 0 },   // was am Platz abgestellt ist (wasser = Schlucke)
         geste: "", gesteZeit: 0, gesteWarten: zufall(1, 3),
+        fall: null,            // woran gerade gearbeitet wird: { anteil } von 0 bis 1 (siehe arbeit.js)
         gast: null,            // wer gerade zu Besuch kommt oder da ist
         gespraech: null,       // { saetze, nummer, zeit, besuch, gastgeber }
         schaut: 0,             // Kopf zur Seite: -1 links, 1 rechts
@@ -26,6 +27,7 @@
     });
   }
 
+  function abteilung(f) { return BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0]; }
   function eigenerPlatz(f) { return f.daten.abteilung + ":" + f.daten.platz; }
 
   function losgehen(f, ziel) { f.ziel = ziel; f.zustand = "laeuft"; f.anteil = 0; f.geste = ""; f.schaut = 0; }
@@ -49,6 +51,7 @@
   function mitnehmen(f) {
     if (f.ort === "drucker") f.traegt = eins(["blatt", "stapel", "hefter"]);
     if (f.ort === "kueche") f.traegt = "flasche";
+    if (f.ort === "moebel:finance") f.traegt = "ordner";
   }
   // ... und stellt es am eigenen Tisch ab.
   function abstellen(f) {
@@ -70,7 +73,8 @@
       losgehen(f, "besuch:" + eigenerPlatz(k));
       return;
     }
-    var ziele = ["kueche", "drucker", "pausentisch"].filter(function (o) { return frei(alle, o); });
+    var eigenes = "moebel:" + f.daten.abteilung;   // zweimal in der Liste = doppelt so oft
+    var ziele = [eigenes, eigenes, "kueche", "drucker", "pausentisch"].filter(function (o) { return frei(alle, o); });
     if (ziele.length) losgehen(f, eins(ziele)); else f.warten = 3;
   }
 
@@ -111,13 +115,17 @@
       f.gesteZeit += dt;
       if (f.gesteZeit >= BI.config.gesten[f.geste]) {
         if (f.geste === "trinken") f.aufTisch.wasser--;
+        if (f.geste === "klingeln") { f.geste = "telefon"; f.gesteZeit = 0; return; }
         f.geste = ""; f.gesteWarten = zufall(c.gesteAbstandMin, c.gesteAbstandMax); }
       return;
     }
     f.gesteWarten -= dt;
     if (f.gesteWarten > 0) return;
-    var andere = Object.keys(BI.config.gesten).filter(function (g) { return g !== f.letzteGeste && (g !== "trinken" || f.aufTisch.wasser > 0); });
-    f.geste = f.letzteGeste = eins(andere); f.gesteZeit = 0;
+    f.gesteZeit = 0;
+    if (f.fall && Math.random() < c.arbeitsGesteChance) { f.geste = abteilung(f).arbeitsGeste; return; }
+    // Telefonieren und Akten lesen gehören zur Arbeit. Klingeln kann es immer.
+    var andere = ["klingeln", "strecken", "handy", "trinken", "denken"].filter(function (g) { return g !== f.letzteGeste && (g !== "trinken" || f.aufTisch.wasser > 0); });
+    f.geste = f.letzteGeste = eins(andere);
   }
 
   function schritt(alle, raum, dt) {
@@ -128,7 +136,7 @@
       else if (f.zustand === "arbeitet") {
         if (!f.gespraech) gesten(f, dt);
         if (!f.gast) f.warten -= dt;
-        if (f.warten <= 0 && !f.geste && !f.gast) aufstehen(f, alle);
+        if (f.warten <= 0 && !f.geste && !f.gast && !f.fall) aufstehen(f, alle);
       } else {
         f.warten -= dt;
         if (f.warten <= 0) { mitnehmen(f); losgehen(f, eigenerPlatz(f)); }
@@ -184,8 +192,11 @@
       return "Redet mit " + (g.besuch === f ? g.gastgeber : g.besuch).daten.name;
     }
     if (f.zustand === "arbeitet") {
-      return { strecken: "Streckt sich", telefon: "Telefoniert", handy: "Ist am Handy", trinken: "Trinkt Wasser", denken: "Denkt nach" }[f.geste] || "Arbeitet";
+      return { strecken: "Streckt sich", telefon: "Telefoniert", handy: "Ist am Handy", trinken: "Trinkt Wasser", denken: "Denkt nach",
+        klingeln: "Telefon klingelt", akte: "Prüft einen Ordner" }[f.geste] || (f.fall ? "Arbeitet" : "Hat nichts zu tun");
     }
+    var amMoebel = { marketing: ["Plant die Kampagne", "Geht zur Pinnwand"], sales: ["Plant die Strategie", "Geht zum Whiteboard"], finance: ["Sucht einen Ordner", "Geht zum Ordnerregal"] }[f.daten.abteilung];
+    if ((f.ziel || f.ort).indexOf("moebel:") === 0) return amMoebel[f.zustand === "pause" ? 0 : 1];
     if (f.zustand === "pause") return { kueche: "Holt Wasser", drucker: "Druckt etwas aus", pausentisch: "Macht Pause" }[f.ort];
     if (f.ziel.indexOf("besuch:") === 0) return "Geht zu Kollegen";
     return { kueche: "Geht in die Küche", drucker: "Geht zum Drucker", pausentisch: "Geht in die Pause" }[f.ziel] || "Geht zum Platz";
