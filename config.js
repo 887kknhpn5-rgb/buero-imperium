@@ -21,6 +21,12 @@ BI.config = {
       oben: "#3c9a70", hemd: "#f7f3e6", hose: "#54483f", schuhe: "#2b2523" }
   ],
 
+  zeit: {
+    sekundenProTag: 20,   // so lange dauert ein Tag im Spiel
+    tageProWoche: 5,
+    schnellFaktor: 2      // Tempo, wenn der 2x-Knopf an ist
+  },
+
   zufriedenheit: {
     start: 75,        // 0 bis 100
     gutAb: 65,        // ab hier grüner Smiley

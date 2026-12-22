@@ -3,6 +3,7 @@
   var leinwand = document.getElementById("buero"), ctx = leinwand.getContext("2d");
   var hinweis = document.getElementById("hinweis"), schild = document.getElementById("schild");
   var figuren = BI.figuren.erstellen(), kamera = BI.kamera.erstellen();
+  var zeit = BI.zeit.erstellen();
   var raum, dichte = 1, bildMass = 0, bildAlt = 0;
   var gewaehlt = null, unterMaus = null, tuerOffen = 0, takt = 0, hinweisZeit = 0;
 
@@ -161,10 +162,13 @@
     var dt = Math.min((jetzt - vorher) / 1000, 0.1);   // nach einem Tab-Wechsel nicht springen
     vorher = jetzt;
     if (raum) {
-      takt += dt;
-      BI.figuren.schritt(figuren, raum, dt);
+      var spiel = BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
+      takt += spiel;
+      BI.zeit.schritt(zeit, spiel);
+      BI.leiste.zeigen(zeit);
+      if (spiel) BI.figuren.schritt(figuren, raum, spiel);
       var ziel = BI.figuren.tuerSollOffen(figuren, raum) ? 1 : 0;
-      tuerOffen += (ziel - tuerOffen) * Math.min(1, dt * 7);
+      tuerOffen += (ziel - tuerOffen) * Math.min(1, spiel * 7);
       BI.kamera.schritt(kamera, dt);
       mausZeigen();
       var e = BI.kamera.ecke(kamera), m = BI.kamera.mass(kamera) * dichte;
@@ -186,6 +190,7 @@
     requestAnimationFrame(schleife);
   }
 
+  BI.leiste.starten(zeit);
   anpassen();
   window.addEventListener("resize", anpassen);
   requestAnimationFrame(function (t) { vorher = t; schleife(t); });

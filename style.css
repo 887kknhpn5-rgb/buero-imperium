@@ -23,6 +23,18 @@ h1 { font-size: 18px; font-weight: 800; line-height: 1.2; }
   width: 44px; height: 44px; font: 700 24px/1 "Segoe UI", system-ui, sans-serif; color: #fff;
   background: #2f5563; border: 0; border-radius: 12px; cursor: pointer; touch-action: manipulation;
 }
+.zeit { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.zeit + .zoom { margin-left: 0; }
+.datum { min-width: 132px; margin-right: 4px; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.datum > span { display: block; }
+.tag { height: 6px; margin-top: 5px; border-radius: 3px; background: #12262e; overflow: hidden; }
+.tag span { display: block; height: 100%; border-radius: 3px; background: #ffd75e; transform-origin: left; }
+.kopf .zeit button { display: grid; place-items: center; }
+#pause svg { width: 22px; height: 22px; fill: currentColor; }
+#pause .aus, .steht #pause .an { display: none; }
+.steht #pause .aus { display: block; }
+.kopf #tempo { font-size: 17px; }
+.kopf .steht #pause, .kopf #tempo[aria-pressed=true] { background: #ffd75e; color: #1d3a45; }
 button:focus-visible { outline: 3px solid #ffd75e; outline-offset: 2px; }
 @media (hover: hover) { .kopf button:hover { background: #3b6777; } }
 
@@ -68,10 +80,16 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .tasten button { padding: 10px 14px; font: 600 15px "Segoe UI", system-ui, sans-serif; color: #fff; background: #1d3a45; border: 0; border-radius: 10px; }
 
 @media (max-width: 559px) {
+  /* Zu schmal für eine Reihe: oben Name und Zoom, darunter die Zeit. */
+  .kopf { flex-wrap: wrap; }
+  .zoom, .zeit + .zoom { margin-left: auto; }
+  .zeit { order: 1; width: 100%; margin: 0; }
+  .datum { flex: 1; }
   .minimenue { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; }
   .hinweis { width: 92%; }
 }
 @media (max-height: 420px) {
+  .kopf { padding-top: 4px; padding-bottom: 4px; }
   .minimenue { padding: 8px 12px; font-size: 14px; }
   .oben canvas { width: 46px; height: 46px; }
   dl { gap: 5px; margin-top: 6px; }

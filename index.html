@@ -5,11 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d3a45">
 <title>Büro-Imperium</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="kopf">
   <h1>Büro-Imperium</h1>
+  <div class="zeit" id="zeit">
+    <div class="datum">
+      <span id="datum"></span>
+      <span class="tag"><span id="tagbalken"></span></span>
+    </div>
+    <button type="button" id="pause">
+      <svg class="an" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+      <svg class="aus" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5v17L20.5 12z"/></svg>
+    </button>
+    <button type="button" id="tempo" aria-label="Doppeltes Tempo">2x</button>
+  </div>
   <div class="zoom">
     <button type="button" id="naeher" aria-label="Näher ran">+</button>
     <button type="button" id="weiter" aria-label="Weiter weg">−</button>
@@ -39,15 +50,18 @@
   <nav class="tasten" id="team" aria-label="Deine Mitarbeiter"></nav>
 </main>
 
-<!-- Reihenfolge ist wichtig: erst die Zahlen, dann die Logik, dann das Bild, zuletzt der Start. -->
-<script src="config.js"></script>
-<script src="js/raum.js"></script>
-<script src="js/figuren.js"></script>
-<script src="js/malen.js"></script>
-<script src="js/person.js"></script>
-<script src="js/zeichnen.js"></script>
-<script src="js/kamera.js"></script>
-<script src="js/minimenue.js"></script>
-<script src="js/main.js"></script>
+<!-- Reihenfolge ist wichtig: erst die Zahlen, dann die Logik, dann das Bild, zuletzt der Start.
+     Die Zahl hinter ?v= bei jeder neuen Fassung erhöhen, sonst zeigen Handys noch alte Dateien. -->
+<script src="config.js?v=3"></script>
+<script src="js/raum.js?v=3"></script>
+<script src="js/zeit.js?v=3"></script>
+<script src="js/figuren.js?v=3"></script>
+<script src="js/malen.js?v=3"></script>
+<script src="js/person.js?v=3"></script>
+<script src="js/zeichnen.js?v=3"></script>
+<script src="js/kamera.js?v=3"></script>
+<script src="js/minimenue.js?v=3"></script>
+<script src="js/leiste.js?v=3"></script>
+<script src="js/main.js?v=3"></script>
 </body>
 </html>
