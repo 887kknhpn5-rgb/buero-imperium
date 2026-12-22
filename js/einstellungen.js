@@ -45,7 +45,7 @@
   function fragen(ja) {
     sicher = ja;
     clearTimeout(sicherEnde);
-    neu.textContent = ja ? "Sicher? Alles wird gelöscht" : "Neues Spiel";
+    neu.textContent = ja ? "Sicher? " + (BI.durchgang.nr() > 1 ? "Auch deine Boni sind weg" : "Alles wird gelöscht") : "Neues Spiel";
     neu.classList.toggle("frage", ja);
     if (ja) sicherEnde = setTimeout(function () { fragen(false); }, 5000);
   }

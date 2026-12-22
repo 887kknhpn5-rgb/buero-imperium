@@ -81,7 +81,7 @@
     var st = BI.statistik.stand(), euro = BI.leiste.euro, upgrades = 0, liste = BI.gebaeude.liste();
     BI.config.upgrades.forEach(function (u) { upgrades += BI.upgrades.stufe(u.id); });
     s.figuren.forEach(function (f) { upgrades += BI.platz.erreicht(f); });
-    teil("titel").textContent = "Dein Imperium steht!";
+    teil("titel").textContent = BI.durchgang.nr() > 1 ? "Dein Imperium steht, zum " + BI.durchgang.nr() + ". Mal!" : "Dein Imperium steht!";
     teil("text").textContent = "Angefangen hast du im " + liste[0].name + " mit " + BI.config.mitarbeiter.length + " Leuten. Jetzt gehört dir das größte Gebäude im Spiel: " + liste[liste.length - 1].name + ".";
     teil("statistik").textContent = "";
     var g = gruppe("");
@@ -95,6 +95,15 @@
     kachel(g, euro.format(st.verdient), "Verdient");
     kachel(g, euro.format(st.loehne), "Löhne bezahlt");
     kachel(g, euro.format(st.groesster), "Größter Auftrag");
+    if (BI.durchgang.nr() > 1) {
+      var alle = BI.durchgang.gesamt(s.arbeit.erledigt);
+      g = gruppe("Alle " + BI.durchgang.nr() + " Durchgänge zusammen" + (alle.luecke ? " (nur, was mitgezählt wurde)" : ""));
+      kachel(g, dauer(alle.sekunden), "Spielzeit");
+      kachel(g, n(alle.auftraege), "Aufträge abgerechnet");
+      kachel(g, euro.format(alle.verdient), "Verdient");
+      kachel(g, euro.format(alle.groesster), "Größter Auftrag");
+    }
+    teil("plus").hidden = !BI.durchgang.kann();
     var wege = liste.filter(function (b) { return st.einzuege[b.id] !== undefined; });
     teil("weg").hidden = !wege.length;
     teil("weg").textContent = "";
@@ -116,6 +125,7 @@
   function starten(holenNeu) {
     holen = holenNeu;
     teil("weiter").addEventListener("click", function () { fenster.close(); });
+    teil("plus").addEventListener("click", function () { fenster.close(); BI.durchgangfenster.oeffnen(); });
     fenster.addEventListener("close", function () { lauf++; });
     window.addEventListener("resize", function () { if (fenster.open && ruhig.matches) malen(1.2); });
   }

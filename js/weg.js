@@ -238,7 +238,8 @@
   // ---------- Karten ----------
   function fuellen(s, f) {
     var euro = BI.leiste.euro, hier = BI.gebaeude.stufe();
-    teil("text").textContent = "Konto: " + euro.format(s.arbeit.geld) + (f ? ". Du sparst auf: " + f.gebaeude.name + "." : ". Du hast alle Gebäude!");
+    teil("text").textContent = "Konto: " + euro.format(s.arbeit.geld) + (f ? ". Du sparst auf: " + f.gebaeude.name + "." : ". Du hast alle Gebäude!") +
+      (BI.durchgang.nr() > 1 ? " Durchgang " + BI.durchgang.nr() + ", Boni: " + BI.durchgang.liste().map(function (b) { return b.jetzt; }).filter(Boolean).join(", ") + "." : "");
     stationen.textContent = "";
     BI.gebaeude.liste().forEach(function (b, i) {
       var li = neu("li", i === hier + 1 ? "ziel" : "", stationen), k = neu("div", "station", li);
@@ -251,6 +252,10 @@
         if (f || i < hier) return;
         var nochmal = neu("button", "umziehen", k, "Feier und Statistik");   // im letzten Gebäude
         nochmal.type = "button"; nochmal.addEventListener("click", function () { fenster.close(); BI.feier.oeffnen(); });
+        if (BI.durchgang.kann()) {
+          var plus = neu("button", "umziehen", k, "New Game+");
+          plus.type = "button"; plus.addEventListener("click", function () { fenster.close(); BI.durchgangfenster.oeffnen(); });
+        }
         return;
       }
       neu("p", "preis", k, euro.format(b.preis));

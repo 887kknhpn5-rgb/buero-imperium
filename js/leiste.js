@@ -3,7 +3,13 @@
   var datum = document.getElementById("datum"), balken = document.getElementById("tagbalken");
   var pause = document.getElementById("pause"), tempo = document.getElementById("tempo"), leiste = document.getElementById("zeit");
   var geld = document.getElementById("geld"), konto = document.getElementById("konto"), betrag = null;
-  var euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  var genau = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  // Ab einer Milliarde abgekürzt, sonst passt es nicht mehr ins Bild. kurz() kürzt schon ab einer Million, für schmale Knöpfe.
+  function abgekuerzt(wert, ab) {
+    var stufe = [[1e12, "Bio."], [1e9, "Mrd."], [1e6, "Mio."]].filter(function (s) { return s[0] >= ab && Math.abs(wert) >= s[0]; })[0];
+    return stufe ? (Math.trunc(wert / stufe[0] * 100) / 100).toLocaleString("de-DE") + " " + stufe[1] + "\u00a0€" : genau.format(wert);
+  }
+  var euro = { format: function (wert) { return abgekuerzt(wert, 1e9); }, kurz: function (wert) { return abgekuerzt(wert, 1e6); } };
   var gezeigt = "";
 
   function starten(z) {

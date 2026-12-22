@@ -14,7 +14,7 @@
   function proAbteilung() { return jetzt().etagen * BI.config.plaetzeProAbteilung; }
 
   // Im größeren Gebäude ist alles teurer. Glatte Beträge, damit es gut lesbar bleibt.
-  function preis(grund) { return glatt(grund, angabe("preisFaktor")); }
+  function preis(grund) { return glatt(grund, angabe("preisFaktor") * (1 - BI.durchgang.bonus("preis"))); }   // Laden und Ausstattung
   function platzpreis(grund) { return glatt(grund, jetzt().platzFaktor || angabe("preisFaktor")); }
   function glatt(grund, faktor) {
     var p = grund * faktor, schritt = p < 1000 ? 50 : p < 10000 ? 100 : 500;

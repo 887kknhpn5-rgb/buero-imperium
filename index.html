@@ -160,7 +160,20 @@
   <div id="feier-statistik"></div>
   <div id="feier-weg"></div>
   <p id="feier-dank"></p>
-  <div class="knoepfe"><button type="button" id="feier-weiter">Weiterspielen</button></div>
+  <div class="knoepfe"><button type="button" id="feier-weiter">Weiterspielen</button><button type="button" id="feier-plus">New Game+</button></div>
+</dialog>
+
+<dialog class="laden plusfenster" id="plus" aria-labelledby="plus-titel">
+  <div class="ladenkopf">
+    <h2 id="plus-titel"></h2>
+    <button type="button" class="zu" id="plus-zu" aria-label="Schließen">×</button>
+  </div>
+  <p id="plus-weg"></p>
+  <p id="plus-mal"></p>
+  <p>Deine Boni und deine Gesamtstatistik bleiben für immer.</p>
+  <h3 class="ladenteil">Wähle deinen Bonus und starte</h3>
+  <ul class="angebote" id="plus-boni"></ul>
+  <p class="rot" id="plus-fehler" hidden>Dein Browser konnte nicht speichern. Es ist nichts verloren, dein Spiel läuft weiter.</p>
 </dialog>
 
 <dialog class="laden menue" id="menue" aria-labelledby="menue-titel">
@@ -191,6 +204,7 @@
 <script src="config.js?v=32"></script>
 <script src="js/werkzeug.js?v=32"></script>
 <script src="js/speichern.js?v=32"></script>
+<script src="js/durchgang.js?v=32"></script>
 <script src="js/raum.js?v=32"></script>
 <script src="js/zeit.js?v=32"></script>
 <script src="js/upgrades.js?v=32"></script>
@@ -229,6 +243,7 @@
 <script src="js/weg.js?v=32"></script>
 <script src="js/umzug.js?v=32"></script>
 <script src="js/feier.js?v=32"></script>
+<script src="js/durchgangfenster.js?v=32"></script>
 <script src="js/einstellungen.js?v=32"></script>
 <script src="js/main.js?v=32"></script>
 </body>
