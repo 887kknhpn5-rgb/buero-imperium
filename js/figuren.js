@@ -93,6 +93,28 @@
     if (ziele.length) losgehen(f, eins(ziele)); else f.warten = 3;
   }
 
+  // Ist jemand gerade nicht bei der Arbeit und auch nicht schon auf dem Rückweg?
+  function unterwegs(f) { return !!f.gespraech || f.zustand === "pause" || (f.zustand === "laeuft" && f.ziel !== eigenerPlatz(f) && f.ort !== "tuer"); }
+
+  // Du schickst jemanden zurück an die Arbeit: Gespräch, Pause oder Weg enden sofort.
+  function zurueck(f, alle) {
+    if (!unterwegs(f)) return false;
+    var g = f.gespraech;
+    if (g) {
+      g.besuch.gespraech = g.gastgeber.gespraech = null;
+      losgehen(g.besuch, eigenerPlatz(g.besuch));
+    } else if (f.zustand === "laeuft") {   // auf demselben Weg umdrehen
+      var geschafft = f.anteil;
+      f.ort = f.ziel; losgehen(f, eigenerPlatz(f)); f.anteil = 1 - geschafft;
+    } else losgehen(f, eigenerPlatz(f));
+    // Wer Besuch erwartet hat oder hatte, arbeitet weiter.
+    alle.forEach(function (k) {
+      if (k.gast !== f && !(g && k === g.gastgeber)) return;
+      k.gast = null; k.schaut = 0; k.gesteWarten = 1; k.warten = Math.max(k.warten, BI.config.figuren.arbeitszeitMin);
+    });
+    return true;
+  }
+
   // ---------- Gespräche ----------
   var letztesThema = -1;
   function themenJetzt() {
@@ -228,6 +250,6 @@
 
   BI.figuren = {
     erstellen: erstellen, hinsetzen: hinsetzen, schritt: schritt, text: text, sitzt: sitzt, stimmung: stimmung,
-    spricht: spricht, satz: satz, tuerSollOffen: tuerSollOffen
+    unterwegs: unterwegs, zurueck: zurueck, spricht: spricht, satz: satz, tuerSollOffen: tuerSollOffen
   };
 })();

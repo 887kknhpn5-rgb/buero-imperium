@@ -30,6 +30,7 @@
 
   function starten(aktionen) {
     teil("reden").addEventListener("click", function () { aktionen.reden(offen); });
+    teil("zurueck").addEventListener("click", function () { aktionen.zurueck(offen); });
     teil("erhoehen").addEventListener("click", function () {
       if (gefragt) { aktionen.erhoehen(offen); fragen(false); } else fragen(true);
     });
@@ -39,6 +40,7 @@
     var f = offen, da = f.zustand !== "draussen", darf = BI.chef.kannReden(f, zeit), erhoehen = BI.chef.kannErhoehen(f, lohnOffen);
     teil("reden").disabled = !darf;
     setzen("redenInfo", darf || !da ? "gratis, wirkt kurz" : "wieder ab Woche " + (BI.zeit.woche(zeit) + 1));
+    teil("zurueck").disabled = !BI.figuren.unterwegs(f);
     if (!erhoehen && gefragt) fragen(false);
     teil("erhoehen").disabled = !erhoehen;
     teil("erhoehen").classList.toggle("frage", gefragt);

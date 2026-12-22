@@ -240,6 +240,7 @@
   });
   BI.minimenue.starten({
     reden: function (f) { BI.chef.reden(f, zeit); speichern(); },
+    zurueck: function (f) { BI.chef.zurueck(f, figuren); speichern(); },
     erhoehen: function (f) { BI.chef.erhoehen(f, kasse.offen); speichern(); }
   });
   BI.einstellungen.starten(speichern, anpassen);

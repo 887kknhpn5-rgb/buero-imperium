@@ -88,6 +88,7 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 
 .aktionen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
 .aktionen button { min-height: 52px; padding: 6px 4px; font: 700 15px/1.25 "Segoe UI", system-ui, sans-serif; color: #1d3a45; background: #ffd75e; border: 0; border-radius: 12px; cursor: pointer; }
+.aktionen .zurueck { grid-column: 1 / -1; min-height: 46px; }
 .aktionen b, .aktionen small { display: block; white-space: nowrap; }
 .aktionen small { font-size: 13px; font-weight: 600; }
 .aktionen .frage { background: #ff9d5c; }
@@ -178,7 +179,9 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .konto { padding-top: 2px; padding-bottom: 2px; }
   .minimenue { padding: 8px 12px; font-size: 14px; }
   .oben canvas { width: 46px; height: 46px; }
-  dl { gap: 5px; margin-top: 6px; }
+  dl { gap: 3px; margin-top: 4px; }
+  .aktionen { gap: 6px; margin-top: 7px; }
+  .aktionen .zurueck { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; }
 }
 @media (max-width: 379px) {
   .konto { padding: 5px 6px; }

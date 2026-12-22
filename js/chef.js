@@ -1,4 +1,4 @@
-// Was du als Chef tun kannst: reden (gratis, wirkt nur kurz) und den Lohn erhöhen (wirkt stark, kostet dauerhaft).
+// Was du als Chef tun kannst: reden (gratis, wirkt nur kurz), zurück an die Arbeit schicken und den Lohn erhöhen (wirkt stark, kostet dauerhaft).
 (function () {
   function c() { return BI.config.chef; }
 
@@ -32,6 +32,15 @@
     return true;
   }
 
+  // ---------- Zurück an die Arbeit: hilft gegen Stau, kostet etwas Laune ----------
+  function zurueck(f, figuren) {
+    if (!BI.figuren.zurueck(f, figuren)) return false;
+    BI.stimmung.aendern(f, -c().zurueck);
+    sagen(f, c().antworten.zurueck);
+    f.erholtZeit = 9;   // kein grünes Plus
+    return true;
+  }
+
   // ---------- Reaktion ----------
   function sagen(f, saetze) {
     f.spruch = { text: saetze[Math.floor(Math.random() * saetze.length)], zeit: 0 };
@@ -50,5 +59,5 @@
     });
   }
 
-  BI.chef = { kannReden: kannReden, reden: reden, voll: voll, neuerLohn: neuerLohn, kannErhoehen: kannErhoehen, erhoehen: erhoehen, schritt: schritt };
+  BI.chef = { kannReden: kannReden, reden: reden, voll: voll, neuerLohn: neuerLohn, kannErhoehen: kannErhoehen, erhoehen: erhoehen, zurueck: zurueck, schritt: schritt };
 })();

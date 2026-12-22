@@ -5,7 +5,8 @@ var BI = window.BI || {};
 BI.config = {
   abteilungen: [
     // Die Arbeit wandert von oben nach unten. sekundenProFall = reine Arbeitszeit am Tisch, Pausen kommen dazu.
-    { id: "marketing", name: "Marketing", farbe: "#d9583b", sekundenProFall: 10, aufgabe: "Kunden gewinnen",
+    // Marketing braucht am längsten, sonst staut es sich dahinter von allein.
+    { id: "marketing", name: "Marketing", farbe: "#d9583b", sekundenProFall: 15, aufgabe: "Kunden gewinnen",
       ergebnis: "kunde", arbeitsGeste: "telefon", moebel: "pinnwand" },
     { id: "sales",     name: "Sales",     farbe: "#d9951a", sekundenProFall: 11, aufgabe: "Vertrag abschließen",
       ergebnis: "vertrag", arbeitsGeste: "telefon", moebel: "whiteboard" },
@@ -74,12 +75,14 @@ BI.config = {
       grundwert: 8,       // und so viel höher bleibt die Laune auf Dauer
       hoechstens: 5       // so oft pro Person
     },
+    zurueck: 5,           // so viel Laune kostet es, jemanden zurück an die Arbeit zu schicken
     spruchDauer: 3.5,     // Sekunden, die eine Antwort zu lesen ist
     antworten: {
       gut: ["Danke, läuft bei mir!", "Schön, dass du fragst.", "Alles bestens, Chef!"],
       mittel: ["Danke, das tut gut.", "Gut, dass wir reden.", "Okay, weiter geht's."],
       schlecht: ["Endlich hört mal jemand zu.", "Das war nötig. Danke."],
       stress: ["Puh, es ist echt viel.", "Danke, ich schaff das."],
+      zurueck: ["Bin ja schon unterwegs.", "Schon gut, ich geh ja.", "Nicht mal fünf Minuten?"],
       erhoehung: ["Mehr Geld? Danke, Chef!", "Wow, das hat sich gelohnt!", "Jetzt geb ich richtig Gas!"]
     }
   },
@@ -103,8 +106,8 @@ BI.config = {
   figuren: {
     tempo: 105,                 // Laufgeschwindigkeit (höher = schneller)
     abstandBeimReinkommen: 1.8, // Sekunden zwischen zwei Figuren an der Tür
-    arbeitszeitMin: 9,          // so lange bleiben sie mindestens am Platz (Sekunden)
-    arbeitszeitMax: 22,         // ... und höchstens, dann gehen sie kurz weg
+    arbeitszeitMin: 25,         // so lange bleiben sie mindestens am Platz (Sekunden)
+    arbeitszeitMax: 50,         // ... und höchstens, dann gehen sie kurz weg
     pauseMin: 2.5,              // Sekunden in der Küche, am Drucker oder am Pausentisch
     pauseMax: 4.5,
     gesteAbstandMin: 1.5,       // Sekunden zwischen zwei Gesten am Tisch
