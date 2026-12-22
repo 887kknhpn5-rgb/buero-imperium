@@ -32,8 +32,8 @@ BI.config = {
     { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 1000000, auftrag: { von: 10000, bis: 16000 }, preisFaktor: 28, platzFaktor: 6.25, lohnFaktor: 5, look: "campus" },
     { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 6, preis: 3000000, auftrag: { von: 14000, bis: 22000 }, preisFaktor: 40, platzFaktor: 6, lohnFaktor: 9, look: "wolkenkratzer" },
     { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 10000000, auftrag: { von: 25000, bis: 40000 }, preisFaktor: 58, platzFaktor: 6, lohnFaktor: 16, look: "megatower" },
-    // Das Finale. mindestStufe: So weit muss vorher jeder Arbeitsplatz ausgebaut sein.
-    { id: "ring",          name: "Imperium-Ring",           etagen: 20, preis: 50000000, mindestStufe: 4, kommtBald: true }
+    // Das Finale. mindestStufe: So weit muss vorher jeder Arbeitsplatz ausgebaut sein. alleManager: Auf jeder Etage müssen alle Manager da sein.
+    { id: "ring",          name: "Imperium-Ring",           etagen: 20, preis: 50000000, mindestStufe: 4, alleManager: true, auftrag: { von: 60000, bis: 90000 }, preisFaktor: 110, platzFaktor: 10, lohnFaktor: 36, look: "ring" }
   ],
   umzugNurVoll: true,     // true = das nächste Gebäude gibt es erst, wenn alle Plätze besetzt sind
 
@@ -304,7 +304,7 @@ BI.config = {
 
   // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
   // leute = so viele arbeiten schon da, gebaeude = dort geht es los.
-  // voll = alles ist gekauft und auf der höchsten Stufe, alle sitzen schon und die FPS-Anzeige ist an (für den Leistungstest).
+  // voll = alles ist gekauft und auf der höchsten Stufe (eine Zahl = nur bis zu dieser Stufe, ohne FPS-Anzeige), alle sitzen schon und die FPS-Anzeige ist an (für den Leistungstest).
   tests: {
     umzug:  { start: 140000, wochenProMonat: 4, leute: 12 },
     halle:  { start: 300000, wochenProMonat: 4, leute: 15, gebaeude: "lagerhalle" },
@@ -316,6 +316,8 @@ BI.config = {
     turm:   { start: 20000000, wochenProMonat: 4, leute: 52, gebaeude: "wolkenkratzer" },
     umzug5: { start: 14000000, wochenProMonat: 4, leute: 72, gebaeude: "wolkenkratzer" },
     mega:   { start: 60000000, wochenProMonat: 4, leute: 78, gebaeude: "megatower" },
+    finale: { start: 75000000, wochenProMonat: 4, leute: 120, gebaeude: "megatower", voll: 4 },
+    ring:   { start: 500000000, wochenProMonat: 4, leute: 240, gebaeude: "ring", voll: true },
     max:    { start: 100000000, wochenProMonat: 4, leute: 72, gebaeude: "wolkenkratzer", voll: true },
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },

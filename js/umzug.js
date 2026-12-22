@@ -33,8 +33,9 @@
     g.fillStyle = "#8cc47c"; g.fillRect(0, boden - 6, b, h);
     g.fillStyle = "#566a74"; g.fillRect(0, boden + 8, b, h * 0.15);
     for (i = 0; i * 34 < b; i++) M.kasten(g, i * 34 + 6, boden + 7 + h * 0.075, 18, 2.4, 1, "rgba(255,255,255,.75)");
-    var m = Math.min(1.15, b / 330), gross = Math.min(m, h * 0.66 / 210 * Math.max(1, 5 / (neues.etagen + 0.5)));
-    BI.weg.haus(g, alt, b * 0.2, boden, Math.min(m, gross)); BI.weg.haus(g, neues, b * 0.76, boden, gross);
+    var m = Math.min(1.15, b / 330);
+    function gross(haus) { return Math.min(m * 1.2, (boden - 6) / BI.weg.hoehe(haus)); }   // so groß wie möglich, ohne oben anzustoßen
+    BI.weg.haus(g, alt, b * 0.2, boden, gross(alt)); BI.weg.haus(g, neues, b * 0.76, boden, gross(neues));
     moebelwagen(g, b * (0.2 + 0.56 * t), boden + h * 0.12, m * 0.8, takt);
   }
 
