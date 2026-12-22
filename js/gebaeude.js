@@ -14,8 +14,10 @@
   function proAbteilung() { return jetzt().etagen * BI.config.plaetzeProAbteilung; }
 
   // Im größeren Gebäude ist alles teurer. Glatte Beträge, damit es gut lesbar bleibt.
-  function preis(grund) {
-    var p = grund * angabe("preisFaktor"), schritt = p < 1000 ? 50 : p < 10000 ? 100 : 500;
+  function preis(grund) { return glatt(grund, angabe("preisFaktor")); }
+  function platzpreis(grund) { return glatt(grund, jetzt().platzFaktor || angabe("preisFaktor")); }
+  function glatt(grund, faktor) {
+    var p = grund * faktor, schritt = p < 1000 ? 50 : p < 10000 ? 100 : 500;
     return p === grund ? grund : Math.round(p / schritt) * schritt;
   }
 
@@ -54,5 +56,5 @@
   }
 
   BI.gebaeude = { liste: liste, stufe: function () { return stufe; }, plaetze: plaetze, jetzt: jetzt, naechstes: naechstes, fortschritt: fortschritt,
-    proAbteilung: proAbteilung, preis: preis, lohn: lohn, lohnNachUmzug: lohnNachUmzug, auftrag: auftrag, kannUmziehen: kannUmziehen, umziehen: umziehen, setzen: setzen };
+    proAbteilung: proAbteilung, preis: preis, platzpreis: platzpreis, lohn: lohn, lohnNachUmzug: lohnNachUmzug, auftrag: auftrag, kannUmziehen: kannUmziehen, umziehen: umziehen, setzen: setzen };
 })();
