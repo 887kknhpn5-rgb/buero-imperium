@@ -11,6 +11,8 @@
   function nummer(id) { for (var i = 0; i < kette.length; i++) if (kette[i].id === id) return i; }
 
   function schritt(a, figuren, dt) {
+    a.leute = {};
+    figuren.forEach(function (f) { a.leute[f.daten.abteilung] = (a.leute[f.daten.abteilung] || 0) + 1; });
     figuren.forEach(function (f) {
       if (f.zustand !== "arbeitet" || f.gespraech) return;   // unterwegs oder im Gespräch bleibt die Arbeit liegen
       var i = nummer(f.daten.abteilung), abt = kette[i];
@@ -40,7 +42,9 @@
     a.fluege.push({ von: f.daten, nach: naechste ? naechste.id : null, art: kette[i].ergebnis, betrag: naechste ? 0 : BI.config.geld.proVertrag, zeit: 0 });
   }
 
-  function stau(a, id) { return a.wartet[id] >= BI.config.arbeit.stauAb; }
+  // Mehr Leute schaffen auch einen größeren Stapel.
+  function spielraum(a, id) { return BI.config.arbeit.stauProPerson * Math.max(0, (a.leute && a.leute[id] || 1) - 1); }
+  function stau(a, id) { return a.wartet[id] >= BI.config.arbeit.stauAb + spielraum(a, id); }
 
-  BI.arbeit = { erstellen: erstellen, schritt: schritt, stau: stau };
+  BI.arbeit = { erstellen: erstellen, schritt: schritt, stau: stau, spielraum: spielraum };
 })();

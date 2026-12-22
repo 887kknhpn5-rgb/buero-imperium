@@ -4,39 +4,44 @@
   function eins(liste) { return liste[Math.floor(Math.random() * liste.length)]; }
 
   function erstellen() {
-    var c = BI.config.figuren;
-    return BI.config.mitarbeiter.map(function (m, i) {
-      return {
-        daten: m,
-        lohn: m.lohn, erhoehungen: 0,
-        zufriedenheit: BI.config.zufriedenheit.start,
-        zustand: "draussen",   // draussen | laeuft | arbeitet | pause | besuch
-        ort: "tuer", ziel: null,
-        anteil: 0,             // wie viel vom Weg geschafft ist (0 bis 1)
-        warten: 0.9 + i * c.abstandBeimReinkommen,
-        traegt: "",            // was in der Hand ist: "flasche", "tasse", "snack", "blatt", "stapel", "hefter" oder "ordner"
-        aufTisch: { papier: "", flasche: 0, tasse: 0, snack: 0 },   // was am Platz abgestellt ist (Zahl = Schlucke oder Bissen)
-        trinkt: "flasche",     // was bei der Geste "trinken" in der Hand ist
-        geste: "", gesteZeit: 0, gesteWarten: zufall(1, 3),
-        fall: null,            // woran gerade gearbeitet wird: { anteil } von 0 bis 1 (siehe arbeit.js)
-        gast: null,            // wer gerade zu Besuch kommt oder da ist
-        gespraech: null,       // { saetze, nummer, zeit, besuch, gastgeber }
-        gestresst: false,      // zu viele Fälle warten (siehe stimmung.js)
-        gespraechWoche: 0,     // in welcher Woche du zuletzt mit der Person geredet hast (siehe chef.js)
-        verfliegt: 0,          // Laune vom Gespräch, die wieder verschwindet
-        spruch: null,          // Antwort an dich: { text, zeit }
-        schaut: 0,             // Kopf zur Seite: -1 links, 1 rechts
-        takt: i * 1.7,         // für Beine, Arme und Blinzeln
-        x: 0, y: 0, ansicht: "vorn", blick: 1
-      };
-    });
+    return BI.config.mitarbeiter.map(function (m, i) { return person(m, i, 0.9 + i * BI.config.figuren.abstandBeimReinkommen); });
+  }
+
+  // Jemand Neues kommt gleich zur Tür herein.
+  function dazu(alle, m) { var f = person(m, alle.length, 0.5); alle.push(f); return f; }
+
+  function person(m, i, warten) {
+    return {
+      daten: m,
+      lohn: m.lohn, erhoehungen: 0,
+      monatsAnteil: 1,       // weniger als 1 nur im ersten Monat nach dem Einstellen
+      zufriedenheit: BI.config.zufriedenheit.start,
+      zustand: "draussen",   // draussen | laeuft | arbeitet | pause | besuch
+      ort: "tuer", ziel: null,
+      anteil: 0,             // wie viel vom Weg geschafft ist (0 bis 1)
+      warten: warten,
+      traegt: "",            // was in der Hand ist: "flasche", "tasse", "snack", "blatt", "stapel", "hefter" oder "ordner"
+      aufTisch: { papier: "", flasche: 0, tasse: 0, snack: 0 },   // was am Platz abgestellt ist (Zahl = Schlucke oder Bissen)
+      trinkt: "flasche",     // was bei der Geste "trinken" in der Hand ist
+      geste: "", gesteZeit: 0, gesteWarten: zufall(1, 3),
+      fall: null,            // woran gerade gearbeitet wird: { anteil } von 0 bis 1 (siehe arbeit.js)
+      gast: null,            // wer gerade zu Besuch kommt oder da ist
+      gespraech: null,       // { saetze, nummer, zeit, besuch, gastgeber }
+      gestresst: false,      // zu viele Fälle warten (siehe stimmung.js)
+      gespraechWoche: 0,     // in welcher Woche du zuletzt mit der Person geredet hast (siehe chef.js)
+      verfliegt: 0,          // Laune vom Gespräch, die wieder verschwindet
+      spruch: null,          // Antwort an dich: { text, zeit }
+      schaut: 0,             // Kopf zur Seite: -1 links, 1 rechts
+      takt: i * 1.7,         // für Beine, Arme und Blinzeln
+      x: 0, y: 0, ansicht: "vorn", blick: 1
+    };
   }
 
   // Nach dem Laden sitzen alle gleich am Platz.
   function hinsetzen(f) {
     var c = BI.config.figuren;
     f.zustand = "arbeitet"; f.ort = eigenerPlatz(f); f.ziel = null; f.ansicht = "vorn";
-    f.warten = zufall(c.arbeitszeitMin, c.arbeitszeitMax);
+    f.warten = zufall(c.arbeitszeitMin, c.arbeitszeitMax) * BI.bewerber.wert(f, "sitzen");
   }
 
   function abteilung(f) { return BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0]; }
@@ -49,7 +54,7 @@
     f.ort = f.ziel; f.ziel = null;
     if (f.ort === eigenerPlatz(f)) {
       f.zustand = "arbeitet"; f.ansicht = "vorn"; abstellen(f); f.gesteWarten = zufall(1.5, 3);
-      f.warten = zufall(c.arbeitszeitMin, c.arbeitszeitMax);
+      f.warten = zufall(c.arbeitszeitMin, c.arbeitszeitMax) * BI.bewerber.wert(f, "sitzen");
     } else if (f.ort.indexOf("besuch:") === 0) {
       redenAnfangen(f, alle.filter(function (k) { return k.gast === f; })[0], raum);
     } else {
@@ -249,7 +254,7 @@
   }
 
   BI.figuren = {
-    erstellen: erstellen, hinsetzen: hinsetzen, schritt: schritt, text: text, sitzt: sitzt, stimmung: stimmung,
+    erstellen: erstellen, dazu: dazu, hinsetzen: hinsetzen, schritt: schritt, text: text, sitzt: sitzt, stimmung: stimmung,
     unterwegs: unterwegs, zurueck: zurueck, spricht: spricht, satz: satz, tuerSollOffen: tuerSollOffen
   };
 })();

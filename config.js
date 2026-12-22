@@ -16,15 +16,16 @@ BI.config = {
 
   geld: {
     start: 5000,
-    proVertrag: 520,      // kommt, sobald Finance einen Vertrag abgerechnet hat
-    ziel: 15000           // so viel muss am Zahltag übrig sein, nachdem alle Löhne bezahlt sind
+    proVertrag: 700,      // kommt, sobald Finance einen Vertrag abgerechnet hat
+    ziel: 40000           // so viel muss am Zahltag übrig sein, nachdem alle Löhne bezahlt sind
   },
 
   arbeit: {
     wartetAmAnfang: 1,    // so viele Fälle liegen zu Beginn schon bei Sales und Finance
     stauAb: 6,            // ab so vielen wartenden Fällen wird die Anzeige rot
+    stauProPerson: 2,     // ... und so viele mehr für jede weitere Person in der Abteilung
     flugDauer: 1.2,       // Sekunden, bis ein Fall beim nächsten Tisch ankommt
-    geldDauer: 2          // Sekunden, die "+520 €" zu sehen ist
+    geldDauer: 2          // Sekunden, die "+700 €" zu sehen ist
   },
 
   // Plätze pro Abteilung. Besetzt ist, wer unten einen "platz" hat (0 = erster Tisch).
@@ -38,6 +39,36 @@ BI.config = {
     { id: 3, name: "Lena", abteilung: "finance",   platz: 0, lohn: 2400, haut: "#93603f", haare: "#1d181a", frisur: "dutt", brille: true,
       oben: "#3c9a70", hemd: "#f7f3e6", hose: "#54483f", schuhe: "#2b2523" }
   ],
+
+  // Neue Leute. Der erste zusätzliche Schreibtisch kostet tischPreis, jeder weitere tischMehr mehr.
+  einstellen: {
+    tischPreis: 1000,
+    tischMehr: 500,
+    bewerber: 3,          // so viele stehen zur Wahl, höchstens so viele wie es Stärken gibt
+    // lohn, tempo ...: 1 = normal, 1.15 = 15 % mehr. sinken = wie schnell die Laune sinkt, erholung = wie viel Pausen und Kollegen bringen,
+    // sitzen = wie lange jemand am Stück am Platz bleibt.
+    staerken: [
+      { id: "schnell",  name: "schnell",   text: "Arbeitet 15 % schneller, kostet aber mehr.", lohn: 1.15, tempo: 1.15 },
+      { id: "sparsam",  name: "günstig",   text: "Braucht wenig Lohn, arbeitet 8 % langsamer.", lohn: 0.82, tempo: 0.92 },
+      { id: "gelassen", name: "gelassen",  text: "Die Laune sinkt 30 % langsamer.", lohn: 1.04, sinken: 0.7 },
+      { id: "fleissig", name: "fleißig",   text: "Bleibt länger am Platz und macht weniger Pausen.", lohn: 1.08, sitzen: 1.7 },
+      { id: "gesellig", name: "gesellig",  text: "Pausen und Gespräche heben die Laune doppelt.", lohn: 1.02, erholung: 2 }
+    ],
+    // Name und passende Frisuren
+    namen: [["Emma", ["lang", "dutt"]], ["Sofia", ["lang", "dutt"]], ["Aylin", ["lang", "dutt"]], ["Hanna", ["lang", "dutt"]], ["Clara", ["lang", "dutt"]],
+      ["Nora", ["lang", "dutt", "kurz"]], ["Jana", ["lang", "dutt"]], ["Mira", ["lang", "dutt"]], ["Ida", ["lang", "dutt"]], ["Leyla", ["lang", "dutt"]],
+      ["Ben", ["kurz"]], ["Emre", ["kurz"]], ["Felix", ["kurz"]], ["Jonas", ["kurz"]], ["Malik", ["kurz"]],
+      ["Oskar", ["kurz"]], ["Paul", ["kurz"]], ["Samir", ["kurz"]], ["Theo", ["kurz"]], ["Luca", ["kurz"]]],
+    aussehen: {
+      haut: ["#f1c7a5", "#e7b48e", "#dba57c", "#b97f57", "#93603f", "#6f4630"],
+      haare: ["#7b3f22", "#2d2522", "#1d181a", "#c99a4e", "#a8552b", "#55555c"],
+      oben: ["#cf5a40", "#33475f", "#3c9a70", "#7a5ea8", "#c98a2b", "#3f7f9c", "#a34a6b", "#5b6b4a"],
+      hemd: ["#fff6ee", "#f3f6fa", "#f7f3e6", "#dfeaf3"],
+      hose: ["#2f3b4c", "#3a3f49", "#54483f", "#26303a"],
+      schuhe: ["#6b3326", "#3b2a22", "#2b2523"],
+      krawatte: ["#e0a02a", "#b8433a", "#3a6ea5"]
+    }
+  },
 
   zeit: {
     sekundenProTag: 20,   // so lange dauert ein Tag im Spiel
@@ -169,7 +200,7 @@ BI.config = {
 
   // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
   tests: {
-    ziel:   { start: 22000, wochenProMonat: 1 },
+    ziel:   { start: 47000, wochenProMonat: 1 },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
     stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }

@@ -16,7 +16,8 @@
     offen = f; gezeigt = {}; fragen(false);
     var abt = BI.config.abteilungen.filter(function (a) { return a.id === f.daten.abteilung; })[0];
     fenster.style.setProperty("--abteilung", abt.farbe);
-    setzen("name", f.daten.name); setzen("abteilung", abt.name);
+    var staerke = BI.bewerber.staerke(f);
+    setzen("name", f.daten.name); setzen("abteilung", abt.name + (staerke ? ", " + staerke.name : ""));
     fenster.hidden = false;
   }
   // ---------- Knöpfe ----------

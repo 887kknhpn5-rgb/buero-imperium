@@ -402,7 +402,7 @@
     M.schrift(g, text, x, y + gr, 16 * gr, "#ffffff");
   }
 
-  // Freier Platz: gestrichelter Umriss mit Plus. Kaufen kommt später.
+  // Freier Platz: gestrichelter Umriss mit Plus. Antippen öffnet die Bewerber.
   function freierPlatz(p, abt, hell) {
     var x = p.tisch.x, y = p.tisch.y - 16, dunkel = M.dunkler(abt.farbe, 0.25);
     g.save();

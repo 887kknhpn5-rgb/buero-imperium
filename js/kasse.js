@@ -11,7 +11,8 @@
 
   function tageProMonat() { return BI.config.zeit.tageProWoche * BI.config.zeit.wochenProMonat; }
   function tageBisZahltag(zeit) { return tageProMonat() - zeit.tage % tageProMonat(); }
-  function lohnsumme(figuren) { return figuren.reduce(function (s, f) { return s + f.lohn; }, 0); }
+  function faellig(f) { return Math.round(f.lohn * f.monatsAnteil); }   // was am nächsten Zahltag für diese Person fällig ist
+  function lohnsumme(figuren) { return figuren.reduce(function (s, f) { return s + faellig(f); }, 0); }
 
   // Nach jedem vergangenen Tag aufrufen. Gibt zurück, was passiert ist:
   // null, "bezahlt", "offen", "pleite" oder "ziel" (bezahlt und Ziel zum ersten Mal erreicht).
@@ -36,8 +37,8 @@
 
   function zahlen(arbeit, figuren, summe) {
     arbeit.geld -= summe;
-    figuren.forEach(function (f) { arbeit.fluege.push({ von: f.daten, nach: null, art: "lohn", betrag: -f.lohn, zeit: 0 }); });
+    figuren.forEach(function (f) { arbeit.fluege.push({ von: f.daten, nach: null, art: "lohn", betrag: -faellig(f), zeit: 0 }); f.monatsAnteil = 1; });
   }
 
-  BI.kasse = { erstellen: erstellen, tagVorbei: tagVorbei, nachzahlen: nachzahlen, tageBisZahltag: tageBisZahltag, lohnsumme: lohnsumme };
+  BI.kasse = { erstellen: erstellen, tagVorbei: tagVorbei, nachzahlen: nachzahlen, tageBisZahltag: tageBisZahltag, tageProMonat: tageProMonat, lohnsumme: lohnsumme };
 })();

@@ -117,7 +117,7 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .ladenkopf b { color: #ffd75e; }
 .ladenkopf .rot { color: #ffab9c; font-weight: 700; }
 .ladenkopf .zu { margin: -4px -8px 0 0; }
-#angebote { display: grid; gap: 8px; margin: 0; padding: 2px 12px 14px; list-style: none; }
+.angebote { display: grid; gap: 8px; margin: 0; padding: 2px 12px 14px; list-style: none; }
 .angebot { display: grid; grid-template-columns: 64px minmax(0, 1fr) 88px; gap: 12px; align-items: center; padding: 10px; border-radius: 14px; background: #12262e; }
 .angebot canvas { width: 64px; height: 64px; display: block; }
 .angebot h3 { font-size: 17px; line-height: 1.25; }
@@ -125,6 +125,9 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .angebot .stufe { color: #a9c0c8; }
 .angebot button { min-height: 48px; font: 700 16px "Segoe UI", system-ui, sans-serif; color: #1d3a45; background: #ffd75e; border: 0; border-radius: 12px; cursor: pointer; }
 .angebot button:disabled { background: #2f5563; color: #c7d8de; cursor: default; }
+.angebot button.frage { background: #ff9d5c; }
+.personal { border-top: 6px solid var(--abteilung); }
+.personal .angebot { grid-template-columns: 64px minmax(0, 1fr) 104px; }
 .angebot.neu { animation: neu .8s; }
 
 /* Einstellungen */
@@ -172,6 +175,8 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .hinweis { width: 92%; }
   .angebot { grid-template-columns: 52px minmax(0, 1fr) 78px; gap: 10px; }
   .angebot canvas { width: 52px; height: 52px; }
+  .personal .angebot { grid-template-columns: 52px minmax(0, 1fr); gap: 8px 10px; }
+  .personal .angebot button { grid-column: 1 / -1; min-height: 44px; }
   .angebot .jetzt { display: none; }
 }
 @media (max-height: 420px) {
