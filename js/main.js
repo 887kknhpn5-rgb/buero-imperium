@@ -264,6 +264,7 @@
 
   // Nur für Testadressen: gleich im richtigen Gebäude und mit mehr Leuten anfangen.
   function testAufbau(t) {
+    if (t.statistik) { zeit.tage = t.tage; arbeit.erledigt = t.erledigt; BI.statistik.setzen(t.statistik, 0); }
     if (t.gebaeude) BI.gebaeude.setzen(t.gebaeude);
     for (var i = figuren.length; i < (t.leute || 0); i++) {
       var a = BI.config.abteilungen[i % 3].id, b = BI.bewerber.liste(spiel.saat, figuren, a)[0];
@@ -271,7 +272,6 @@
       BI.figuren.dazu(figuren, b).warten = 1 + i * 0.7;
     }
     if (t.voll) testVoll();
-    if (t.statistik) { zeit.tage = t.tage; arbeit.erledigt = t.erledigt; BI.statistik.setzen(t.statistik, 0); }
   }
   // Leistungstest: jeder Platz, der Laden und jeder Mitarbeiter auf der höchsten Stufe, dazu alle Manager.
   function testVoll() {
