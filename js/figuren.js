@@ -33,6 +33,7 @@
       erholtZeit: 9, wechselZeit: 0,   // Sekunden seit der letzten Erholung und seit dem letzten Smiley-Wechsel (siehe stimmung.js)
       raucherWoche: 0, geschickt: false,   // wann du die Person zuletzt zum Rauchen geschickt hast, und ob sie es gerade deshalb tut (siehe chef.js)
       verfliegt: 0,          // Laune vom Gespräch, die wieder verschwindet
+      druck: 0,              // Laune, die die Rush Hour gekostet hat und die danach zurückkommt (siehe rushhour.js)
       spruch: null,          // Antwort an dich: { text, zeit }
       schaut: 0,             // Kopf zur Seite: -1 links, 1 rechts
       takt: i * 1.7,         // für Beine, Arme und Blinzeln
@@ -98,6 +99,7 @@
 
   // Kurz weg vom Tisch: Kollegen besuchen oder Küche, Drucker, Pausentisch, Raucherplatz.
   function aufstehen(f, alle) {
+    if (BI.rushhour.laeuft() && Math.random() >= BI.config.rushhour.pausen) { f.warten = zufall(4, 8); return; }   // keine Zeit für Pausen
     var kollegen = alle.filter(function (k) { return k !== f && k.zustand === "arbeitet" && !k.gast; });
     if (kollegen.length && Math.random() < BI.config.figuren.gespraechChance) {
       var k = eins(kollegen);
