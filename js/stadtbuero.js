@@ -138,7 +138,7 @@
 
   // ---------- Unten im Bild: Fensterfront mit Blick über die Stadt ----------
   function aussicht(g, r) {
-    var y = r.quer ? 794 : 1096, h = r.hoehe - y, hoeher = (r.etage - 1) * 8, i;
+    var y = r.vorn, h = r.hoehe - y, hoeher = (r.etage - 1) * 8, i;
     g.fillStyle = M.verlauf(g, 0, y, 0, r.hoehe, "#8fd0f0", "#d9eff8"); g.fillRect(0, y, r.breite, h);
     for (i = 0; i * 46 < r.breite; i++) {
       var hh = h * (0.4 + ((i * 37) % 11) / 20) - hoeher, x = i * 46, b = 30 + (i * 13) % 18;
@@ -162,8 +162,8 @@
     waende(g, r);
     K(g, r.tuer.x - 36, w + 12, 72, 24, 3, "#7c2f36"); M.form(g, r.tuer.x - 32, w + 15, 64, 18, 2); g.lineWidth = 1.6; g.strokeStyle = GOLD; g.stroke();
     W.kueche(r);
-    if (a === "empfang") { W.chefbuero(r); W.bild(r.quer ? 1302 : 598, 32, r.quer ? 70 : 46, r.quer ? 52 : 40, "kurve"); }
-    else { (a === "boerse" ? besprechung : lounge)(g, r, W); if (a === "boerse") kurse(g, r.quer ? 1289 : 599, 28, r.quer ? 98 : 88, 62, 1); else W.bild(r.quer ? 1302 : 602, 30, r.quer ? 70 : 60, 54, "berg"); }
+    if (a === "empfang") { W.chefbuero(r); W.bild(r.quer ? 1502 : 598, 32, r.quer ? 70 : 46, r.quer ? 52 : 40, "kurve"); }
+    else { (a === "boerse" ? besprechung : lounge)(g, r, W); if (a === "boerse") kurse(g, r.quer ? 1489 : 599, 28, r.quer ? 98 : 88, 62, 1); else W.bild(r.quer ? 1502 : 602, 30, r.quer ? 70 : 60, 54, "berg"); }
     if (r.quer) {
       if (a === "empfang") { aufzug(g, r.aufzug.x, w, 0, 1); schriftzug(g, 456, 28, 212); empfangstresen(g, 560, 262); }
       else if (a === "boerse") { kurse(g, 456, 24, 214, 82, 0); handelsinsel(g, 566, 290); W.regal(r.regal.x, r.regal.y, 78, 92); }
@@ -172,7 +172,7 @@
     saeule(g, r.halle.x, r); saeule(g, r.chef.x, r);
     BI.config.abteilungen.forEach(function (k) { W.teppich(r.zonen[k.id], k.farbe); });
     if (a !== "empfang") M.umPulte(g, r, 788, "#2b3f4c", function () { aussicht(g, r); });
-    else if (r.quer) { bulle(g, 525, 842); hecke(g, 110, 838, 150); hecke(g, 1035, 838, 170); hecke(g, 1465, 838, 130); }
+    else if (r.quer) { bulle(g, 590, 842); hecke(g, 110, 838, 150); hecke(g, 1170, 838, 170); hecke(g, 1640, 838, 130); }
   }
 
   // ---------- Was sich bewegt ----------
