@@ -590,6 +590,7 @@
       } else gruen(z.y + 30, "hanf-" + a.id, z.x + z.b - 20, z.y + 30, 0.8, "bogenhanf");
     });
 
+    BI.raucher.dazu(raum, function (y, name, x, unten, rand, abstand, stand, malen) { fertig(y, name, x, unten, rand, abstand, stand, function () { malen(g); }); }, FEST);
     BI.managerbild.dazu(raum, dazu, figuren, maus);   // nutzt selbst Zwischenbilder
 
     var ti = raum.tisch, w = raum.wasser, d = raum.drucker;

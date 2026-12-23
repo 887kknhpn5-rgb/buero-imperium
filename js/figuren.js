@@ -20,7 +20,7 @@
       ort: "tuer", ziel: null,
       anteil: 0,             // wie viel vom Weg geschafft ist (0 bis 1)
       warten: warten,
-      traegt: "",            // was in der Hand ist: "flasche", "tasse", "snack", "blatt", "stapel", "hefter" oder "ordner"
+      traegt: "",            // was in der Hand ist: "flasche", "tasse", "snack", "blatt", "stapel", "hefter", "ordner" oder "zigarette"
       aufTisch: { papier: "", flasche: 0, tasse: 0, snack: 0 },   // was am Platz abgestellt ist (Zahl = Schlucke oder Bissen)
       trinkt: "flasche",     // was bei der Geste "trinken" in der Hand ist
       geste: "", gesteZeit: 0, gesteWarten: zufall(1, 3),
@@ -56,7 +56,7 @@
 
   function eigenerPlatz(f) { return f.daten.abteilung + ":" + f.daten.platz; }
 
-  function losgehen(f, ziel) { f.ziel = ziel; f.zustand = "laeuft"; f.anteil = 0; f.geste = ""; f.schaut = 0; }
+  function losgehen(f, ziel) { f.ziel = ziel; f.zustand = "laeuft"; f.anteil = 0; f.geste = ""; f.schaut = 0; if (f.traegt === "zigarette") f.traegt = ""; }
 
   function ankommen(f, alle, raum) {
     var c = BI.config.figuren;
@@ -67,10 +67,12 @@
     } else if (f.ort.indexOf("besuch:") === 0) {
       redenAnfangen(f, alle.filter(function (k) { return k.gast === f; })[0], raum);
     } else {
-      f.zustand = "pause"; f.ansicht = f.ort === "pausentisch" ? "vorn" : f.ort === "snack" ? "seite" : "hinten";
+      var raucht = f.ort.indexOf("rauchen:") === 0;
+      f.zustand = "pause"; f.ansicht = raucht || f.ort === "pausentisch" ? "vorn" : f.ort === "snack" ? "seite" : "hinten";
       if (f.ort === "snack") f.blick = -1;
       if (f.ort === "pausentisch") f.traegt = "flasche";
-      f.warten = zufall(c.pauseMin, c.pauseMax) * (f.ort === "pausentisch" ? 2.5 : 1) * BI.manager.wert(f, "pause");
+      if (raucht) f.traegt = "zigarette";
+      f.warten = zufall(c.pauseMin, c.pauseMax) * (f.ort === "pausentisch" ? 2.5 : raucht ? BI.config.raucher.dauer : 1) * BI.manager.wert(f, "pause");
     }
   }
 
@@ -93,7 +95,7 @@
     return !alle.some(function (f) { return f.ort === ort || f.ziel === ort; });
   }
 
-  // Kurz weg vom Tisch: Kollegen besuchen oder Küche, Drucker, Pausentisch.
+  // Kurz weg vom Tisch: Kollegen besuchen oder Küche, Drucker, Pausentisch, Raucherplatz.
   function aufstehen(f, alle) {
     var kollegen = alle.filter(function (k) { return k !== f && k.zustand === "arbeitet" && !k.gast; });
     if (kollegen.length && Math.random() < BI.config.figuren.gespraechChance) {
@@ -103,7 +105,7 @@
       return;
     }
     var eigenes = "moebel:" + f.daten.abteilung;   // zweimal in der Liste = doppelt so oft
-    var ziele = [eigenes, eigenes, "kueche", "drucker", "pausentisch"].concat(["kaffee", "snack"].filter(BI.upgrades.stufe)).filter(function (o) { return frei(alle, o); });
+    var ziele = [eigenes, eigenes, "kueche", "drucker", "pausentisch"].concat(["kaffee", "snack"].filter(BI.upgrades.stufe)).filter(function (o) { return frei(alle, o); }).concat(BI.raucher.ziele(f, function (o) { return frei(alle, o); }));
     if (ziele.length) losgehen(f, eins(ziele)); else f.warten = 3;
   }
 
@@ -199,7 +201,7 @@
         if (f.warten <= 0 && !f.geste && !f.gast && !f.fall) aufstehen(f, alle);
       } else {
         f.warten -= dt;
-        if (f.warten <= 0) { BI.stimmung.erholen(f, f.ort); mitnehmen(f); losgehen(f, eigenerPlatz(f)); }
+        if (f.warten <= 0) { BI.stimmung.erholen(f, f.ort.split(":")[0]); mitnehmen(f); losgehen(f, eigenerPlatz(f)); }
       }
       if (f.zustand === "laeuft") return;
       var p = BI.raum.ort(raum, f.ort);
@@ -257,6 +259,7 @@
     }
     var amMoebel = { marketing: ["Plant die Kampagne", "Geht zur Pinnwand"], sales: ["Plant die Strategie", "Geht zum Whiteboard"], finance: ["Sucht einen Ordner", "Geht zum Ordnerregal"] }[f.daten.abteilung];
     if ((f.ziel || f.ort).indexOf("moebel:") === 0) return amMoebel[f.zustand === "pause" ? 0 : 1];
+    if ((f.ziel || f.ort).indexOf("rauchen:") === 0) return f.zustand === "pause" ? "Raucht eine" : "Geht eine rauchen";
     if (f.zustand === "pause") return { kueche: "Holt Wasser", kaffee: "Macht sich einen Kaffee", snack: "Zieht sich einen Snack", drucker: "Druckt etwas aus", pausentisch: "Macht Pause" }[f.ort];
     if (f.ziel.indexOf("besuch:") === 0) return "Geht zu Kollegen";
     return { kueche: "Geht in die Küche", kaffee: "Geht zur Kaffeemaschine", snack: "Geht zum Snackautomaten", drucker: "Geht zum Drucker", pausentisch: "Geht in die Pause" }[f.ziel] || "Geht zum Platz";

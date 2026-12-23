@@ -17,7 +17,7 @@
     var abt = BI.werkzeug.abteilung(f.daten.abteilung);
     fenster.style.setProperty("--abteilung", abt.farbe);
     var staerke = BI.bewerber.staerke(f);
-    setzen("name", f.daten.name); setzen("abteilung", abt.name + (staerke ? ", " + staerke.name : "") + BI.etagen.zusatz(f));
+    setzen("name", f.daten.name); setzen("abteilung", abt.name + (staerke ? ", " + staerke.name : "") + (BI.raucher.raucht(f.daten) ? ", raucht" : "") + BI.etagen.zusatz(f));
     fenster.hidden = false;
   }
   // ---------- Knöpfe ----------
