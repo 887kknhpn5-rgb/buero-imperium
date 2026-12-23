@@ -1,0 +1,37 @@
+/* Paket und Glücksrad, ergänzt .laden aus style.css */
+.paketecke { position: absolute; right: 10px; bottom: 10px; display: grid; justify-items: end; gap: 6px; pointer-events: none; }
+/* Neben den Etagen-Knöpfen, falls die bis unten reichen */
+.etagen:not([hidden]):not(.klein) ~ .paketecke { right: 76px; }
+.etagen.viele:not([hidden]):not(.klein) ~ .paketecke { right: 128px; }
+.boni { display: grid; justify-items: end; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.boni li { display: flex; gap: 8px; padding: 5px 10px 5px 8px; border-left: 5px solid var(--bonus); border-radius: 8px; background: rgba(18,38,46,.92); color: #fff; font-size: 14px; font-weight: 600; }
+.boni li[hidden], .paketknopf[hidden] { display: none; }
+.boni b { min-width: 2.4em; color: #ffd75e; text-align: right; font-variant-numeric: tabular-nums; }
+.paketknopf { display: flex; align-items: center; gap: 6px; min-height: 60px; padding: 4px 14px 4px 6px; font: 700 16px "Segoe UI", system-ui, sans-serif; color: #1d3a45; background: #ffd75e; border: 0; border-radius: 14px; box-shadow: 0 6px 20px rgba(10,20,26,.4); cursor: pointer; pointer-events: auto; }
+.paketknopf canvas { width: 50px; height: 50px; animation: paket 2.4s infinite; transform-origin: 50% 85%; }
+@keyframes paket { 0%, 70%, 100% { transform: none; } 76%, 88% { transform: rotate(-9deg); } 82%, 94% { transform: rotate(9deg); } }
+@media (prefers-reduced-motion: reduce) { .paketknopf canvas { animation: none; } }
+
+@media (max-width: 559px) { .paketknopf span { display: none; } }
+
+.paketfenster { width: min(460px, 94vw); border-top: 6px solid #ffd75e; }
+.paketfenster canvas { display: block; width: 100%; height: min(340px, 44vh); }
+.paketfenster > .paketunten > p { margin: 0 18px; font-size: 16px; line-height: 1.4; text-align: center; }
+.paketliste { display: grid; gap: 4px; margin: 12px 18px 0; padding: 0; list-style: none; font-size: 15px; }
+.paketliste[hidden] { display: none; }
+.paketliste li { display: flex; align-items: center; gap: 10px; }
+.paketliste i { flex: none; width: 14px; height: 14px; border-radius: 4px; }
+.paketliste b { margin-left: auto; color: #c7d8de; font-variant-numeric: tabular-nums; }
+.paketfenster .knoepfe { position: sticky; bottom: 0; margin: 10px 0 0; padding: 10px 18px 16px; background: #1d3a45; }
+.paketfenster .knoepfe button:disabled { background: #2f5563; color: #c7d8de; cursor: default; }
+@media (max-width: 559px) and (max-height: 720px) {
+  .paketfenster canvas { height: 35vh; }
+  .paketliste { gap: 2px; margin-top: 8px; font-size: 14px; }
+}
+@media (max-height: 520px) {   /* Handy quer: Rad links, Text rechts */
+  .paketfenster { width: min(720px, 94vw); }
+  .paketfenster[open] { display: grid; grid-template-columns: 1fr 1fr; }
+  .paketfenster .ladenkopf { grid-column: 1 / -1; padding-bottom: 0; }
+  .paketfenster canvas { height: 66vh; }
+  .paketliste { gap: 1px; margin-top: 6px; font-size: 13px; }
+}
