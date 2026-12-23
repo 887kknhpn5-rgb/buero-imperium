@@ -222,6 +222,28 @@ BI.config = {
     finance:   { chance: 0.2, mehr: 0.5 }
   },
 
+  // Alle paar Tage kommt ein Paket mit einem Glücksrad. Es wartet, bis du es öffnest, mehr als eins liegt nie da.
+  // chance = Größe des Feldes auf dem Rad. sekunden = Spielzeit, 100 = eine Woche. Läuft ein Bonus schon, wird er länger.
+  paket: {
+    alleTage: 10,         // 10 = alle zwei Wochen, 5 = jede Woche
+    ersterTag: 5,         // das erste kommt nach so vielen Tagen
+    hoechstens: 1800,     // länger als so viele Sekunden läuft kein Bonus, auch nicht zusammengezählt
+    boni: {
+      geld:  { name: "2x Geld", mal: 2, farbe: "#ffb930" },         // jeder abgerechnete Auftrag und jeder Platzbonus
+      laune: { name: "Gute Laune", mal: 1, farbe: "#35a874" },      // solange sinkt bei niemandem die Laune
+      tempo: { name: "Turbo", mal: 1.3, farbe: "#d9583b" }          // alle arbeiten 30 % schneller
+    },
+    gewinne: [
+      { id: "geld", kurz: "2x Geld", name: "Doppeltes Geld", chance: 18, bonus: "geld", sekunden: 100, farbe: "#ffb930", dunkel: true, text: "Jeder Auftrag bringt doppelt so viel." },
+      { id: "laune", kurz: "Gute Laune", name: "Gute Laune", chance: 22, bonus: "laune", sekunden: 200, farbe: "#23794f", text: "Solange wird niemand unzufriedener, nicht einmal bei Stress." },
+      { id: "geldlang", kurz: "★ 10 Min.", name: "★ Doppeltes Geld", chance: 2, bonus: "geld", sekunden: 600, farbe: "#fff0a8", dunkel: true, text: "Hauptgewinn! Jeder Auftrag bringt doppelt so viel, und das richtig lange!" },
+      { id: "tempo", kurz: "Turbo", name: "Turbo", chance: 20, bonus: "tempo", sekunden: 100, farbe: "#b9432a", text: "Alle arbeiten 30 % schneller." },
+      { id: "pizza", kurz: "Pizza", name: "Pizza für alle", chance: 20, laune: 15, farbe: "#7a5ea8", text: "Das ganze Team hat sofort bessere Laune." },
+      { id: "launelang", kurz: "★ 10 Min.", name: "★ Gute Laune", chance: 2, bonus: "laune", sekunden: 600, farbe: "#fff0a8", dunkel: true, text: "Hauptgewinn! Solange wird niemand unzufriedener, nicht einmal bei Stress." },
+      { id: "koffer", kurz: "Geldkoffer", name: "Geldkoffer", chance: 16, auftraegeProKopf: 0.5, farbe: "#2f6f8f", text: "# landen sofort auf deinem Konto." }
+    ]
+  },
+
   // Manager: auf jeder Etage höchstens einer pro Abteilung, mit eigenem Platz. Wirkt auf seine Abteilung auf dieser Etage, 1 = keine Wirkung.
   // tempo 1.25 = 25 % schneller, sinken = wie schnell die Laune sinkt, pause = wie lange Pausen dauern, ausstattung = Preis für PC, Lampe, Stuhl und Tisch,
   // auftrag = was ein Auftrag wert ist, der hier bearbeitet wird, sitzen und erholung wie bei den Stärken oben, leistung = was eine Gehaltserhöhung an Tempo bringt, teamlohn = Lohn der Leute.
@@ -363,6 +385,7 @@ BI.config = {
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
     manager: { start: 100000, wochenProMonat: 1, managerAb: 1, starChance: 0.3 },
+    paket:  { start: 20000, wochenProMonat: 4, leute: 12, paketTage: 1 },   // gleich ein Paket, danach jeden Tag eins
     reich:  { start: 1000000, wochenProMonat: 4 },
     stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }
   }
@@ -377,5 +400,6 @@ BI.config = {
   BI.config.testStart = t;   // Leute und Gebäude trägt main.js ein
   if (t.umzugNurVoll === false) BI.config.umzugNurVoll = false;
   if (t.managerAb) { BI.config.manager.abLeuten = t.managerAb; BI.config.manager.starChance = t.starChance; }
+  if (t.paketTage) BI.config.paket.alleTage = t.paketTage;
   if (t.wartet) BI.config.arbeit.wartetAmAnfang = t.wartet;
 })();
