@@ -44,8 +44,9 @@ BI.config = {
     { id: "campus",        name: "Firmencampus",            etagen: 4, preis: 1000000, auftrag: { von: 10000, bis: 16000 }, preisFaktor: 28, platzFaktor: 6.25, lohnFaktor: 5, look: "campus" },
     { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 6, preis: 3000000, auftrag: { von: 14000, bis: 22000 }, preisFaktor: 40, platzFaktor: 6, lohnFaktor: 9, look: "wolkenkratzer" },
     { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 10000000, auftrag: { von: 25000, bis: 40000 }, preisFaktor: 58, platzFaktor: 6, lohnFaktor: 16, look: "megatower" },
+    // etagenPreis = ein neuer Platz kostet auf Etage 1 so viel (erste) und auf jeder Etage darüber mehr. Gilt statt platzFaktor, egal in welcher Reihenfolge man einstellt.
     // Das Finale. mindestStufe: So weit muss vorher jeder Arbeitsplatz ausgebaut sein. alleManager: Auf jeder Etage müssen alle Manager da sein.
-    { id: "ring",          name: "Imperium-Ring",           etagen: 20, preis: 50000000, mindestStufe: 4, alleManager: true, auftrag: { von: 60000, bis: 90000 }, preisFaktor: 110, platzFaktor: 30, lohnFaktor: 36, look: "ring" }
+    { id: "ring",          name: "Imperium-Ring",           etagen: 20, preis: 50000000, mindestStufe: 4, alleManager: true, auftrag: { von: 60000, bis: 90000 }, preisFaktor: 110, etagenPreis: { erste: 1000000, mehr: 300000 }, lohnFaktor: 36, look: "ring" }
   ],
   umzugNurVoll: true,     // true = das nächste Gebäude gibt es erst, wenn alle Plätze besetzt sind
 

@@ -23,7 +23,7 @@
     mal(BI.config.geld, ["start", "runden"]);
     mal(BI.config.einstellen, ["tischPreis", "tischMehr"]);
     BI.config.mitarbeiter.forEach(function (m) { mal(m, ["lohn"]); });
-    BI.config.gebaeude.forEach(function (g) { mal(g, ["preis"]); if (g.auftrag) mal(g.auftrag, ["von", "bis"]); });
+    BI.config.gebaeude.forEach(function (g) { mal(g, ["preis"]); if (g.etagenPreis) mal(g.etagenPreis, ["erste", "mehr"]); if (g.auftrag) mal(g.auftrag, ["von", "bis"]); });
     BI.config.upgrades.concat(BI.config.ausstattung).forEach(function (u) { u.stufen.forEach(function (s) { mal(s, ["preis"]); }); });
   })(faktor());
 

@@ -19,8 +19,8 @@
   }
   function platzFrei(figuren, abteilung, n) { return !figuren.some(function (f) { return f.daten.abteilung === abteilung && f.daten.platz === n; }); }
 
-  // Jeder weitere Schreibtisch kostet mehr. dazu = so viele kommen vorher noch.
-  function preis(figuren, dazu) { return BI.gebaeude.platzpreis(c().tischPreis + c().tischMehr * Math.max(0, figuren.length + (dazu || 0) - BI.config.mitarbeiter.length)); }
+  // Jeder weitere Schreibtisch kostet mehr, im letzten Gebäude zählt stattdessen die Etage. dazu = so viele kommen vorher noch.
+  function preis(figuren, etage, dazu) { return BI.gebaeude.platzpreis(c().tischPreis + c().tischMehr * Math.max(0, figuren.length + (dazu || 0) - BI.config.mitarbeiter.length), etage || 0); }
 
   function nummer(abteilung) { return BI.config.abteilungen.map(function (a) { return a.id; }).indexOf(abteilung); }
 
@@ -82,11 +82,12 @@
   }
 
   // Solange noch Löhne offen sind, wird niemand eingestellt.
-  function kann(figuren, arbeit, lohnOffen) { return !lohnOffen && arbeit.geld >= preis(figuren); }
+  function kann(figuren, arbeit, lohnOffen, etage) { return !lohnOffen && arbeit.geld >= preis(figuren, etage); }
 
   function einstellen(figuren, arbeit, kasse, zeit, bewerber, platz) {
-    if (!kann(figuren, arbeit, kasse.offen) || !platzFrei(figuren, bewerber.abteilung, platz)) return null;
-    arbeit.geld -= preis(figuren);
+    var etage = BI.etagen.von({ daten: { platz: platz } });
+    if (!kann(figuren, arbeit, kasse.offen, etage) || !platzFrei(figuren, bewerber.abteilung, platz)) return null;
+    arbeit.geld -= preis(figuren, etage);
     bewerber.platz = platz;
     var f = BI.figuren.dazu(figuren, bewerber);
     f.monatsAnteil = BI.kasse.tageBisZahltag(zeit) / BI.kasse.tageProMonat();   // der erste Lohn gilt nur für die Tage, die jemand da ist
@@ -103,7 +104,7 @@
   // Was der Knopf dafür zeigt: so viele Bewerber haben hier Platz, so viele davon sind bezahlbar, so viel kostet das.
   function angebot(spiel, etage) {
     var hoechstens = offene(spiel, etage).reduce(function (z, o) { return z + o.noch; }, 0), n = 0, summe = 0;
-    while (n < hoechstens && summe + preis(spiel.figuren, n) <= spiel.arbeit.geld) summe += preis(spiel.figuren, n++);
+    while (n < hoechstens && summe + preis(spiel.figuren, etage, n) <= spiel.arbeit.geld) summe += preis(spiel.figuren, etage, n++);
     return { bewerbungen: hoechstens, leute: n, preis: summe };
   }
   // Zuerst dort, wo am wenigsten sitzen. Gibt zurück, wie viele neu sind.
