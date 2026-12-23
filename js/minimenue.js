@@ -18,6 +18,8 @@
     fenster.style.setProperty("--abteilung", abt.farbe);
     var staerke = BI.bewerber.staerke(f);
     setzen("name", f.daten.name); setzen("abteilung", abt.name + (staerke ? ", " + staerke.name : "") + (BI.raucher.raucht(f.daten) ? ", raucht" : "") + BI.etagen.zusatz(f));
+    var raucht = BI.raucher.raucht(f.daten);
+    teil("rauchen").hidden = !raucht; fenster.classList.toggle("raucht", raucht); fenster.scrollTop = 0;
     fenster.hidden = false;
   }
   // ---------- Knöpfe ----------
@@ -32,18 +34,24 @@
   function starten(aktionen) {
     teil("reden").addEventListener("click", function () { aktionen.reden(offen); });
     teil("zurueck").addEventListener("click", function () { aktionen.zurueck(offen); });
+    teil("rauchen").addEventListener("click", function () { aktionen.rauchen(offen); });
     teil("platz").addEventListener("click", function () { aktionen.platz(offen); });
     teil("erhoehen").addEventListener("click", function () {
       if (gefragt) { aktionen.erhoehen(offen); fragen(false); } else fragen(true);
     });
   }
 
-  function knoepfeZeigen(lohnOffen, zeit) {
+  function knoepfeZeigen(figuren, lohnOffen, zeit) {
     var f = offen, da = f.zustand !== "draussen", darf = BI.chef.kannReden(f, zeit), erhoehen = BI.chef.kannErhoehen(f, lohnOffen);
     teil("reden").disabled = !darf;
     setzen("redenInfo", darf || !da ? "gratis, wirkt kurz" : "wieder ab Woche " + (BI.zeit.woche(zeit) + 1));
     teil("zurueck").disabled = !BI.figuren.unterwegs(f);
     if (!erhoehen && gefragt) fragen(false);
+    if (!teil("rauchen").hidden) {
+      var hier = BI.etagen.auf(figuren, BI.etagen.von(f)), frisch = BI.chef.darfRauchen(f, zeit), platz = BI.figuren.rauchplatz(f, hier);
+      teil("rauchen").disabled = !frisch || !platz;
+      setzen("rauchenInfo", !frisch ? "wieder ab Woche " + (BI.zeit.woche(zeit) + 1) : platz ? "hebt die Laune" : f.zustand !== "arbeitet" ? "erst wieder am Platz" : f.gast || f.gespraech ? "hat gerade Besuch" : "Kabine ist voll");
+    }
     teil("erhoehen").disabled = !erhoehen;
     teil("erhoehen").classList.toggle("frage", gefragt);
     setzen("erhoehenTitel", gefragt ? "Sicher? Für immer" : "Lohn erhöhen");
@@ -55,7 +63,7 @@
 
   function zeigen(figuren, lohnOffen, zeit) {
     if (!offen) return;
-    knoepfeZeigen(lohnOffen, zeit);
+    knoepfeZeigen(figuren, lohnOffen, zeit);
     setzen("platzInfo", BI.platz.voll(offen) ? "★ voll ausgebaut" : BI.platz.erreicht(offen) + " von " + BI.platz.alle() + " Stufen");
     var art = BI.figuren.stimmung(offen), wert = Math.round(offen.zufriedenheit);
     setzen("status", offen.spruch ? "„" + offen.spruch.text + "“" : BI.figuren.text(offen));

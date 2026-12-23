@@ -31,6 +31,7 @@
       gestresst: false,      // zu viele Fälle warten (siehe stimmung.js)
       gespraechWoche: 0,     // in welcher Woche du zuletzt mit der Person geredet hast (siehe chef.js)
       erholtZeit: 9, wechselZeit: 0,   // Sekunden seit der letzten Erholung und seit dem letzten Smiley-Wechsel (siehe stimmung.js)
+      raucherWoche: 0, geschickt: false,   // wann du die Person zuletzt zum Rauchen geschickt hast, und ob sie es gerade deshalb tut (siehe chef.js)
       verfliegt: 0,          // Laune vom Gespräch, die wieder verschwindet
       spruch: null,          // Antwort an dich: { text, zeit }
       schaut: 0,             // Kopf zur Seite: -1 links, 1 rechts
@@ -56,7 +57,7 @@
 
   function eigenerPlatz(f) { return f.daten.abteilung + ":" + f.daten.platz; }
 
-  function losgehen(f, ziel) { f.ziel = ziel; f.zustand = "laeuft"; f.anteil = 0; f.geste = ""; f.schaut = 0; if (f.traegt === "zigarette") f.traegt = ""; }
+  function losgehen(f, ziel) { f.ziel = ziel; f.zustand = "laeuft"; f.anteil = 0; f.geste = ""; f.schaut = 0; if (f.traegt === "zigarette") f.traegt = ""; f.geschickt = false; }
 
   function ankommen(f, alle, raum) {
     var c = BI.config.figuren;
@@ -107,6 +108,18 @@
     var eigenes = "moebel:" + f.daten.abteilung;   // zweimal in der Liste = doppelt so oft
     var ziele = [eigenes, eigenes, "kueche", "drucker", "pausentisch"].concat(["kaffee", "snack"].filter(BI.upgrades.stufe)).filter(function (o) { return frei(alle, o); }).concat(BI.raucher.ziele(f, function (o) { return frei(alle, o); }));
     if (ziele.length) losgehen(f, eins(ziele)); else f.warten = 3;
+  }
+
+  // Du schickst jemanden zum Rauchen. Geht nur vom eigenen Platz aus, ohne Besuch, und wenn in der Kabine etwas frei ist.
+  function rauchplatz(f, alle) {
+    if (f.zustand !== "arbeitet" || f.gast || f.gespraech) return null;
+    return BI.raucher.ziele(f, function (o) { return frei(alle, o); })[0] || null;
+  }
+  function rauchenGehen(f, alle) {
+    var ort = rauchplatz(f, alle);
+    if (!ort) return false;
+    losgehen(f, ort); f.geschickt = true;
+    return true;
   }
 
   // Ist jemand gerade nicht bei der Arbeit und auch nicht schon auf dem Rückweg?
@@ -201,7 +214,7 @@
         if (f.warten <= 0 && !f.geste && !f.gast && !f.fall) aufstehen(f, alle);
       } else {
         f.warten -= dt;
-        if (f.warten <= 0) { BI.stimmung.erholen(f, f.ort.split(":")[0]); mitnehmen(f); losgehen(f, eigenerPlatz(f)); }
+        if (f.warten <= 0) { BI.stimmung.erholen(f, f.ort.split(":")[0]); if (f.geschickt) BI.chef.geraucht(f); mitnehmen(f); losgehen(f, eigenerPlatz(f)); }
       }
       if (f.zustand === "laeuft") return;
       var p = BI.raum.ort(raum, f.ort);
@@ -267,6 +280,6 @@
 
   BI.figuren = {
     erstellen: erstellen, dazu: dazu, hinsetzen: hinsetzen, einziehen: einziehen, schritt: schritt, text: text, sitzt: sitzt, stimmung: stimmung,
-    unterwegs: unterwegs, zurueck: zurueck, spricht: spricht, satz: satz, tuerSollOffen: tuerSollOffen
+    unterwegs: unterwegs, rauchplatz: rauchplatz, rauchenGehen: rauchenGehen, zurueck: zurueck, spricht: spricht, satz: satz, tuerSollOffen: tuerSollOffen
   };
 })();

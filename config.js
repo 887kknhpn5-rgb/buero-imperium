@@ -156,6 +156,7 @@ BI.config = {
       mittel: ["Danke, das tut gut.", "Gut, dass wir reden.", "Okay, weiter geht's."],
       schlecht: ["Endlich hört mal jemand zu.", "Das war nötig. Danke."],
       stress: ["Puh, es ist echt viel.", "Danke, ich schaff das."],
+      rauchen: ["Danke, bin gleich wieder da!", "Du kennst mich, Chef.", "Genau das brauch ich jetzt."],
       zurueck: ["Bin ja schon unterwegs.", "Schon gut, ich geh ja.", "Nicht mal fünf Minuten?"],
       erhoehung: ["Mehr Geld? Danke, Chef!", "Wow, das hat sich gelohnt!", "Jetzt geb ich richtig Gas!"]
     }
@@ -283,7 +284,9 @@ BI.config = {
   raucher: {
     anteil: 0.3,    // so viele der Eingestellten rauchen (0.3 = 30 %)
     gewicht: 4,     // wie oft es zum Rauchen geht: 1 = so oft wie zur Kaffeemaschine, 4 = viermal so oft
-    dauer: 2        // so viel länger als eine kurze Pause (pauseMin bis pauseMax)
+    dauer: 2,       // so viel länger als eine kurze Pause (pauseMin bis pauseMax)
+    // Du schickst jemanden selbst zum Rauchen, höchstens einmal pro Person und Woche. Der Lohn dafür kommt nach der Zigarette, zusätzlich zur normalen Pause.
+    schicken: { laune: 5 }   // so viel Laune extra, verfliegt danach ganz (in den Tagen vom Gespräch unten bei chef)
   },
 
   // Was die Mitarbeiter am Tisch zwischendurch tun, mit Dauer in Sekunden.

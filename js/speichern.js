@@ -54,7 +54,7 @@
       saat: s.saat,
       mitarbeiter: s.figuren.map(function (f) {
         return { id: f.daten.id, daten: feste(f) ? undefined : f.daten, monatsAnteil: f.monatsAnteil, lohn: f.lohn, erhoehungen: f.erhoehungen, zufriedenheit: f.zufriedenheit, gestresst: f.gestresst,
-          gespraechWoche: f.gespraechWoche, verfliegt: f.verfliegt, fall: f.fall ? f.fall.anteil : null, wert: f.fall ? f.fall.wert : undefined, stapel: stapel(f) };
+          gespraechWoche: f.gespraechWoche, raucherWoche: f.raucherWoche, verfliegt: f.verfliegt, fall: f.fall ? f.fall.anteil : null, wert: f.fall ? f.fall.wert : undefined, stapel: stapel(f) };
       })
     });
   }
@@ -107,7 +107,7 @@
       f.monatsAnteil = zahl(m.monatsAnteil, 1, 0, 1);
       f.lohn = Math.round(zahl(m.lohn, f.lohn, 0)); f.erhoehungen = ganz(m.erhoehungen, 0, 0, BI.config.chef.erhoehung.hoechstens);
       f.zufriedenheit = zahl(m.zufriedenheit, f.zufriedenheit, 0, 100); f.gestresst = m.gestresst === true;
-      f.gespraechWoche = ganz(m.gespraechWoche, 0, 0); f.verfliegt = zahl(m.verfliegt, 0, 0, 100);
+      f.gespraechWoche = ganz(m.gespraechWoche, 0, 0); f.raucherWoche = ganz(m.raucherWoche, 0, 0); f.verfliegt = zahl(m.verfliegt, 0, 0, 100);
       f.stapel = f.daten.abteilung === BI.config.abteilungen[0].id || !Array.isArray(m.stapel) ? [] : m.stapel.slice(0, 999).map(wert);
       if (m.fall !== null) f.fall = { anteil: zahl(m.fall, 0, 0, 0.99), wert: wert(m.wert) };
       BI.figuren.hinsetzen(f);
