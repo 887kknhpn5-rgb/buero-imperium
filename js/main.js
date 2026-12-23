@@ -77,7 +77,7 @@
     if (t.art === "paket") return "Paket öffnen";
     if (t.art === "manager") return BI.managerfenster.beschriftung(t.abt, BI.etagen.jetzt(), figuren);
     if (t.art === "platz") return "Platz von " + t.besitzer.daten.name + " ansehen";
-    return t.art === "figur" ? t.figur.daten.name + ": " + BI.figuren.text(t.figur) : "Einstellen in " + t.abt.name + ", ab " + BI.leiste.euro.format(BI.bewerber.preis(figuren));
+    return t.art === "figur" ? t.figur.daten.name + ": " + BI.figuren.text(t.figur) : "Einstellen in " + t.abt.name + ", ab " + BI.leiste.euro.format(BI.bewerber.preis(figuren, BI.etagen.jetzt()));
   }
 
   function antippen(px, py) {

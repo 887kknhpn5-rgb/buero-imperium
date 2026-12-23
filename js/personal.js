@@ -15,12 +15,12 @@
   function oeffnen(abteilung, platz) {
     if (fenster.open) return;
     hier = BI.etagen.von({ daten: { platz: platz } });
-    var s = aktion.holen(), euro = BI.leiste.euro, preis = BI.bewerber.preis(s.figuren), kann = BI.bewerber.kann(s.figuren, s.arbeit, s.kasse.offen);
+    var s = aktion.holen(), euro = BI.leiste.euro, preis = BI.bewerber.preis(s.figuren, hier), kann = BI.bewerber.kann(s.figuren, s.arbeit, s.kasse.offen, hier);
     var loehne = s.figuren.reduce(function (n, f) { return n + BI.manager.teamlohn(f); }, BI.manager.lohnsumme()), wartet = BI.arbeit.gesamt(s.figuren, abteilung.id);
     sicher.zurueck();
     fenster.style.setProperty("--abteilung", abteilung.farbe);
     teil("titel").textContent = "Einstellen in " + abteilung.name + BI.etagen.zusatz({ daten: { platz: platz } });
-    teil("preis").textContent = "Schreibtisch: " + euro.format(preis) + ", Konto: " + euro.format(s.arbeit.geld);
+    teil("preis").textContent = "Schreibtisch: " + euro.format(preis) + ", Konto: " + euro.format(s.arbeit.geld) + (BI.gebaeude.jetzt().etagenPreis ? ". Je höher die Etage, desto teurer." : "");
     var monat = s.kasse.letzterMonat, uebrig = monat ? monat.einnahmen - monat.loehne : 0;
     teil("loehne").textContent = "Löhne: " + euro.format(loehne) + " im Monat" +
       (!monat ? "" : uebrig < 0 ? ", zuletzt fehlten " + euro.format(-uebrig) : ", zuletzt blieben " + euro.format(uebrig) + " übrig");
