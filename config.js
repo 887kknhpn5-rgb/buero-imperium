@@ -226,7 +226,7 @@ BI.config = {
   // Alle paar Tage kommt ein Paket mit einem Glücksrad. Es wartet, bis du es öffnest, mehr als eins liegt nie da.
   // chance = Größe des Feldes auf dem Rad. sekunden = Spielzeit, 100 = eine Woche. Läuft ein Bonus schon, wird er länger.
   paket: {
-    alleTage: 10,         // 10 = alle zwei Wochen, 5 = jede Woche
+    alleTage: 20,         // so viele Tage nach dem Öffnen kommt frühestens das nächste, 20 = ein Spielmonat. Läuft dann noch ein Bonus, kommt es erst danach.
     ersterTag: 5,         // das erste kommt nach so vielen Tagen
     hoechstens: 1800,     // länger als so viele Sekunden läuft kein Bonus, auch nicht zusammengezählt
     boni: {
@@ -396,7 +396,7 @@ BI.config = {
     pleite: { start: 1000,  wochenProMonat: 1 },
     manager: { start: 100000, wochenProMonat: 1, managerAb: 1, starChance: 0.3 },
     raucher: { start: 60000, wochenProMonat: 4, leute: 24, gebaeude: "lagerhalle", raucher: 0.6 },   // mehr Raucher als sonst, damit man schnell etwas sieht
-    paket:  { start: 20000, wochenProMonat: 4, leute: 12, paketTage: 1 },   // gleich ein Paket, danach jeden Tag eins
+    paket:  { start: 20000, wochenProMonat: 4, leute: 12, paketTage: 1 },   // gleich ein Paket, danach einen Tag nach dem Öffnen das nächste
     reich:  { start: 1000000, wochenProMonat: 4 },
     stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }
   }
