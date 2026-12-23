@@ -138,7 +138,7 @@
 
   // ---------- Unten im Bild: Fensterfront mit Blick über die Stadt ----------
   function aussicht(g, r) {
-    var y = r.quer ? 794 : 1096, h = r.hoehe - y, hoeher = (r.etage - 1) * 8, i;
+    var y = r.vorn, h = r.hoehe - y, hoeher = (r.etage - 1) * 8, i;
     g.fillStyle = M.verlauf(g, 0, y, 0, r.hoehe, "#8fd0f0", "#d9eff8"); g.fillRect(0, y, r.breite, h);
     for (i = 0; i * 46 < r.breite; i++) {
       var hh = h * (0.4 + ((i * 37) % 11) / 20) - hoeher, x = i * 46, b = 30 + (i * 13) % 18;

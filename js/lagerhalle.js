@@ -129,7 +129,7 @@
 
   // Oben: Geländer und dahinter der Blick hinunter in die Halle.
   function gelaender(g, r) {
-    var y = r.quer ? 794 : 1096, h = r.quer ? 32 : 22, x;
+    var y = r.vorn, h = r.quer ? 32 : 22, x;
     g.fillStyle = M.verlauf(g, 0, y, 0, r.hoehe, "#33464f", "#5b6f78"); g.fillRect(0, y, r.breite, r.hoehe - y);
     for (x = 30; x < r.breite; x += 118) { K(g, x, y + 20, 60, 16, 1, "#8a6a45"); K(g, x + 6, y + 10, 20, 11, 1, "#a98352"); K(g, x + 32, y + 8, 22, 13, 1, "#94703f"); }
     g.fillStyle = "rgba(29,45,53,.35)"; g.fillRect(0, y, r.breite, r.hoehe - y);

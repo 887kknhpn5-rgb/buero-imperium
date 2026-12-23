@@ -12,7 +12,7 @@
       sofa: { x: 560, y: WAND + 58 }, regal: { x: 1046, y: WAND + 18 },
       fenster: [470, 580, 860, 1396], uhr: { x: 700, y: 48 }
     } : {
-      breite: 700, hoehe: 1122, start: { x: 300, y: 500 }, tisch: { x: 102, y: 318 }, streifen: 362, gangY: 392,
+      breite: 700, hoehe: 1250, start: { x: 300, y: 500 }, tisch: { x: 102, y: 318 }, streifen: 362, gangY: 392,
       kueche: { x: 0, b: 255 }, halle: { x: 255, b: 170 }, chef: { x: 425, b: 275 },
       tuer: { x: 312, y: WAND }, drucker: { x: 390, y: WAND + 30 }, wasser: { x: 226, y: WAND + 28 },
       sofa: null, regal: null,
@@ -26,6 +26,7 @@
       if (!quer) r.drucker = { x: 396, y: WAND + 64 };   // steht weiter vorne, damit das Rohr frei bleibt
     }
     r.wand = WAND;
+    r.vorn = quer ? 794 : 1224;   // ab hier zeigen die Gebäude vorne ihren Rand (Fenster, Balkon, Tor)
     // Plätze für Geräte aus dem Laden: auf der Küchenzeile und links an der Wand.
     r.kaffee = { x: quer ? 322 : 136, y: WAND - 25 };
     r.snack = { x: quer ? 48 : 34, y: quer ? 272 : 258 };

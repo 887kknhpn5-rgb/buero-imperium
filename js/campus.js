@@ -168,7 +168,7 @@
 
   // ---------- Unten im Bild: Geländer und Blick in den Park ----------
   function park(g, r) {
-    var y = r.quer ? 794 : 1096, h = r.hoehe - y, x, i;
+    var y = r.vorn, h = r.hoehe - y, x, i;
     g.save(); g.beginPath(); g.rect(0, y, r.breite, h); g.clip();
     g.fillStyle = "#9ccf86"; g.fillRect(0, y, r.breite, h);
     M.linie(g, [[-20, y + h * 0.9], [r.breite * 0.3, y + h * 0.5], [r.breite * 0.62, y + h * 0.85], [r.breite + 20, y + h * 0.45]], 15, "#ead9b4");

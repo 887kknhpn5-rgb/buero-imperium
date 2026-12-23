@@ -591,6 +591,7 @@
     });
 
     BI.raucher.dazu(raum, function (y, name, x, unten, rand, abstand, stand, malen) { fertig(y, name, x, unten, rand, abstand, stand, function () { malen(g); }); }, FEST);
+    if (!raum.quer) { gruen(raum.raucher.y - 14, "lounge-palme", 584, raum.raucher.y - 14, 1.15); gruen(raum.raucher.y - 14, "lounge-hanf", 654, raum.raucher.y - 14, 0.95, "bogenhanf"); }
     BI.managerbild.dazu(raum, dazu, figuren, maus);   // nutzt selbst Zwischenbilder
 
     var ti = raum.tisch, w = raum.wasser, d = raum.drucker;

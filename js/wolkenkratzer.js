@@ -193,7 +193,7 @@
   function kleinesBecken(r) { return r.quer ? { x: 1298, y: 22, b: 82, h: 82 } : { x: 592, y: 22, b: 92, h: 84 }; }
 
   // ---------- Unten im Bild: der Blick nach unten auf die Stadt ----------
-  function tief(r) { return { y: r.quer ? 794 : 1096, h: r.hoehe - (r.quer ? 794 : 1096) }; }
+  function tief(r) { return { y: r.vorn, h: r.hoehe - (r.vorn) }; }
   // Vor jeder Abteilung bleibt fester Boden, dort ist auf jeder Etage Platz für ein Managerpult.
   function scheiben(r) {
     if (!r.quer) return [[0, r.breite]];

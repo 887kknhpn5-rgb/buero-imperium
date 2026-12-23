@@ -126,7 +126,7 @@
     if (r.quer) HALLE[a](g, r, z);
     saeule(g, r.halle.x, r, z); saeule(g, r.chef.x, r, z);
     BI.config.abteilungen.forEach(function (t) { W.teppich(r.zonen[t.id], t.farbe); });
-    var y = r.quer ? 794 : 1096;   // vorne der Garten auf dem Balkon
+    var y = r.vorn;   // vorne der Garten auf dem Balkon
     M.umPulte(g, r, y, HOLZ, function () {
       g.fillStyle = M.verlauf(g, 0, y, 0, r.hoehe, z.wiese[0], z.wiese[1]); g.fillRect(0, y, r.breite, r.hoehe - y);
       for (var i = 0; i < 260; i++) { var x = streuen(i, 0.7549) * r.breite, yy = y + 14 + streuen(i, 0.5698) * (r.hoehe - y - 14); if (i % 5) M.linie(g, [[x, yy], [x + 2, yy - 6]], 1.6, i % 2 ? z.wiese[0] : M.dunkler(z.wiese[1], 0.12)); else M.oval(g, x, yy, 3.6, 3, z.laub[i % 3]); }
