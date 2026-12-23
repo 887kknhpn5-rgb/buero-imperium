@@ -345,6 +345,16 @@ BI.config = {
     mausSchwenk: 18        // wie weit das Bild der Maus folgt (0 = aus)
   },
 
+  // Offline-Geld: was das Team verdient, während das Spiel zu oder im Hintergrund ist. Bei Pause gibt es nichts.
+  offline: {
+    anteil: 0.1,          // 0.1 = ein Zehntel vom normalen Gewinn (Einnahmen minus Löhne, bei einfachem Tempo)
+    hoechstens: 7200,     // für mehr als so viele Sekunden gibt es nichts, 7200 = 2 Stunden
+    abSekunden: 60,       // kürzer weg zählt nicht
+    fensterAb: 300,       // ab so vielen Sekunden kommt das Fenster, darunter nur eine kurze Meldung
+    schnittAus: 200,      // der normale Gewinn ist ungefähr der Schnitt der letzten so vielen Sekunden Spielzeit
+    mindestens: 60        // so lange muss man gespielt haben, damit der Schnitt voll zählt
+  },
+
   einstellungen: {
     fpsGrenzen: [30, 60, 120, 144, 180, 220, 240, 0],   // 0 = unbegrenzt
     speichernAlle: 5      // Sekunden zwischen zwei automatischen Speicherungen
@@ -370,6 +380,7 @@ BI.config = {
     // Die Abschlussfeier mit ausgedachten Zahlen. Mit "ab: 210" sieht man, was bei älteren Spielständen dabeisteht.
     feier:  { start: 60000000, wochenProMonat: 4, leute: 240, gebaeude: "ring", voll: true, tage: 1312, erledigt: 6840,
       statistik: { ab: null, sekunden: 21840, verdient: 184300000, loehne: 61250000, groesster: 39600, einzuege: { lagerhalle: 118, stadtbuero: 264, campus: 402, wolkenkratzer: 655, megatower: 930, ring: 1310 } } },
+    offline: { start: 60000, wochenProMonat: 4, leute: 24, gebaeude: "lagerhalle", offline: { weg: 4500, proSekunde: 700 } },   // als wärst du 75 Minuten weg gewesen
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },

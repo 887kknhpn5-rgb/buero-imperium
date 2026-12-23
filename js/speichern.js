@@ -46,6 +46,7 @@
       arbeit: { geld: s.arbeit.geld, erledigt: s.arbeit.erledigt },
       kasse: { offen: s.kasse.offen, zielErreicht: s.kasse.zielErreicht, ziel: zielPreis(), letzterMonat: s.kasse.letzterMonat, monat: s.kasse.monat, einnahmen: s.kasse.einnahmen },
       gebaeude: BI.gebaeude.jetzt().id,
+      offline: BI.offline.stand(s.zeit),
       upgrades: BI.upgrades.stand(),
       plaetze: BI.platz.stand(),
       manager: BI.manager.stand(),
@@ -96,6 +97,7 @@
     if (lm && lm.nummer > 0) s.kasse.letzterMonat = { nummer: ganz(lm.nummer, 1, 1), einnahmen: zahl(lm.einnahmen, 0), loehne: zahl(lm.loehne, 0) };
     s.kasse.monat = ganz(d.kasse.monat, 1, 1); s.kasse.einnahmen = zahl(d.kasse.einnahmen, 0);
     BI.upgrades.setzen(d.upgrades || {});
+    BI.offline.setzen(d.offline);
     BI.platz.setzen(d.plaetze);
     BI.manager.setzen(d.manager);
     BI.statistik.setzen(d.statistik, s.zeit.tage);

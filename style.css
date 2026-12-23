@@ -109,6 +109,8 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .meldung[data-art=pleite] { border-top-color: #d9583b; }
 .meldung h2 { font-size: 28px; }
 .meldung p { margin-top: 10px; font-size: 17px; line-height: 1.45; }
+.meldung .betrag { font-size: 34px; font-weight: 800; line-height: 1.2; color: #ffd75e; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.meldung .klein { font-size: 15px; color: #c7d8de; }
 .knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .knoepfe button { flex: 1 1 150px; min-height: 48px; font: 700 17px "Segoe UI", system-ui, sans-serif; color: #fff; background: #2f5563; border: 0; border-radius: 12px; cursor: pointer; }
 .knoepfe button:not([hidden]):first-child, [data-art=pleite] #neustart { background: #ffd75e; color: #1d3a45; }

@@ -222,6 +222,7 @@
     vorher = jetzt;
     if (raum) {
       kamera.verdecktZiel = gewaehlt && kamera.b < 560 ? document.getElementById("minimenue").offsetHeight + 10 : 0;
+      BI.offline.schritt(holen());
       var spiel = kasse.ende || BI.werkzeug.fensterOffen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
       if (!zeit.pause && !kasse.ende) BI.statistik.spielzeit(dt);
@@ -230,6 +231,7 @@
         BI.arbeit.schritt(arbeit, figuren, spiel);
         kasse.einnahmen += arbeit.geld - vorhin;
         BI.statistik.verdient(arbeit.geld - vorhin);
+        BI.offline.zaehlen(arbeit.geld - vorhin, spiel);
         raeume.forEach(function (r, e) { BI.figuren.schritt(BI.etagen.auf(figuren, e), r, spiel); });
         BI.chef.schritt(figuren, spiel);
         BI.manager.schritt(spiel);
@@ -274,6 +276,7 @@
   function testAufbau(t) {
     if (t.statistik) { zeit.tage = t.tage; arbeit.erledigt = t.erledigt; BI.statistik.setzen(t.statistik, 0); }
     if (t.gebaeude) BI.gebaeude.setzen(t.gebaeude);
+    if (t.offline) BI.offline.setzen({ zuletzt: Date.now() - t.offline.weg * 1000, geld: t.offline.proSekunde * 100, sekunden: 100 });
     for (var i = figuren.length; i < (t.leute || 0); i++) {
       var a = BI.config.abteilungen[i % 3].id, b = BI.bewerber.liste(spiel.saat, figuren, a)[0];
       b.platz = BI.bewerber.freierPlatz(figuren, a);
@@ -320,6 +323,7 @@
     melden(neue + " Neue fangen heute auf " + BI.etagen.name(etage) + " an.");
   });
   BI.managerfenster.starten(holen, function (text) { speichern(); melden(text); });
+  BI.offline.starten({ speichern: speichern, melden: melden });
   BI.platzfenster.starten(holen, speichern);
   BI.weg.starten(holen);
   BI.feier.starten(holen);
