@@ -190,8 +190,8 @@
     waende(g, r, a);
     K(g, r.tuer.x - 34, w + 12, 68, 24, 10, GRUEN); K(g, r.tuer.x - 30, w + 15, 60, 18, 8, "#549a83");
     W.kueche(r);
-    if (a === "atrium") { W.chefbuero(r); W.bild(r.quer ? 1302 : 598, 32, r.quer ? 70 : 46, r.quer ? 52 : 40, "kurve"); }
-    else if (a === "ideen") { runderTisch(g, r); W.bild(r.quer ? 1302 : 602, 30, r.quer ? 70 : 60, 54, "berg"); }
+    if (a === "atrium") { W.chefbuero(r); W.bild(r.quer ? 1502 : 598, 32, r.quer ? 70 : 46, r.quer ? 52 : 40, "kurve"); }
+    else if (a === "ideen") { runderTisch(g, r); W.bild(r.quer ? 1502 : 602, 30, r.quer ? 70 : 60, 54, "berg"); }
     else if (a === "spiele") fitness(g, r); else terrasse(g, r);
     if (r.quer) {
       if (a === "atrium") {
@@ -204,7 +204,7 @@
     stuetze(g, r.halle.x, r); stuetze(g, r.chef.x, r);
     BI.config.abteilungen.forEach(function (k) { W.teppich(r.zonen[k.id], k.farbe); });
     if (a !== "atrium") M.umPulte(g, r, 785, HOLZ, function () { park(g, r); });
-    else if (r.quer) { fahrraeder(g, 525, 838); hecke(g, 110, 838, 150); hecke(g, 1035, 838, 170); hecke(g, 1465, 838, 130); }
+    else if (r.quer) { fahrraeder(g, 590, 838); hecke(g, 110, 838, 150); hecke(g, 1170, 838, 170); hecke(g, 1640, 838, 130); }
   }
 
   // ---------- Was sich bewegt ----------

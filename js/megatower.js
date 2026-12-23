@@ -42,7 +42,7 @@
       g.fillStyle = "rgba(200,235,248,.55)"; g.fillRect(x, w - 44, b, 44); for (i = 0; i * 98 < b; i++) K(g, x + i * 98, w - 48, 4, 48, 0, GOLD); K(g, x, w - 50, b, 5, 1, GOLD);
     } else {
       g.fillStyle = a === "halle" || a === "raumfahrt" ? "rgba(80,70,40,.12)" : "rgba(255,255,255,.07)"; for (i = 64; i < b; i += 64) g.fillRect(x + i, 0, 2, w);
-      if (r.quer) { T.ausblick(g, 868, 24, 118, 72, e, GOLD); T.ausblick(g, 1396, 24, 126, 72, e, GOLD); } else T.ausblick(g, 500, 24, 76, 66, e, GOLD);
+      if (r.quer) { T.ausblick(g, 868, 24, 118, 72, e, GOLD); T.ausblick(g, 1596, 24, 126, 72, e, GOLD); } else T.ausblick(g, 500, 24, 76, 66, e, GOLD);
     }
     g.fillStyle = farben[3]; g.fillRect(x, w - 11, b, 3);
     g.fillStyle = NACHT; g.fillRect(0, w - 8, r.breite, 8); g.fillStyle = GOLD; g.fillRect(0, w - 8, r.breite, 2.4); g.fillStyle = "rgba(20,18,40,.17)"; g.fillRect(0, w, r.breite, 7);
@@ -174,12 +174,12 @@
     K(g, r.tuer.x - 37, w + 12, 74, 25, 4, "#8d2f3f"); M.form(g, r.tuer.x - 33, w + 15, 66, 19, 3); g.lineWidth = 1.8; g.strokeStyle = GOLD; g.stroke();
     W.kueche(r);
     if (a === "halle") W.chefbuero(r); else ZIMMER[a](g, r, mitte(r), w + 136);
-    if (a !== "dach" && a !== "sterne") W.bild(r.quer ? 1304 : 602, 32, r.quer ? 70 : 60, 52, r.etage % 2 ? "berg" : "kurve");
+    if (a !== "dach" && a !== "sterne") W.bild(r.quer ? 1504 : 602, 32, r.quer ? 70 : 60, 52, r.etage % 2 ? "berg" : "kurve");
     if (r.quer) HALLE[a](g, r, W);
     saeule(g, r.halle.x, r, f[3]); saeule(g, r.chef.x, r, f[3]);
     BI.config.abteilungen.forEach(function (t) { W.teppich(r.zonen[t.id], t.farbe); });
     if (r.etage) { T.stadt(g, r); T.bruestung(g, r, GOLD); }
-    else if (r.quer) [110, 525, 1035, 1465].forEach(function (x) { T.palme(g, x, 842, 0.62); });
+    else if (r.quer) [110, 590, 1170, 1640].forEach(function (x) { T.palme(g, x, 842, 0.62); });
   }
 
   // ---------- Was sich bewegt ----------

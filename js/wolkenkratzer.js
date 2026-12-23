@@ -65,7 +65,7 @@
     g.fillStyle = s.licht; g.fillRect(r.halle.x, w - 11, r.breite - r.halle.x, 3);
     g.fillStyle = "#141c25"; g.fillRect(0, w - 8, r.breite, 8); g.fillStyle = KUPFER; g.fillRect(0, w - 8, r.breite, 1.8);
     g.fillStyle = "rgba(15,20,30,.18)"; g.fillRect(0, w, r.breite, 7);
-    if (r.quer) { ausblick(g, 868, 24, 118, 72, r.etage); ausblick(g, 1396, 24, 126, 72, r.etage); }
+    if (r.quer) { ausblick(g, 868, 24, 118, 72, r.etage); ausblick(g, 1596, 24, 126, 72, r.etage); }
     else ausblick(g, 500, 24, 76, 66, r.etage);
   }
   function traeger(g, x, r, licht) {   // schwarzer Stahlträger mit Lichtstreifen
@@ -190,7 +190,7 @@
     M.vieleck(g, [[x + b * 0.2, y], [x + b * 0.34, y], [x + b * 0.22, y + h], [x + b * 0.02, y + h]], "rgba(255,255,255,.12)");
     g.restore();
   }
-  function kleinesBecken(r) { return r.quer ? { x: 1298, y: 22, b: 82, h: 82 } : { x: 592, y: 22, b: 92, h: 84 }; }
+  function kleinesBecken(r) { return r.quer ? { x: 1498, y: 22, b: 82, h: 82 } : { x: 592, y: 22, b: 92, h: 84 }; }
 
   // ---------- Unten im Bild: der Blick nach unten auf die Stadt ----------
   function tief(r) { return { y: r.vorn, h: r.hoehe - (r.vorn) }; }
@@ -231,7 +231,7 @@
     W.kueche(r);
     if (a === "lobby") W.chefbuero(r); else if (a === "zentrale") serverraum(g, r); else if (a === "aquarium") relax(g, r); else if (a === "labor") testkammer(g, r); else if (a === "bar") theke(g, r); else suite(g, r, W);
     if (a === "aquarium") { var k = kleinesBecken(r); becken(g, k.x, k.y, k.b, k.h); }
-    else if (a === "lobby" || a === "penthouse" || a === "labor") W.bild(r.quer ? 1304 : 602, 32, r.quer ? 70 : 60, 52, a === "penthouse" ? "berg" : "kurve");
+    else if (a === "lobby" || a === "penthouse" || a === "labor") W.bild(r.quer ? 1504 : 602, 32, r.quer ? 70 : 60, 52, a === "penthouse" ? "berg" : "kurve");
     if (r.quer) {
       hallenwand(g, r, a);
       if (a === "lobby") { aufzug(g, r.aufzug.x, w, 0, 1); pult(g, 566, 268, 176, KUPFER, "EMPFANG"); [964, 1000].forEach(function (x) { schranke(g, x, 322); }); palme(g, 1064, 338, 0.8); }
@@ -244,7 +244,7 @@
     traeger(g, r.halle.x, r, ARTEN[a].licht); traeger(g, r.chef.x, r, ARTEN[a].licht);
     BI.config.abteilungen.forEach(function (t) { W.teppich(r.zonen[t.id], t.farbe); });
     if (a !== "lobby") { stadt(g, r); bruestung(g, r); }
-    else if (r.quer) [[110, 0.62], [525, 0.62], [1035, 0.62], [1465, 0.62]].forEach(function (p) { palme(g, p[0], 842, p[1]); });
+    else if (r.quer) [[110, 0.62], [590, 0.62], [1170, 0.62], [1640, 0.62]].forEach(function (p) { palme(g, p[0], 842, p[1]); });
   }
 
   // ---------- Was sich bewegt ----------

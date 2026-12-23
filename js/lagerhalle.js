@@ -121,7 +121,7 @@
     M.oval(g, mx, y + 5, b / 2, 23, "#a87549"); M.oval(g, mx, y, b / 2, 23, "#d9ac74");
     for (i = -1; i < 2; i++) { K(g, mx + i * b * 0.28 - 11, y - 9, 22, 13, 1, "#ffffff"); g.fillStyle = "#9aa9ad"; g.fillRect(mx + i * b * 0.28 - 7, y - 5, 13, 1.6); g.fillRect(mx + i * b * 0.28 - 7, y - 1, 9, 1.6); }
     // Bildschirm mit Umsatzkurve
-    var sb = r.quer ? 100 : 88, sx = r.quer ? 1287 : 599;
+    var sb = r.quer ? 100 : 88, sx = r.quer ? 1487 : 599;
     K(g, sx, 30, sb, 62, 4, "#1d282d"); K(g, sx + 4, 34, sb - 8, 54, 2, "#24516a");
     for (i = 0; i < 5; i++) K(g, sx + 12 + i * (sb - 20) / 5, 82 - 8 - i * 7, 9, 8 + i * 7, 1, i === 4 ? "#ffd75e" : "#6fb4cf");
     M.linie(g, [[sx + 13, 66], [sx + sb * 0.4, 58], [sx + sb * 0.62, 52], [sx + sb - 14, 40]], 2.4, "#8dff9e");
@@ -155,12 +155,12 @@
     if (!unten && r.quer) { M.oval(g, r.sofa.x + 6, r.sofa.y + 22, 96, 30, "#e6d9c2"); W.sofa(r.sofa.x, r.sofa.y); W.regal(r.regal.x, r.regal.y, 78, 92); }
     K(g, r.tuer.x - 34, w + 12, 68, 24, 4, "#3c4b53");
     W.kueche(r);
-    if (unten) { W.chefbuero(r); W.bild(r.quer ? 1302 : 598, 32, r.quer ? 70 : 46, r.quer ? 52 : 40, "kurve"); } else besprechung(g, r);
+    if (unten) { W.chefbuero(r); W.bild(r.quer ? 1502 : 598, 32, r.quer ? 70 : 46, r.quer ? 52 : 40, "kurve"); } else besprechung(g, r);
     trennwand(g, r.halle.x, r); trennwand(g, r.chef.x, r);
     BI.config.abteilungen.forEach(function (a) { W.teppich(r.zonen[a.id], a.farbe); });
     if (!unten) M.umPulte(g, r, 756, STAHL, function () { gelaender(g, r); });
     else if (r.quer) {
-      palette(g, 68, 838, 1); palette(g, 166, 842, 2); stapler(g, 430, 842); palette(g, 640, 840, 3); palette(g, 1010, 840, 2); palette(g, 1116, 838, 1); palette(g, 1440, 840, 3);
+      palette(g, 68, 838, 1); palette(g, 166, 842, 2); stapler(g, 430, 842); palette(g, 710, 840, 3); palette(g, 1120, 840, 2); palette(g, 1226, 838, 1); palette(g, 1620, 840, 3);
     }
   }
 

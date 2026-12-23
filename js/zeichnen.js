@@ -527,7 +527,7 @@
     sonne(raum);
     kueche(raum);
     chefbuero(raum);
-    if (raum.quer) { bild(1302, 28, 70, 52, "kurve"); }
+    if (raum.quer) { bild(1502, 28, 70, 52, "kurve"); }
     else bild(598, 32, 46, 40, "kurve");
     if (raum.sofa) { bild(954, 32, 46, 40, "berg"); sofa(raum.sofa.x, raum.sofa.y); regal(raum.regal.x, raum.regal.y, 78, 92); }
     trennwand(raum.halle.x, raum); trennwand(raum.chef.x, raum);
@@ -591,7 +591,8 @@
     });
 
     BI.raucher.dazu(raum, function (y, name, x, unten, rand, abstand, stand, malen) { fertig(y, name, x, unten, rand, abstand, stand, function () { malen(g); }); }, FEST);
-    if (!raum.quer) { gruen(raum.raucher.y - 14, "lounge-palme", 584, raum.raucher.y - 14, 1.15); gruen(raum.raucher.y - 14, "lounge-hanf", 654, raum.raucher.y - 14, 0.95, "bogenhanf"); }
+    if (raum.quer) gruen(raum.raucher.y - 66, "lounge-hanf", 1134, raum.raucher.y - 66, 0.95, "bogenhanf");
+    else { gruen(raum.raucher.y - 14, "lounge-palme", 584, raum.raucher.y - 14, 1.15); gruen(raum.raucher.y - 14, "lounge-hanf", 654, raum.raucher.y - 14, 0.95, "bogenhanf"); }
     BI.managerbild.dazu(raum, dazu, figuren, maus);   // nutzt selbst Zwischenbilder
 
     var ti = raum.tisch, w = raum.wasser, d = raum.drucker;

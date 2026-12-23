@@ -6,11 +6,11 @@
   // etage: 0 = unten. Alle Etagen haben denselben Grundriss, aber eigene Platznummern (siehe gebaeude.js).
   function bauen(quer, etage) {
     var r = quer ? {
-      breite: 1560, hoehe: 850, start: { x: 780, y: 425 }, tisch: { x: 170, y: 290 }, streifen: 362, gangY: 396,
-      kueche: { x: 0, b: 420 }, halle: { x: 420, b: 804 }, chef: { x: 1224, b: 336 },
+      breite: 1760, hoehe: 850, start: { x: 880, y: 425 }, tisch: { x: 170, y: 290 }, streifen: 362, gangY: 396,
+      kueche: { x: 0, b: 420 }, halle: { x: 420, b: 1004 }, chef: { x: 1424, b: 336 },
       tuer: { x: 765, y: WAND }, drucker: { x: 935, y: WAND + 30 }, wasser: { x: 378, y: WAND + 28 },
       sofa: { x: 560, y: WAND + 58 }, regal: { x: 1046, y: WAND + 18 },
-      fenster: [470, 580, 860, 1396], uhr: { x: 700, y: 48 }
+      fenster: [470, 580, 860, 1596], uhr: { x: 700, y: 48 }
     } : {
       breite: 700, hoehe: 1250, start: { x: 300, y: 500 }, tisch: { x: 102, y: 318 }, streifen: 362, gangY: 392,
       kueche: { x: 0, b: 255 }, halle: { x: 255, b: 170 }, chef: { x: 425, b: 275 },
@@ -44,12 +44,12 @@
 
   // Quer: Tische in zwei Spalten, dazwischen ein Weg.
   function zoneQuer(r, i, anzahl) {
-    var b = 500, x = 20 + i * 510, y = 432, mitte = x + b / 2;
+    var b = 560, x = 20 + i * 580, y = 432, mitte = x + b / 2;
     var z = { x: x, y: y, b: b, h: 322, wandTeile: [[x, mitte - 52], [mitte + 52, x + b]], plaetze: [] };
     z.moebel = { x: mitte + 124, y: y + 34 };
     z.moebelZugang = [{ x: mitte, y: 396 }, { x: mitte, y: y + 60 }, { x: mitte + 100, y: y + 60 }];
     for (var n = 0; n < anzahl; n++) {
-      var px = mitte + (n % 2 ? 142 : -142), py = y + 110 + Math.floor(n / 2) * 152;
+      var px = mitte + (n % 2 ? 160 : -160), py = y + 110 + Math.floor(n / 2) * 152;
       z.plaetze[r.etage * anzahl + n] = {
         x: px, y: py, tisch: { x: px, y: py + 42 },
         zugang: [{ x: mitte, y: 396 }, { x: mitte, y: py - 6 }, { x: px, y: py - 6 }, { x: px, y: py }]
