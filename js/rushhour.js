@@ -46,7 +46,7 @@
       } else if (f.druck) {
         var zurueck = Math.min(f.druck, c().erholtProTag * tage);
         BI.stimmung.aendern(f, zurueck);
-        f.druck -= zurueck;
+        f.druck = Math.min(f.druck - zurueck, 100 - f.zufriedenheit);   // mehr fehlt nicht, sonst sammelt sich von Woche zu Woche immer mehr an
       }
     });
   }
