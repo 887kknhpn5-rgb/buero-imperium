@@ -18,5 +18,11 @@
   function woche(z) { return Math.floor(z.tage / BI.config.zeit.tageProWoche) + 1; }
   function tag(z) { return z.tage % BI.config.zeit.tageProWoche + 1; }
 
-  BI.zeit = { erstellen: erstellen, spielzeit: spielzeit, schritt: schritt, woche: woche, tag: tag };
+  // Wie lange es noch dauert, bis der nächste Tag oder die nächste Woche beginnt, als Text. tage = 1 oder tageProWoche.
+  function dauerBis(z, tage) {
+    var n = Math.max(1, Math.ceil((tage - z.tage % tage - z.anteil) * BI.config.zeit.sekundenProTag / (z.schnell ? BI.config.zeit.schnellFaktor : 1)));
+    return n === 1 ? "1 Sekunde" : n + " Sekunden";
+  }
+
+  BI.zeit = { erstellen: erstellen, spielzeit: spielzeit, schritt: schritt, woche: woche, tag: tag, dauerBis: dauerBis };
 })();

@@ -106,9 +106,10 @@
   // ---------- Zahltag ----------
   function tagVorbei() {
     var was = BI.kasse.tagVorbei(kasse, arbeit, figuren, zeit), m = kasse.letzterMonat, euro = BI.leiste.euro;
-    if (!was) return;
-    var stars = BI.manager.stars(spiel.saat, kasse.monat, figuren);
-    if (was === "bezahlt") melden("Zahltag! Monat " + m.nummer + ": " + euro.format(m.einnahmen) + " eingenommen, " + euro.format(m.loehne) + " Löhne bezahlt." + (stars.length ? " Bei " + stars.join(" und ") + " bewirbt sich ein Star-Manager, nur diesen Monat!" : ""));
+    var stars = (BI.zeit.tag(zeit) === 1 ? BI.manager.stars(spiel.saat, BI.zeit.woche(zeit), figuren) : []).join(" und ");
+    if (stars) stars = "Bei " + stars + " bewirbt sich ein Star-Manager, nur diese Woche!";
+    if (!was) { if (stars) melden(stars); return; }
+    if (was === "bezahlt") melden("Zahltag! Monat " + m.nummer + ": " + euro.format(m.einnahmen) + " eingenommen, " + euro.format(m.loehne) + " Löhne bezahlt." + (stars ? " " + stars : ""));
     if (was === "offen") figuren.forEach(function (f) { BI.stimmung.aendern(f, -BI.config.zufriedenheit.lohnZuSpaet); });
     if (was === "offen") melden("Zahltag, aber das Geld reicht nicht! Verdiene bis zum nächsten Zahltag genug, sonst bist du pleite.", 9000);
     if (was === "ziel" && !BI.gebaeude.naechstes().kommtBald) BI.umzug.oeffnen(true);
@@ -310,7 +311,10 @@
       if (f.daten.abteilung !== BI.config.abteilungen[0].id) f.stapel = BI.arbeit.neueFaelle(3);
     });
     for (var e = 0; e < BI.etagen.anzahl(); e++) BI.config.abteilungen.forEach(function (a) {
-      if (!BI.manager.von(a.id, e)) BI.manager.einstellen(BI.manager.bewerber(spiel.saat, kasse.monat, figuren, a.id, e)[0], figuren, arbeit, kasse, zeit);
+      for (var woche = 1; !BI.manager.von(a.id, e) && woche < 9; woche++) {   // manche Woche bewirbt sich niemand
+        var m = BI.manager.bewerber(spiel.saat, woche, figuren, a.id, e)[0];
+        if (m) BI.manager.einstellen(m, figuren, arbeit, kasse, zeit);
+      }
     });
     kasse.zielErreicht = true;   // sonst hält am ersten Zahltag das Fenster zum nächsten Gebäude alles an
   }

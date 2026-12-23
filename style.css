@@ -137,6 +137,13 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .personal { border-top: 6px solid var(--abteilung); }
 .personal .angebot { grid-template-columns: 64px minmax(0, 1fr) 104px; }
 .ladenteil { padding: 6px 18px 8px; font-size: 15px; color: #c7d8de; }
+.bewerbungen h3 { font-size: 17px; color: #ffffff; }
+.bewerbungen p { font-size: 14px; line-height: 1.35; }
+/* Schildchen neben dem Namen: raucht (mit kleiner Zigarette) oder wie gut ein Manager ist */
+.plakette { display: inline-block; padding: 1px 8px; border-radius: 9px; background: #2f5563; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.plakette.gut { color: #12262e; background: #7fe0a0; }
+.plakette.schwach { color: #12262e; background: #ffab9c; }
+.raucht::before { content: ""; display: inline-block; width: 18px; height: 4px; margin-right: 6px; border-radius: 1px; vertical-align: middle; background: linear-gradient(90deg, #e0a05a 28%, #ffffff 28% 86%, #f0634f 86%); }
 .angebot .sparbalken { height: 6px; margin-top: 6px; }
 .platzfenster { border-top: 6px solid var(--abteilung); }
 #platz .ladenkopf { flex-wrap: wrap; }

@@ -14,7 +14,8 @@
     var z = neu("li", "angebot" + (m.star ? " star" : ""), eltern), bild = neu("canvas", "", z), t = neu("div", "", z), k;
     bild.width = bild.height = 168; bild.setAttribute("aria-hidden", "true");
     BI.person.portraet(bild, m, offen.farbe, "gut");
-    neu("h3", "", t, (m.star ? "★ " : "") + m.name + ", " + BI.manager.typName(m));
+    var kopf = neu("h3", "", t, (m.star ? "★ " : "") + m.name + ", " + BI.manager.typName(m)), g = BI.manager.guete(m);
+    if (!m.star) { kopf.append(" "); neu("span", "plakette " + g.id, kopf, g.name); }
     BI.manager.vorteile(m).forEach(function (v) { neu("p", "plus", t, "+ " + v.text); });
     BI.manager.nachteile(m).forEach(function (n) { neu("p", "minus", t, "− " + n.text); });
     neu("p", "stufe", t, BI.leiste.euro.format(m.lohn) + " Lohn im Monat");
@@ -63,7 +64,7 @@
 
   function zeigen() {
     var s = holen(), euro = BI.leiste.euro, id = offen.id, m = BI.manager.von(id, etage), fehlen = BI.manager.fehlen(s.figuren, id, etage), zu = s.kasse.offen;
-    var auswahl = BI.manager.bewerber(s.saat, s.kasse.monat, s.figuren, id, etage), tipp = teil("tipp");
+    var auswahl = BI.manager.bewerber(s.saat, BI.zeit.woche(s.zeit), s.figuren, id, etage), tipp = teil("tipp");
     sicher.zurueck();
     fenster.style.setProperty("--abteilung", offen.farbe);
     teil("titel").textContent = "Manager in " + offen.name + woanders();
@@ -81,7 +82,9 @@
       BI.manager.entlassen(id, etage); zeigen(); geaendert(m.name + " verlässt das Büro. Der Lohn für diesen Monat wird am Zahltag noch fällig.");
     });
     teil("ueberschrift").hidden = !!fehlen;
-    teil("ueberschrift").textContent = auswahl.length ? "Bewerbungen, nur diesen Monat" : "Neue Bewerbungen gibt es nächsten Monat";
+    teil("ueberschrift").textContent = auswahl.length ? (auswahl.length === 1 ? "1 Bewerbung" : auswahl.length + " Bewerbungen") + " in dieser Woche" : m ? "Keine weiteren Bewerbungen in dieser Woche" : "Diese Woche hat sich niemand beworben";
+    teil("naechste").hidden = !!fehlen;
+    teil("naechste").textContent = "Neue Bewerbungen kommen nächste Woche, das dauert noch " + BI.zeit.dauerBis(s.zeit, BI.config.zeit.tageProWoche) + ".";
     auswahl.forEach(function (b) {
       zeile(teil("liste"), b, m ? "Tauschen" : "Einstellen", BI.manager.kann(b, s.figuren, s.arbeit, zu), function () {
         if (!BI.manager.einstellen(b, s.figuren, s.arbeit, s.kasse, s.zeit)) return;
@@ -101,8 +104,8 @@
   // Bewirbt sich hier gerade ein Star? Wird bei jedem Bild gefragt, deshalb gemerkt.
   var gemerkt = {};
   function star(abteilung, e) {
-    var s = holen(), pult = abteilung.id + e, m = BI.manager.von(abteilung.id, e), stand = [s.saat, s.kasse.monat, s.figuren.length, m && m.id].join(), g = gemerkt[pult];
-    if (!g || g.stand !== stand) g = gemerkt[pult] = { stand: stand, star: BI.manager.bewerber(s.saat, s.kasse.monat, s.figuren, abteilung.id, e).some(function (b) { return b.star; }) };
+    var s = holen(), pult = abteilung.id + e, m = BI.manager.von(abteilung.id, e), stand = [s.saat, BI.zeit.woche(s.zeit), s.figuren.length, m && m.id].join(), g = gemerkt[pult];
+    if (!g || g.stand !== stand) g = gemerkt[pult] = { stand: stand, star: BI.manager.bewerber(s.saat, BI.zeit.woche(s.zeit), s.figuren, abteilung.id, e).some(function (b) { return b.star; }) };
     return g.star;
   }
 

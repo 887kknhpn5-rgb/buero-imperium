@@ -1,6 +1,6 @@
 // Manager: auf jeder Etage höchstens einer pro Abteilung, er wirkt nur dort, mit einem starken Vorteil und einem Nachteil. Alle Zahlen stehen in config.js.
 (function () {
-  var stand = {};   // { "marketing-0": { id, typen, star, name, lohn, anteil, Aussehen ... } } mit der Etage dahinter (0 = Etage 1), fehlt = kein Manager
+  var stand = {};   // { "marketing-0": { id, typen, star, guete, name, lohn, anteil, Aussehen ... } } mit der Etage dahinter (0 = Etage 1), fehlt = kein Manager
   var rest = 0;     // Lohn von Managern, die du in diesem Monat entlassen hast. Wird am Zahltag noch fällig.
   function c() { return BI.config.manager; }
   function typ(id) { return c().typen.filter(function (t) { return t.id === id; })[0]; }
@@ -9,7 +9,22 @@
   function alle() { return Object.keys(stand).map(function (id) { return stand[id]; }); }
 
   // ---------- Wirkung ----------
-  function vorteile(m) { return m.typen.map(function (id) { return typ(id).vorteil; }); }
+  function guete(m) { return c().guete.filter(function (g) { return g.id === m.guete; })[0] || c().guete.filter(function (g) { return g.id === "normal"; })[0]; }
+  // Der Vorteil eines Typs, je nachdem wie gut der Manager ist. Wird bei jedem Bild oft gebraucht, deshalb gemerkt.
+  var fertigeVorteile = {};
+  function vorteil(id, g) {
+    function staerker(v) {
+      var w = 1 + (v.wert - 1) * g.vorteil;
+      return { art: v.art, wert: w, text: v.text.replace("#", Math.round(Math.abs(w - 1) * 100) + "\u00a0%") };
+    }
+    var k = id + "-" + g.id, v = typ(id).vorteil;
+    if (!fertigeVorteile[k]) {
+      var e = fertigeVorteile[k] = staerker(v);
+      if (v.dazu) { e.dazu = staerker(v.dazu); e.text += ", " + e.dazu.text; }
+    }
+    return fertigeVorteile[k];
+  }
+  function vorteile(m) { return m.typen.map(function (id) { return vorteil(id, guete(m)); }); }
   function nachteile(m) { return m.star ? [] : m.typen.map(function (id) { return typ(id).nachteil; }); }
   // Wirkung auf eine Person, 1 = keine.
   function wert(f, art) {
@@ -39,7 +54,7 @@
   // Hier könnte ein Manager stehen, es ist aber noch keiner da.
   function unbesetzt(figuren) { return pulte().filter(function (p) { return !von(p.abt.id, p.etage) && !fehlen(figuren, p.abt.id, p.etage); }); }
 
-  // Jede Abteilung hat ihre eigenen Namen, und in einem Monat bekommt jede Etage andere. Wer schon hier arbeitet, wird übersprungen.
+  // Jede Abteilung hat ihre eigenen Namen, und in einer Woche bekommt jede Etage andere. Wer schon hier arbeitet, wird übersprungen.
   function namen(nr) {
     var l = [];
     c().nachnamen.forEach(function (n) { l.push("Frau " + n, "Herr " + n); });
@@ -48,28 +63,31 @@
 
   function lohnFuer(m, abteilung) {   // ohne Verhandlungsglück
     var grund = BI.config.mitarbeiter.filter(function (k) { return k.abteilung === abteilung; })[0].lohn;
-    return BI.gebaeude.managerlohn(grund * (m.star ? c().starLohn : typ(m.typen[0]).lohn));
+    return BI.gebaeude.managerlohn(grund * (m.star ? c().starLohn : typ(m.typen[0]).lohn * guete(m).lohn));
   }
 
-  // Jeden Monat bewerben sich neue. Gleicher Monat = gleiche Bewerber, auch nach dem Neuladen.
-  function liste(saat, monat, abteilung, etage) {
+  // Jede Woche bewerben sich neue, mal mehr, mal weniger, mal niemand. Gleiche Woche = gleiche Bewerber, auch nach dem Neuladen.
+  function liste(saat, woche, abteilung, etage) {
     var nr = BI.config.abteilungen.map(function (a) { return a.id; }).indexOf(abteilung), abt = BI.config.abteilungen[nr];
-    var w = BI.bewerber.wuerfel(saat + monat * 6151 + nr * 7919 + etage * 104729 + 17), aus = BI.config.einstellen.aussehen, fertig = [];
+    function start(t) { return saat + t * 6151 + nr * 7919 + etage * 104729 + 17; }
+    var anzahl = BI.bewerber.wieViele(c().bewerber, function (t) { return start(t) + 1; }, woche), hoechstens = c().bewerber.length - 1;
+    var w = BI.bewerber.wuerfel(start(woche)), aus = BI.config.einstellen.aussehen, fertig = [];
     function eins(l) { return l[Math.floor(w() * l.length)]; }
     function ziehen(l) { return l.splice(Math.floor(w() * l.length), 1)[0]; }
-    var typen = c().typen.map(function (t) { return t.id; }), alleNamen = namen(nr), proMonat = BI.etagen.anzahl() * c().bewerber;
-    var anfang = Math.floor(BI.bewerber.wuerfel(saat + monat * 6151 + nr * 7919 + 5)() * alleNamen.length);
+    var typen = c().typen.map(function (t) { return t.id; }), alleNamen = namen(nr), proWoche = BI.etagen.anzahl() * hoechstens;
+    var anfang = Math.floor(BI.bewerber.wuerfel(saat + woche * 6151 + nr * 7919 + 5)() * alleNamen.length);
     function name(id) {
-      var i = etage * c().bewerber + fertig.length, versuch = 0;
+      var i = etage * hoechstens + fertig.length, versuch = 0;
       function n() { return alleNamen[(anfang + i) % alleNamen.length]; }
-      while (versuch++ < alleNamen.length && alle().some(function (m) { return m.name === n() && m.id !== id; })) i = i < proMonat ? proMonat + i : i + 1;
+      while (versuch++ < alleNamen.length && alle().some(function (m) { return m.name === n() && m.id !== id; })) i = i < proWoche ? proWoche + i : i + 1;
       return n();
     }
-    while (fertig.length < c().bewerber) {
-      var id = monat + "-" + abteilung + "-" + fertig.length + (etage ? "-" + etage : ""), wer = name(id);
+    while (fertig.length < anzahl) {
+      var id = "w" + woche + "-" + abteilung + "-" + fertig.length + (etage ? "-" + etage : ""), wer = name(id);
       var art = ziehen(typen), star = w() < c().starChance / BI.etagen.anzahl();   // mehr Etagen, mehr Bewerber: Stars bleiben trotzdem selten
+      var wieGut = c().guete[BI.bewerber.stelle(c().guete.map(function (g) { return g.chance; }), w())].id;
       var zweite = eins(c().typen.filter(function (t) { return t.id !== art; })).id;
-      var b = { id: id, typen: star ? [art, zweite] : [art], star: star, name: wer, abteilung: abteilung, etage: etage,
+      var b = { id: id, typen: star ? [art, zweite] : [art], star: star, guete: star ? "normal" : wieGut, name: wer, abteilung: abteilung, etage: etage,
         haut: eins(aus.haut), haare: eins(aus.haare), frisur: eins(wer.indexOf("Frau") ? ["kurz"] : ["lang", "dutt", "kurz"]), oben: "#2b3442", hemd: "#ffffff", hose: "#222b36", schuhe: "#1d1a1a", krawatte: star ? "#e0a02a" : abt.farbe };
       if (!wer.indexOf("Herr") && w() < 0.4) b.bart = true;
       if (w() < 0.4) b.brille = true;
@@ -79,13 +97,13 @@
     return fertig;
   }
   // Wer sich gerade bewirbt. Dein eigener Manager steht nicht noch einmal in der Liste.
-  function bewerber(saat, monat, figuren, abteilung, etage) {
+  function bewerber(saat, woche, figuren, abteilung, etage) {
     var m = von(abteilung, etage);
-    return fehlen(figuren, abteilung, etage) ? [] : liste(saat, monat, abteilung, etage).filter(function (b) { return !m || b.id !== m.id; });
+    return fehlen(figuren, abteilung, etage) ? [] : liste(saat, woche, abteilung, etage).filter(function (b) { return !m || b.id !== m.id; });
   }
   function ort(etage) { return BI.etagen.anzahl() > 1 ? " (" + BI.etagen.name(etage) + ")" : ""; }
-  function stars(saat, monat, figuren) {
-    return pulte().filter(function (p) { return bewerber(saat, monat, figuren, p.abt.id, p.etage).some(function (b) { return b.star; }); })
+  function stars(saat, woche, figuren) {
+    return pulte().filter(function (p) { return bewerber(saat, woche, figuren, p.abt.id, p.etage).some(function (b) { return b.star; }); })
       .map(function (p) { return p.abt.name + ort(p.etage); });
   }
 
@@ -130,7 +148,7 @@
   }
 
   // ---------- Spielstand ----------
-  var FELDER = ["id", "typen", "star", "name", "abteilung", "haut", "haare", "frisur", "oben", "hemd", "hose", "schuhe", "krawatte", "bart", "brille", "lohn", "anteil"];
+  var FELDER = ["id", "typen", "star", "guete", "name", "abteilung", "haut", "haare", "frisur", "oben", "hemd", "hose", "schuhe", "krawatte", "bart", "brille", "lohn", "anteil"];
   function kopie() {
     var k = {};
     Object.keys(stand).forEach(function (id) { k[id] = {}; FELDER.forEach(function (n) { k[id][n] = stand[id][n]; }); });
@@ -155,6 +173,6 @@
     });
   }
 
-  BI.manager = { von: von, wert: wert, teamlohn: teamlohn, angebot: angebot, vorteile: vorteile, nachteile: nachteile, typName: typName, fehlen: fehlen, pulte: pulte, unbesetzt: unbesetzt, bewerber: bewerber, stars: stars,
+  BI.manager = { von: von, wert: wert, teamlohn: teamlohn, angebot: angebot, vorteile: vorteile, nachteile: nachteile, typName: typName, guete: guete, fehlen: fehlen, pulte: pulte, unbesetzt: unbesetzt, bewerber: bewerber, stars: stars,
     kann: kann, einstellen: einstellen, entlassen: entlassen, lohnsumme: lohnsumme, faellig: faellig, neuerMonat: neuerMonat, schritt: schritt, stand: kopie, setzen: setzen };
 })();
