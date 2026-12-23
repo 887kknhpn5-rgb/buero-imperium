@@ -89,11 +89,12 @@
 
   // Weiter an die nächste Abteilung. Nach der letzten kommt das Geld.
   function fertig(a, i, f, figuren, wert) {
-    var naechste = kette[i + 1], doppelt = BI.paket.mal("geld"), extra = BI.platz.bonus(f, wert) * doppelt, ziel = naechste ? empfaenger(a, figuren, naechste.id, f) : null;
+    var naechste = kette[i + 1], doppelt = BI.paket.mal("geld"), extra = BI.platz.bonus(f, wert), ziel = naechste ? empfaenger(a, figuren, naechste.id, f) : null;
+    if (naechste) { wert += extra; extra = 0; }   // Bonus vom voll ausgebauten Platz: Der Auftrag wird wertvoller, Geld gibt es erst bei Finance
+    extra *= doppelt;
     if (!naechste) { a.geld += wert * doppelt; a.erledigt++; BI.statistik.auftrag(wert); }
     a.fluege.push({ wert: wert, von: f.daten, nach: naechste ? naechste.id : null, ziel: ziel, dauer: ziel ? BI.rohrpost.dauer(f.daten, ziel.daten) : 0, art: kette[i].ergebnis, betrag: naechste ? 0 : wert * doppelt + extra, extra: !naechste && (extra > 0 || doppelt > 1), zeit: 0 });
     a.geld += extra;
-    if (naechste && extra) a.fluege.push({ von: f.daten, nach: null, art: "geld", betrag: extra, extra: true, zeit: 0 });   // Bonus vom voll ausgebauten Platz
   }
 
   function stau(f) { return f.stapel.length >= BI.config.arbeit.stauAb; }
