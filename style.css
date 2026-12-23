@@ -302,4 +302,5 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .wegkarte li { display: grid; align-items: center; min-height: var(--hoch, 142px); padding: 5px 0; }
   .station { height: auto; padding: 8px 11px; }
 }
+@media (max-width: 379px) { .station { padding: 8px; } .station h3 { font-size: 15px; } .station .preis { font-size: 15px; } }
 @media (min-width: 860px) and (max-width: 1100px) { .station { padding: 9px 8px; } .station .preis { font-size: 16px; } }
