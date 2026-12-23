@@ -98,7 +98,7 @@ BI.config = {
   einstellen: {
     tischPreis: 1500,
     tischMehr: 1000,
-    // Wie viele sich an einem Tag in einer Abteilung bewerben: 20 % niemand, 30 % einer, 30 % zwei, 20 % drei. Höchstens so viele, wie es Stärken gibt.
+    // Wie viele sich an einem Tag in einer Abteilung auf einer Etage bewerben: 20 % niemand, 30 % einer, 30 % zwei, 20 % drei. Höchstens so viele, wie es Stärken gibt.
     // Zwei Tage hintereinander niemand kommt nicht vor.
     bewerber: [0.2, 0.3, 0.3, 0.2],
     ersteTage: 5,         // so viele Tage bewirbt sich am Anfang immer mindestens einer
