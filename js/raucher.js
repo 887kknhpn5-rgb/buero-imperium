@@ -11,8 +11,8 @@
     return BI.bewerber.wuerfel(saat)() < BI.config.raucher.anteil;
   }
 
-  // x = Mitte, y = vorderer Rand. Quer steht die Kabine in der Halle zwischen Tür und Drucker, hochkant unten am Ende vom Flur.
-  function stelle(quer) { return quer ? { x: 862, y: 352, b: 96 } : { x: 42, y: 1112, b: 80 }; }
+  // x = Mitte, y = vorderer Rand. Quer steht die Kabine hinten in der Ecke der Halle, direkt am Chefbüro, hochkant unten am Ende vom Flur.
+  function stelle(quer) { return quer ? { x: 1166, y: 270, b: 96 } : { x: 42, y: 1112, b: 80 }; }
 
   // Weg vom Flur zu Stehplatz n (0 oder 1), siehe raum.js
   function zugang(r, n) {
