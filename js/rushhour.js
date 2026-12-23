@@ -1,0 +1,65 @@
+// Rush Hour: Einmal pro Woche arbeiten alle einen Tag lang viel schneller und machen kaum Pausen. So kommen viel mehr Aufträge rein, aber jeder bringt etwas weniger.
+// Dafür ist das ganze Team sofort gestresst (siehe stimmung.js). Du startest sie selbst.
+// Tust du es nicht, kommt sie am letzten Tag der Woche von allein (in config.js abschaltbar).
+(function () {
+  var stand = { woche: 0, rest: 0, neu: 0 }, letzterTag = null;
+  // woche = in welcher Woche die letzte war, rest = Sekunden, die sie noch läuft, neu = so viele Kunden hat Marketing dabei gewonnen
+  function c() { return BI.config.rushhour; }
+  function dauer() { return c().tage * BI.config.zeit.sekundenProTag; }
+
+  function laeuft() { return stand.rest > 0; }
+  function kann(zeit) { return !laeuft() && stand.woche < BI.zeit.woche(zeit); }
+  function tageBis(zeit) { return BI.config.zeit.tageProWoche - BI.zeit.tag(zeit); }   // bis sie von allein kommt
+
+  function starten(s) {
+    if (!kann(s.zeit)) return false;
+    stand = { woche: BI.zeit.woche(s.zeit), rest: dauer(), neu: 0 };
+    s.figuren.forEach(function (f) { BI.figuren.zurueck(f, s.figuren); });   // Pause vorbei, alle an den Platz
+    return true;
+  }
+
+  // Gibt zurück, was gerade passiert ist: null, "angesagt", "start" oder "ende".
+  function schritt(s, dt) {
+    var neuerTag = letzterTag !== null && s.zeit.tage !== letzterTag;
+    letzterTag = s.zeit.tage;
+    druck(s.figuren, dt);
+    if (laeuft()) {
+      stand.rest = Math.max(0, stand.rest - dt);
+      return laeuft() ? null : "ende";
+    }
+    if (!neuerTag || !c().vonAllein || !kann(s.zeit)) return null;
+    if (tageBis(s.zeit) === 1) return "angesagt";
+    return tageBis(s.zeit) === 0 && starten(s) ? "start" : null;
+  }
+
+  // Der Stress drückt etwas auf die Laune. Danach kommt genau das in den nächsten Tagen wieder zurück.
+  function druck(figuren, dt) {
+    var tage = dt / BI.config.zeit.sekundenProTag;
+    figuren.forEach(function (f) {
+      var vorher = f.zufriedenheit;
+      if (laeuft()) {
+        BI.stimmung.aendern(f, -c().laune * tage / c().tage * BI.bewerber.wert(f, "sinken") * BI.manager.wert(f, "sinken"));
+        f.druck += vorher - f.zufriedenheit;
+      } else if (f.druck) {
+        var zurueck = f.druck < 0.05 ? f.druck : f.druck * (1 - Math.exp(-tage * 3 / c().erholtNach));
+        BI.stimmung.aendern(f, zurueck);
+        f.druck -= zurueck;
+      }
+    });
+  }
+
+  function wert(w) { return laeuft() ? w * c().wert : w; }
+  function tempo(f) { return laeuft() ? c().tempo[f.daten.abteilung] : 1; }
+  function auftrag() { if (laeuft()) stand.neu++; }
+
+  // Alte Spielstände haben noch keine Rush Hour, dann war diese Woche eben noch keine.
+  function setzen(neu, zeit) {
+    function zahl(n, max) { return typeof n === "number" && n > 0 ? Math.min(max, n) : 0; }
+    neu = neu || {};
+    stand = { woche: Math.floor(zahl(neu.woche, BI.zeit.woche(zeit))), rest: zahl(neu.rest, dauer()), neu: Math.floor(zahl(neu.neu, 9999)) };
+    letzterTag = zeit.tage;
+  }
+
+  BI.rushhour = { laeuft: laeuft, kann: kann, tageBis: tageBis, starten: starten, schritt: schritt, wert: wert, tempo: tempo, auftrag: auftrag, setzen: setzen,
+    stand: function () { return stand; }, anteil: function () { return 1 - stand.rest / dauer(); } };
+})();

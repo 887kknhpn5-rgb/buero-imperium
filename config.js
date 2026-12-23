@@ -64,6 +64,17 @@ BI.config = {
     geldDauer: 2          // Sekunden, das "+850 €" zu sehen ist
   },
 
+  // Rush Hour: einmal pro Woche, per Knopf unten links.
+  rushhour: {
+    vonAllein: true,      // true = wer nicht drückt, bekommt sie am letzten Tag der Woche von allein
+    tage: 1,              // so lange dauert sie
+    tempo: { marketing: 2, sales: 2, finance: 2 },   // so viel mal schneller arbeitet jede Abteilung. Finance braucht genug, sonst bleibt danach ein Berg liegen
+    pausen: 0.15,         // so oft macht noch jemand Pause, wenn eine dran wäre (0 = nie, 1 = wie immer)
+    wert: 0.7,            // Eile kostet Qualität: so viel ist ein Auftrag aus der Rush Hour wert (0.7 = 30 % weniger). Sonst kommt zu viel Geld rein
+    laune: 10,            // so viel Laune kostet sie jeden
+    erholtNach: 3         // nach so vielen Tagen ist diese Laune fast ganz zurück
+  },
+
   // Plätze pro Abteilung auf jeder Etage. Besetzt ist, wer unten einen "platz" hat (0 = erster Tisch).
   plaetzeProAbteilung: 4,
 
@@ -372,6 +383,7 @@ BI.config = {
 
   // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
   // leute = so viele arbeiten schon da, gebaeude = dort geht es los.
+  // stufe = Laden und alle Plätze sind schon so weit ausgebaut, sonst ist alles normal.
   // voll = alles ist gekauft und auf der höchsten Stufe (eine Zahl = nur bis zu dieser Stufe, ohne FPS-Anzeige), alle sitzen schon und die FPS-Anzeige ist an (für den Leistungstest).
   tests: {
     umzug:  { start: 140000, wochenProMonat: 4, leute: 12 },
@@ -398,7 +410,8 @@ BI.config = {
     raucher: { start: 60000, wochenProMonat: 4, leute: 24, gebaeude: "lagerhalle", raucher: 0.6 },   // mehr Raucher als sonst, damit man schnell etwas sieht
     paket:  { start: 20000, wochenProMonat: 4, leute: 12, paketTage: 1 },   // gleich ein Paket, danach jeden Tag eins
     reich:  { start: 1000000, wochenProMonat: 4 },
-    stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }
+    stress: { start: 5000,  wochenProMonat: 4, wartet: 7 },
+    rush:   { start: 60000, wochenProMonat: 4, leute: 12, stufe: 2 }
   }
 };
 
