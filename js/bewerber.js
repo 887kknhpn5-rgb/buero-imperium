@@ -62,18 +62,23 @@
   // Jede Etage hat eigene Bewerber, so wächst ein großes Gebäude nicht langsamer als ein kleines.
   // Gibt { anzahl, liste } zurück: wie viele sich heute beworben haben und wer davon noch zu haben ist.
   function heute(saat, figuren, abteilung, tag, etage) {
+    var neue = figuren.filter(function (f) { return f.daten.abteilung === abteilung && String(f.daten.bewerbung).indexOf(tag + "-") === 0; }), weg = neue.filter(function (f) { return BI.etagen.von(f) === etage; }).map(function (f) { return f.daten.bewerbung; });
+    // Wer heute eingestellt wurde, egal auf welcher Etage, zählt hier nicht als vergeben. Sonst bekämen die anderen Bewerber plötzlich neue Namen.
+    var vergeben = figuren.filter(function (f) { return neue.indexOf(f) < 0; }).map(function (f) { return f.daten.name; }), alle;
+    // Die Etagen darunter zuerst: Deren Bewerber haben ihre Namen schon, damit nicht zwei Gleiche im Haus anfangen.
+    for (var e = 0; e <= etage; e++) alle = bewerbungen(saat, figuren, abteilung, tag, e, vergeben);
+    return { anzahl: alle.length, liste: alle.filter(function (b) { return weg.indexOf(b.bewerbung) < 0; }) };
+  }
+  // Alle, die sich an einem Tag auf einer Etage beworben haben. Ihre Namen kommen zu vergeben dazu.
+  function bewerbungen(saat, figuren, abteilung, tag, etage, vergeben) {
     var anzahl = wieViele(c().bewerber, function (t) { return tagesSaat(saat, abteilung, t, etage); }, tag) || (tag < c().ersteTage ? 1 : 0), start = tagesSaat(saat, abteilung, tag, etage), w = wuerfel(start + 1), staerken = c().staerken.slice(), alle = [];
-    function marke(i) { return tag + "-" + i; }
-    function vonHeute(f) { return f.daten.abteilung === abteilung && BI.etagen.von(f) === etage && String(f.daten.bewerbung).indexOf(tag + "-") === 0; }
-    // Wer heute eingestellt wurde, zählt hier nicht als vergeben. Sonst bekämen die anderen Bewerber plötzlich neue Namen.
-    var vergeben = figuren.filter(function (f) { return !vonHeute(f); }).map(function (f) { return f.daten.name; });
     for (var i = 0; i < anzahl; i++) {
       var eigen = wuerfel(start + 101 * (i + 1)), b = person(eigen, figuren, abteilung, staerken.splice(Math.floor(w() * staerken.length), 1)[0], vergeben);
       b.raucht = eigen() < BI.config.raucher.anteil;
-      b.bewerbung = marke(i);
+      b.bewerbung = tag + "-" + i;
       vergeben.push(b.name); alle.push(b);
     }
-    return { anzahl: anzahl, liste: alle.filter(function (b) { return !figuren.some(function (f) { return vonHeute(f) && f.daten.bewerbung === b.bewerbung; }); }) };
+    return alle;
   }
 
   // Solange noch Löhne offen sind, wird niemand eingestellt.
