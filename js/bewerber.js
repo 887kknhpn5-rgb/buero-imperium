@@ -88,31 +88,26 @@
     return f;
   }
 
-  // Alle Bewerbungen von heute auf einmal annehmen, auf den Etagen aus der Liste. Je Abteilung und Etage höchstens so viele, wie Plätze frei sind.
-  function offene(spiel, etagen) {
-    var l = [];
-    etagen.forEach(function (e) {
-      BI.config.abteilungen.forEach(function (a) {
-        var hier = BI.etagen.auf(spiel.figuren, e).filter(function (f) { return f.daten.abteilung === a.id; }).length, frei = BI.config.plaetzeProAbteilung - hier;
-        var da = frei ? Math.min(frei, heute(spiel.saat, spiel.figuren, a.id, spiel.zeit.tage, e).liste.length) : 0;
-        if (da) l.push({ abteilung: a.id, etage: e, hier: hier, noch: da });
-      });
-    });
-    return l;
+  // Alle Bewerbungen von heute auf einer Etage auf einmal annehmen, je Abteilung höchstens so viele, wie Plätze frei sind.
+  function offene(spiel, etage) {
+    return BI.config.abteilungen.map(function (a) {
+      var hier = BI.etagen.auf(spiel.figuren, etage).filter(function (f) { return f.daten.abteilung === a.id; }).length;
+      return { abteilung: a.id, hier: hier, noch: Math.min(BI.config.plaetzeProAbteilung - hier, heute(spiel.saat, spiel.figuren, a.id, spiel.zeit.tage, etage).liste.length) };
+    }).filter(function (o) { return o.noch > 0; });
   }
   // Was der Knopf dafür zeigt: so viele Bewerber haben hier Platz, so viele davon sind bezahlbar, so viel kostet das.
-  function angebot(spiel, etagen) {
-    var hoechstens = offene(spiel, etagen).reduce(function (z, o) { return z + o.noch; }, 0), n = 0, summe = 0;
+  function angebot(spiel, etage) {
+    var hoechstens = offene(spiel, etage).reduce(function (z, o) { return z + o.noch; }, 0), n = 0, summe = 0;
     while (n < hoechstens && summe + preis(spiel.figuren, n) <= spiel.arbeit.geld) summe += preis(spiel.figuren, n++);
     return { bewerbungen: hoechstens, leute: n, preis: summe };
   }
   // Zuerst dort, wo am wenigsten sitzen. Gibt zurück, wie viele neu sind.
-  function annehmen(spiel, etagen) {
-    var l = offene(spiel, etagen), neue = 0;
+  function annehmen(spiel, etage) {
+    var l = offene(spiel, etage), neue = 0;
     while (l.length) {
-      var o = l.reduce(function (x, y) { return y.hier < x.hier ? y : x; }), p = o.etage * BI.config.plaetzeProAbteilung;
+      var o = l.reduce(function (x, y) { return y.hier < x.hier ? y : x; }), p = etage * BI.config.plaetzeProAbteilung;
       while (!platzFrei(spiel.figuren, o.abteilung, p)) p++;
-      if (!einstellen(spiel.figuren, spiel.arbeit, spiel.kasse, spiel.zeit, heute(spiel.saat, spiel.figuren, o.abteilung, spiel.zeit.tage, o.etage).liste[0], p)) break;
+      if (!einstellen(spiel.figuren, spiel.arbeit, spiel.kasse, spiel.zeit, heute(spiel.saat, spiel.figuren, o.abteilung, spiel.zeit.tage, etage).liste[0], p)) break;
       neue++; o.hier++;
       if (!--o.noch) l.splice(l.indexOf(o), 1);
     }

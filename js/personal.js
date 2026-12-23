@@ -4,20 +4,12 @@
   var aktion = null, neu = BI.werkzeug.neu, sicher = BI.werkzeug.nachfrage();   // Einstellen lässt sich nicht zurücknehmen
   function teil(id) { return document.getElementById("personal-" + id); }
 
-  // holen() gibt { figuren, arbeit, kasse, zeit, saat } zurück, einstellen(bewerber, platz) und annehmen(etagen) erledigen es.
+  // holen() gibt { figuren, arbeit, kasse, zeit, saat } zurück, einstellen(bewerber, platz) und annehmen(etage) erledigen es.
   var hier = 0;
-  function haus() { var l = []; for (var e = 0; e < BI.etagen.anzahl(); e++) l.push(e); return l; }
   function starten(holen, einstellen, annehmen) {
     aktion = { holen: holen, einstellen: einstellen };
-    sicher.knopf(teil("alle"), function () { fenster.close(); annehmen([hier]); });
-    sicher.knopf(teil("haus"), function () { fenster.close(); annehmen(haus()); });
+    sicher.knopf(teil("alle"), function () { fenster.close(); annehmen(hier); });
     BI.werkzeug.schliessbar(fenster, teil("zu"));
-  }
-
-  // Knopf für alle Bewerbungen auf einmal. Reicht das Geld nicht für alle, steht das dabei.
-  function sammelknopf(knopf, a, wo, zeigen) {
-    knopf.hidden = !zeigen || !a.leute;
-    knopf.textContent = (a.leute < a.bewerbungen ? a.leute + " von " + a.bewerbungen + " Bewerbungen " : a.leute === 1 ? "Die eine Bewerbung " : "Alle " + a.leute + " Bewerbungen ") + wo + " annehmen: " + BI.leiste.euro.format(a.preis);
   }
 
   function oeffnen(abteilung, platz) {
@@ -54,10 +46,10 @@
       k.type = "button"; k.disabled = !kann; k.setAttribute("aria-label", b.name + " einstellen");
       sicher.knopf(k, function () { fenster.close(); aktion.einstellen(b, platz); });
     });
-    // In Gebäuden mit mehreren Etagen lassen sich alle Bewerbungen von heute auf einmal annehmen: auf dieser Etage und, wenn es woanders noch mehr gibt, im ganzen Gebäude.
-    var etage = BI.bewerber.angebot(s, [hier]), alle = BI.bewerber.angebot(s, haus()), mehrere = kann && BI.etagen.anzahl() > 1;
-    sammelknopf(teil("alle"), etage, "auf " + BI.etagen.name(hier), mehrere && etage.bewerbungen > (n ? 1 : 0));
-    sammelknopf(teil("haus"), alle, "im ganzen Gebäude", mehrere && alle.bewerbungen > etage.bewerbungen);
+    // In Gebäuden mit mehreren Etagen lassen sich alle Bewerbungen von heute auf dieser Etage auf einmal annehmen. Reicht das Geld nicht für alle, steht das dabei.
+    var a = BI.bewerber.angebot(s, hier);
+    teil("alle").hidden = !kann || BI.etagen.anzahl() < 2 || a.bewerbungen <= (n ? 1 : 0);
+    teil("alle").textContent = (a.leute < a.bewerbungen ? a.leute + " von " + a.bewerbungen + " Bewerbungen" : a.leute === 1 ? "Die eine Bewerbung" : "Alle " + a.leute + " Bewerbungen") + " auf " + BI.etagen.name(hier) + " annehmen: " + euro.format(a.preis);
     fenster.showModal();
     fenster.scrollTop = 0;
   }
