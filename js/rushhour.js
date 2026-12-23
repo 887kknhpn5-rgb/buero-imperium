@@ -9,13 +9,13 @@
 
   function laeuft() { return stand.rest > 0; }
   // So viele Tage braucht das Team noch Ruhe, bevor die nächste starten kann.
-  function ruhe(zeit) { return stand.tag === null ? 0 : Math.max(0, Math.ceil(stand.tag + c().tage + c().abstand - zeit.tage)); }
+  function ruhe(zeit) { return stand.tag === null ? 0 : Math.max(0, Math.ceil(stand.tag + c().tage + c().abstand - zeit.tage - zeit.anteil)); }
   function kann(zeit) { return !laeuft() && stand.woche < BI.zeit.woche(zeit) && !ruhe(zeit); }
   function tageBis(zeit) { return BI.config.zeit.tageProWoche - BI.zeit.tag(zeit); }   // bis sie von allein kommt
 
   function starten(s) {
     if (!kann(s.zeit)) return false;
-    stand = { woche: BI.zeit.woche(s.zeit), tag: s.zeit.tage, rest: dauer(), neu: 0 };
+    stand = { woche: BI.zeit.woche(s.zeit), tag: s.zeit.tage + s.zeit.anteil, rest: dauer(), neu: 0 };
     s.figuren.forEach(function (f) { BI.figuren.zurueck(f, s.figuren); });   // Pause vorbei, alle an den Platz
     return true;
   }
@@ -61,7 +61,7 @@
   function setzen(neu, zeit) {
     function zahl(n, max) { return typeof n === "number" && n > 0 ? Math.min(max, n) : 0; }
     neu = neu || {};
-    stand = { woche: Math.floor(zahl(neu.woche, BI.zeit.woche(zeit))), tag: typeof neu.tag === "number" && neu.tag >= 0 ? Math.min(zeit.tage, Math.floor(neu.tag)) : null, rest: zahl(neu.rest, dauer()), neu: Math.floor(zahl(neu.neu, 9999)) };
+    stand = { woche: Math.floor(zahl(neu.woche, BI.zeit.woche(zeit))), tag: typeof neu.tag === "number" && neu.tag >= 0 ? Math.min(zeit.tage + zeit.anteil, neu.tag) : null, rest: zahl(neu.rest, dauer()), neu: Math.floor(zahl(neu.neu, 9999)) };
     letzterTag = zeit.tage;
   }
 
