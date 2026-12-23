@@ -14,3 +14,9 @@
 @media (hover: hover) { .rush:hover:not(:disabled) { filter: brightness(1.08); } }
 .rushhour::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 4px #d9583b, inset 0 0 46px rgba(217,88,59,.55); }
 .tasten { bottom: 70px; }   /* über dem Knopf */
+/* Schmales Handy: das Paket rechts daneben braucht auch Platz */
+@media (max-width: 379px) {
+  .rush { gap: 6px; padding: 6px 9px 6px 7px; font-size: 14px; }
+  .rush svg { width: 18px; height: 18px; }
+  .rush small { font-size: 12px; }
+}

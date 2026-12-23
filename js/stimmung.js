@@ -2,17 +2,21 @@
 (function () {
   function c() { return BI.config.zufriedenheit; }
 
+  // Der Stress der Rush Hour kostet Laune in rushhour.js und kommt zurück. Hier zählt nur der Stress durch zu viele Fälle.
+  function stau(f) { return f.gestresst && !BI.rushhour.laeuft(); }
+
   // Der Wert, bei dem sich die Zufriedenheit auf Dauer einpendelt.
-  function grundwert(f) { return c().grundwert + f.erhoehungen * BI.config.chef.erhoehung.grundwert - (f.gestresst ? c().stressAbzug : 0); }
+  function grundwert(f) { return c().grundwert + f.erhoehungen * BI.config.chef.erhoehung.grundwert - (stau(f) ? c().stressAbzug : 0); }
 
   // Gibt zurück, wer gerade neu in Stress geraten ist (sonst null).
   function schritt(figuren, dt) {
     var tage = dt / BI.config.zeit.sekundenProTag, neu = null;
     figuren.forEach(function (f) {
       var vorher = BI.figuren.stimmung(f);
-      if (!f.gestresst && BI.arbeit.stau(f)) { f.gestresst = true; neu = f; }
-      else if (f.gestresst && f.stapel.length <= BI.rushhour.stressBis()) f.gestresst = false;
-      var rate = c().wandelProTag * (f.gestresst ? c().stressTempo : 1), ziel = grundwert(f);
+      if (BI.rushhour.laeuft()) f.gestresst = true;   // alle, sofort
+      else if (!f.gestresst && BI.arbeit.stau(f)) { f.gestresst = true; neu = f; }
+      else if (f.gestresst && f.stapel.length <= c().stressEndeBei) f.gestresst = false;
+      var rate = c().wandelProTag * (stau(f) ? c().stressTempo : 1), ziel = grundwert(f);
       if (ziel < f.zufriedenheit) rate *= Math.max(0.1, 1 - BI.upgrades.summe("laune") - BI.platz.summe(f, "laune")) * BI.bewerber.wert(f, "sinken") * BI.manager.wert(f, "sinken") * (1 - BI.durchgang.bonus("laune"));   // Upgrades bremsen nur das Sinken
       if (ziel < f.zufriedenheit && BI.paket.laeuft("laune")) rate = 0;
       f.zufriedenheit += (ziel - f.zufriedenheit) * (1 - Math.exp(-tage * rate));
@@ -39,8 +43,9 @@
   // Kurze Erklärung für das Minimenü. Leer, wenn alles gut ist.
   function grund(f, lohnOffen) {
     if (lohnOffen) return "Lohn kommt zu spät";
+    if (BI.rushhour.laeuft()) return "Stress, es ist Rush Hour";
     if (f.gestresst) return "Stress, zu viele Fälle";
-    if (f.druck > 1 && BI.figuren.stimmung(f) !== "gut") return BI.rushhour.laeuft() ? "Rush Hour" : "Erholt sich noch von der Rush Hour";
+    if (f.druck > 1 && BI.figuren.stimmung(f) !== "gut") return "Erholt sich noch von der Rush Hour";
     return BI.figuren.stimmung(f) === "gut" ? "" : BI.chef.voll(f) ? "Möchte mal reden" : "Wünscht sich mehr Lohn";
   }
 

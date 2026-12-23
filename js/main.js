@@ -101,7 +101,6 @@
 
   // ---------- Speichern ----------
   var spiel = { zeit: zeit, arbeit: arbeit, kasse: kasse, figuren: figuren, saat: Math.floor(Math.random() * 1e9) };   // saat bestimmt, wer sich bewirbt
-  var rundum = spiel;   // in der Schleife heißt die Spielzeit auch "spiel"
   function speichern() { BI.speichern.speichern(spiel); }
 
   // ---------- Zahltag ----------
@@ -236,9 +235,9 @@
         BI.manager.schritt(spiel);
         BI.paket.schritt(spiel);
         var gestresst = BI.stimmung.schritt(figuren, spiel);
-        if (gestresst && !BI.rushhour.laeuft()) melden(gestresst.daten.name + BI.etagen.zusatz(gestresst) + (BI.etagen.anzahl() > 1 ? "," : "") + " ist gestresst: " + BI.arbeit.aufTisch(gestresst).length + " Fälle liegen auf dem Tisch.");
+        if (gestresst) melden(gestresst.daten.name + BI.etagen.zusatz(gestresst) + (BI.etagen.anzahl() > 1 ? "," : "") + " ist gestresst: " + BI.arbeit.aufTisch(gestresst).length + " Fälle liegen auf dem Tisch.");
         if (BI.kasse.nachzahlen(kasse, arbeit, figuren)) melden("Geschafft! Die offenen Löhne sind bezahlt.");
-        var rush = BI.rushhour.schritt(rundum, spiel);
+        var rush = BI.rushhour.schritt(holen(), spiel);
         if (rush) BI.rushknopf.melden(rush);
         if (BI.zeit.schritt(zeit, spiel)) {
           tagVorbei();
@@ -352,7 +351,7 @@
     zurueck: function (f) { BI.chef.zurueck(f, figuren); speichern(); },
     erhoehen: function (f) { BI.chef.erhoehen(f, kasse.offen); speichern(); }
   });
-  BI.rushknopf.starten(zeit, speichern);
+  BI.rushknopf.starten(holen, speichern);
   BI.einstellungen.starten(speichern, anpassen);
   if (BI.config.testStart) testAufbau(BI.config.testStart);
   if (BI.speichern.laden(spiel)) melden("Willkommen zurück! Weiter geht's in Woche " + BI.zeit.woche(zeit) + ", Tag " + BI.zeit.tag(zeit) + "." +

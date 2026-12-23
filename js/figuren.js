@@ -96,6 +96,7 @@
 
   // Kurz weg vom Tisch: Kollegen besuchen oder Küche, Drucker, Pausentisch.
   function aufstehen(f, alle) {
+    if (BI.rushhour.laeuft() && Math.random() >= BI.config.rushhour.pausen) { f.warten = zufall(4, 8); return; }   // keine Zeit für Pausen
     var kollegen = alle.filter(function (k) { return k !== f && k.zustand === "arbeitet" && !k.gast; });
     if (kollegen.length && Math.random() < BI.config.figuren.gespraechChance) {
       var k = eins(kollegen);

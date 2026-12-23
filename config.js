@@ -68,13 +68,10 @@ BI.config = {
   rushhour: {
     vonAllein: true,      // true = wer nicht drückt, bekommt sie am letzten Tag der Woche von allein
     tage: 1,              // so lange dauert sie
-    mehrAuftraege: 1.2,   // so viele Kunden rufen zusätzlich an, 1 = noch einmal so viele, wie dein Marketing an einem Tag gewinnt
-    anrufeBis: 0.3,       // die Anrufe kommen im ersten Teil der Rush Hour (0.3 = in den ersten 30 %), damit sich die Fälle stapeln
+    tempo: { marketing: 2, sales: 2, finance: 2 },   // so viel mal schneller arbeitet jede Abteilung. Finance braucht genug, sonst bleibt danach ein Berg liegen
+    pausen: 0.15,         // so oft macht noch jemand Pause, wenn eine dran wäre (0 = nie, 1 = wie immer)
     mehrGeld: 0.2,        // so viel mehr bringt jeder Auftrag, der in der Rush Hour entsteht
-    stauAb: 2,            // ab so vielen Fällen auf dem Tisch hat man dann schon Stress (sonst gilt "stauAb" oben), bis der Stapel leer ist
-    gas: 1,               // so viel schneller arbeiten Sales und Finance in der Rush Hour (1 = doppelt so schnell), sonst wird der Berg nie wieder abgearbeitet
-    hoechstens: 2,        // liegen bei Sales oder Finance im Schnitt schon so viele Fälle, ist für neue Anrufer besetzt
-    laune: 6,             // so viel Laune kostet sie jeden, wer Stress hat verliert doppelt so viel
+    laune: 10,            // so viel Laune kostet sie jeden
     erholtNach: 3         // nach so vielen Tagen ist diese Laune fast ganz zurück
   },
 
