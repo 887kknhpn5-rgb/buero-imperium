@@ -344,6 +344,7 @@
     reden: function (f) { BI.chef.reden(f, zeit); speichern(); },
     platz: function (f) { waehlen(null); BI.platzfenster.oeffnen(f); },
     zurueck: function (f) { BI.chef.zurueck(f, figuren); speichern(); },
+    rauchen: function (f) { BI.chef.rauchen(f, BI.etagen.auf(figuren, BI.etagen.von(f)), zeit); speichern(); },
     erhoehen: function (f) { BI.chef.erhoehen(f, kasse.offen); speichern(); }
   });
   BI.einstellungen.starten(speichern, anpassen);
