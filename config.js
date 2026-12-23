@@ -71,12 +71,15 @@ BI.config = {
     tempo: { marketing: 2, sales: 2, finance: 2 },   // so viel mal schneller arbeitet jede Abteilung. Finance braucht genug, sonst bleibt danach ein Berg liegen
     pausen: 0.15,         // so oft macht noch jemand Pause, wenn eine dran wäre (0 = nie, 1 = wie immer)
     wert: 0.7,            // Eile kostet Qualität: so viel ist ein Auftrag aus der Rush Hour wert (0.7 = 30 % weniger). Sonst kommt zu viel Geld rein
-    laune: 12,            // so viel Laune kostet sie jeden mindestens
+    laune: 10,            // so viel Laune kostet sie. Wer schon angeschlagen ist, verliert weniger, ab "nieUnter" gar nichts mehr
+    nieUnter: 45,         // tiefer drückt sie niemanden, rot wird also keiner nur durch die Rush Hour
     // Wer darüber liegt, sinkt zusätzlich schnell auf etwa diesen Wert, sonst merkt ein voll ausgebautes Gebäude nichts davon (gelb ist unter 65, rot unter 35).
-    sinktAuf: 58,
-    streuung: 8,          // bei manchen so viel höher oder tiefer, damit nicht alle im selben Moment gelb werden
-    sinktTempo: 7,        // wie schnell es dorthin geht (höher = früher gelb)
-    erholtProTag: 8       // so viel davon kommt danach pro Tag zurück (niedriger = das Team bleibt länger angeschlagen)
+    sinktAuf: 62,
+    streuung: 6,          // bei manchen so viel höher oder tiefer, damit nicht alle im selben Moment gelb werden
+    sinktTempo: 5,        // wie schnell es dorthin geht (höher = früher gelb)
+    erholtProTag: 16,     // so viel davon kommt danach pro Tag zurück (niedriger = das Team bleibt länger angeschlagen)
+    erholtMehr: 1.1,      // es kommt etwas mehr zurück, als sie gekostet hat. Das gleicht die ausgefallenen Pausen aus, sonst sinkt die Laune von Woche zu Woche
+    abstand: 2            // so viele Tage Ruhe liegen mindestens zwischen zwei Rush Hours
   },
 
   // Plätze pro Abteilung auf jeder Etage. Besetzt ist, wer unten einen "platz" hat (0 = erster Tisch).
@@ -403,6 +406,7 @@ BI.config = {
     finale: { start: 75000000, wochenProMonat: 4, leute: 120, gebaeude: "megatower", voll: 4 },
     ring:   { start: 500000000, wochenProMonat: 4, leute: 240, gebaeude: "ring", voll: true },
     kritisch: { start: 60000000, wochenProMonat: 4, leute: 120, gebaeude: "megatower", voll: true },   // voller Mega-Tower, um die Rush Hour zu testen
+    mittel: { start: 60000000, wochenProMonat: 4, leute: 120, gebaeude: "megatower", stufe: 2 },   // mittel ausgebauter Mega-Tower ohne Manager und Erhöhungen
     max:    { start: 100000000, wochenProMonat: 4, leute: 72, gebaeude: "wolkenkratzer", voll: true },
     // Die Abschlussfeier mit ausgedachten Zahlen. Mit "ab: 210" sieht man, was bei älteren Spielständen dabeisteht.
     feier:  { start: 60000000, wochenProMonat: 4, leute: 240, gebaeude: "ring", voll: true, tage: 1312, erledigt: 6840,
