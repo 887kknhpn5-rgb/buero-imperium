@@ -75,8 +75,8 @@ BI.config = {
     // Wer darüber liegt, sinkt zusätzlich schnell auf etwa diesen Wert, sonst merkt ein voll ausgebautes Gebäude nichts davon (gelb ist unter 65, rot unter 35).
     sinktAuf: 58,
     streuung: 8,          // bei manchen so viel höher oder tiefer, damit nicht alle im selben Moment gelb werden
-    sinktTempo: 4,        // wie schnell es dorthin geht (höher = früher gelb)
-    erholtNach: 3         // nach so vielen Tagen ist diese Laune fast ganz zurück
+    sinktTempo: 7,        // wie schnell es dorthin geht (höher = früher gelb)
+    erholtProTag: 8       // so viel davon kommt danach pro Tag zurück (niedriger = das Team bleibt länger angeschlagen)
   },
 
   // Plätze pro Abteilung auf jeder Etage. Besetzt ist, wer unten einen "platz" hat (0 = erster Tisch).
@@ -230,7 +230,7 @@ BI.config = {
       { name: "Kommandozentrale", preis: 30000, wert: 0.36 }] }
   ],
 
-  // Extra-Geld von voll ausgebauten Plätzen, für jeden erledigten Fall.
+  // Bonus von voll ausgebauten Plätzen, für jeden erledigten Fall. Bei Marketing und Sales wird der Auftrag wertvoller, das Geld kommt erst bei Finance.
   // chance: 1 = immer, 0.2 = bei 20 %. mehr: Anteil vom Wert des Auftrags.
   platzBonus: {
     marketing: { chance: 1,   mehr: 0.1 },

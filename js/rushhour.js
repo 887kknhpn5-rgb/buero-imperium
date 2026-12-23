@@ -44,7 +44,7 @@
         BI.stimmung.aendern(f, -(c().laune + c().sinktTempo * Math.max(0, f.zufriedenheit - tief(f))) * tage / c().tage * BI.bewerber.wert(f, "sinken") * BI.manager.wert(f, "sinken"));
         f.druck += vorher - f.zufriedenheit;
       } else if (f.druck) {
-        var zurueck = f.druck < 0.05 ? f.druck : f.druck * (1 - Math.exp(-tage * 3 / c().erholtNach));
+        var zurueck = Math.min(f.druck, c().erholtProTag * tage);
         BI.stimmung.aendern(f, zurueck);
         f.druck -= zurueck;
       }
