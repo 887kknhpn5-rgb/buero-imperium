@@ -46,6 +46,7 @@
       arbeit: { geld: s.arbeit.geld, erledigt: s.arbeit.erledigt },
       kasse: { offen: s.kasse.offen, zielErreicht: s.kasse.zielErreicht, ziel: zielPreis(), letzterMonat: s.kasse.letzterMonat, monat: s.kasse.monat, einnahmen: s.kasse.einnahmen },
       gebaeude: BI.gebaeude.jetzt().id,
+      offline: BI.offline.stand(s.zeit),
       upgrades: BI.upgrades.stand(),
       plaetze: BI.platz.stand(),
       manager: BI.manager.stand(),
@@ -56,7 +57,7 @@
       saat: s.saat,
       mitarbeiter: s.figuren.map(function (f) {
         return { id: f.daten.id, daten: feste(f) ? undefined : f.daten, monatsAnteil: f.monatsAnteil, lohn: f.lohn, erhoehungen: f.erhoehungen, zufriedenheit: f.zufriedenheit, gestresst: f.gestresst,
-          gespraechWoche: f.gespraechWoche, verfliegt: f.verfliegt, druck: f.druck, fall: f.fall ? f.fall.anteil : null, wert: f.fall ? f.fall.wert : undefined, stapel: stapel(f) };
+          gespraechWoche: f.gespraechWoche, raucherWoche: f.raucherWoche, verfliegt: f.verfliegt, druck: f.druck, fall: f.fall ? f.fall.anteil : null, wert: f.fall ? f.fall.wert : undefined, stapel: stapel(f) };
       })
     });
   }
@@ -97,6 +98,7 @@
     if (lm && lm.nummer > 0) s.kasse.letzterMonat = { nummer: ganz(lm.nummer, 1, 1), einnahmen: zahl(lm.einnahmen, 0), loehne: zahl(lm.loehne, 0) };
     s.kasse.monat = ganz(d.kasse.monat, 1, 1); s.kasse.einnahmen = zahl(d.kasse.einnahmen, 0);
     BI.upgrades.setzen(d.upgrades || {});
+    BI.offline.setzen(d.offline);
     BI.platz.setzen(d.plaetze);
     BI.manager.setzen(d.manager);
     BI.statistik.setzen(d.statistik, s.zeit.tage);
@@ -111,7 +113,7 @@
       f.monatsAnteil = zahl(m.monatsAnteil, 1, 0, 1);
       f.lohn = Math.round(zahl(m.lohn, f.lohn, 0)); f.erhoehungen = ganz(m.erhoehungen, 0, 0, BI.config.chef.erhoehung.hoechstens);
       f.zufriedenheit = zahl(m.zufriedenheit, f.zufriedenheit, 0, 100); f.gestresst = m.gestresst === true;
-      f.gespraechWoche = ganz(m.gespraechWoche, 0, 0); f.verfliegt = zahl(m.verfliegt, 0, 0, 100); f.druck = zahl(m.druck, 0, 0, 100);
+      f.gespraechWoche = ganz(m.gespraechWoche, 0, 0); f.raucherWoche = ganz(m.raucherWoche, 0, 0); f.verfliegt = zahl(m.verfliegt, 0, 0, 100); f.druck = zahl(m.druck, 0, 0, 100);
       f.stapel = f.daten.abteilung === BI.config.abteilungen[0].id || !Array.isArray(m.stapel) ? [] : m.stapel.slice(0, 999).map(wert);
       if (m.fall !== null) f.fall = { anteil: zahl(m.fall, 0, 0, 0.99), wert: wert(m.wert) };
       BI.figuren.hinsetzen(f);

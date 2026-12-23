@@ -52,6 +52,7 @@
     var trinkt = geste === "trinken" || (o.pose === "sitzt" && o.traegt === "flasche" && !o.spricht && o.takt % 5 > 3);
     var mund = o.spricht || (telefon && Math.sin(o.takt * 0.9) > -0.3);
     var akte = geste === "akte";
+    var raucht = o.traegt === "zigarette", zug = raucht ? Math.max(0, Math.min(1, Math.sin(o.takt * 1.5) * 3 - 1)) : 0;   // 1 = Zigarette am Mund
     var gesicht = {
       neigen: (sitzt && !geste ? Math.sin(o.takt * 0.7) * 1.2 : 0) + (geste === "klingeln" ? -2.4 : 0) + (akte ? Math.sin(o.takt * 1.6) * 1.4 : 0) + (o.schaut || 0) * 2.6,
       runter: handy || akte ? 1.4 * rein : 0,
@@ -60,7 +61,7 @@
       stimmung: o.stimmung
     };
     // Sonst liegt der Kopf vor den Armen. Geht eine Hand zum Gesicht, kommt der Kopf zuerst.
-    var kopfZuerst = streckt || telefon || denkt || trinkt;
+    var kopfZuerst = streckt || telefon || denkt || trinkt || zug > 0;
     if (kopfZuerst) kopf(g, m, o.takt, hinten, gesicht);
     [-1, 1].forEach(function (k) {
       var ell, hand, dinge = "";
@@ -82,7 +83,9 @@
       else if (akte) zu([k * 19, -50], [k * 13, -50]);
       else if (denkt && k > 0) zu([18, -53], [5, -73]);
       else if (geste === "trinken" && k < 0) { zu([-20, -52], [-5, -61]); dinge = o.trinkt || "flasche"; }
-      else if (o.traegt && k < 0 && !hinten) {
+      else if (raucht && k < 0) {
+        ell = [-20, -51]; hand = [-17 + zug * 9, -57 - zug * 18]; dinge = "zigarette";
+      } else if (o.traegt && k < 0 && !hinten) {
         ell = [-19, -51]; hand = trinkt ? [-5, -61] : [-9, -51]; dinge = o.traegt;
       } else if (o.spricht && k > 0) { ell = [20, -52]; hand = [17, -58 + Math.sin(o.takt * 6) * 3]; }
       var vorn = dinge === "handy";
@@ -93,6 +96,15 @@
     });
     if (!kopfZuerst) kopf(g, m, o.takt, hinten, gesicht);
     if (akte && rein > 0.5) offenerOrdner(g, o.takt);
+    if (raucht) rauch(g, o.takt, zug);
+  }
+
+  // Kleine Wolken steigen von der Zigarette auf und lösen sich auf.
+  function rauch(g, takt, zug) {
+    for (var i = 0; i < 4; i++) {
+      var t = (takt * 0.45 + i / 4) % 1, r = 1.6 + t * 4.4;
+      M.oval(g, -23 + zug * 8 + Math.sin(takt * 1.3 + i * 2 + t * 4) * 3, -64 - zug * 16 - t * 34, r, r * 0.85, "rgba(225,232,235," + (0.75 * (1 - t)).toFixed(2) + ")");
+    }
   }
 
   // Aufgeschlagener Ordner, von hinten gesehen. Ab und zu wird umgeblättert.
@@ -107,7 +119,9 @@
   function ding(g, art, x, y) {
     var i;
     if (art === "handy") M.kasten(g, x - 3.5, y - 7, 7, 12, 1.5, "#20282d");
-    else if (art === "hoerer") {
+    else if (art === "zigarette") {
+      M.linie(g, [[x + 3, y], [x - 5, y - 2]], 2.4, "#ffffff"); M.linie(g, [[x + 3, y], [x + 1.5, y - 0.4]], 2.4, "#e0a05a"); M.oval(g, x - 6, y - 2.2, 1.6, 1.6, "#f0634f");
+    } else if (art === "hoerer") {
       M.linie(g, [[x, y - 8], [x - 2.5, y], [x, y + 8]], 4, "#27333a"); M.oval(g, x + 1, y - 8, 3.4, 3, "#27333a"); M.oval(g, x + 1, y + 8, 3.4, 3, "#27333a");
     } else if (art === "ordner") {
       M.kasten(g, x - 6, y - 14, 17, 22, 1.5, "#1f6a48"); M.kasten(g, x - 7, y - 14, 5, 22, 1, "#2f8f63"); M.kasten(g, x - 6, y - 10, 3, 8, 0.5, "#ffffff");

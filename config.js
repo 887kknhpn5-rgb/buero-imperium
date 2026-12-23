@@ -81,7 +81,7 @@ BI.config = {
   mitarbeiter: [
     { id: 1, name: "Mia",  abteilung: "marketing", platz: 0, lohn: 2200, haut: "#f1c7a5", haare: "#7b3f22", frisur: "lang",
       oben: "#cf5a40", hemd: "#fff6ee", hose: "#2f3b4c", schuhe: "#6b3326" },
-    { id: 2, name: "Tom",  abteilung: "sales",     platz: 0, lohn: 2600, haut: "#dba57c", haare: "#2d2522", frisur: "kurz", bart: true,
+    { id: 2, name: "Tom",  abteilung: "sales",     platz: 0, lohn: 2600, raucht: true, haut: "#dba57c", haare: "#2d2522", frisur: "kurz", bart: true,
       oben: "#33475f", hemd: "#f3f6fa", krawatte: "#e0a02a", hose: "#3a3f49", schuhe: "#3b2a22" },
     { id: 3, name: "Lena", abteilung: "finance",   platz: 0, lohn: 2400, haut: "#93603f", haare: "#1d181a", frisur: "dutt", brille: true,
       oben: "#3c9a70", hemd: "#f7f3e6", hose: "#54483f", schuhe: "#2b2523" }
@@ -137,7 +137,7 @@ BI.config = {
     mittelAb: 35,     // ab hier gelber Smiley, darunter rot
     grundwert: 40,    // dahin sinkt sie von allein
     wandelProTag: 0.04,   // wie schnell sie sinkt (höher = schneller)
-    erholung: { pausentisch: 4, kueche: 2, kaffee: 3, snack: 3, gespraech: 2 },   // so viel Laune bringt eine Pause, Wasser, Kaffee, ein Snack oder Reden mit Kollegen
+    erholung: { pausentisch: 4, kueche: 2, kaffee: 3, snack: 3, gespraech: 2, rauchen: 3 },   // so viel Laune bringt eine Pause, Wasser, Kaffee, ein Snack, eine Zigarette oder Reden mit Kollegen
     stressTempo: 2,       // bei Stress sinkt sie so viel schneller ...
     stressErholung: 0.5,  // ... und Pausen helfen nur halb so viel
     stressAbzug: 15,      // so viel tiefer sinkt sie bei Stau (Stau ab "stauAb" oben bei arbeit)
@@ -167,6 +167,7 @@ BI.config = {
       mittel: ["Danke, das tut gut.", "Gut, dass wir reden.", "Okay, weiter geht's."],
       schlecht: ["Endlich hört mal jemand zu.", "Das war nötig. Danke."],
       stress: ["Puh, es ist echt viel.", "Danke, ich schaff das."],
+      rauchen: ["Danke, bin gleich wieder da!", "Du kennst mich, Chef.", "Genau das brauch ich jetzt."],
       zurueck: ["Bin ja schon unterwegs.", "Schon gut, ich geh ja.", "Nicht mal fünf Minuten?"],
       erhoehung: ["Mehr Geld? Danke, Chef!", "Wow, das hat sich gelohnt!", "Jetzt geb ich richtig Gas!"]
     }
@@ -312,6 +313,15 @@ BI.config = {
     satzDauer: 2.8              // Sekunden pro Satz in einer Sprechblase
   },
 
+  // Manche rauchen und gehen in einigen ihrer Pausen zum Raucherplatz. Das hebt die Laune so wie ein Kaffee, dauert aber länger. Dafür haben Raucher seltener Pausen, die nichts bringen.
+  raucher: {
+    anteil: 0.3,    // so viele der Eingestellten rauchen (0.3 = 30 %)
+    gewicht: 4,     // wie oft es zum Rauchen geht: 1 = so oft wie zur Kaffeemaschine, 4 = viermal so oft
+    dauer: 2,       // so viel länger als eine kurze Pause (pauseMin bis pauseMax)
+    // Du schickst jemanden selbst zum Rauchen, höchstens einmal pro Person und Woche. Der Lohn dafür kommt nach der Zigarette, zusätzlich zur normalen Pause.
+    schicken: { laune: 5 }   // so viel Laune extra, verfliegt danach ganz (in den Tagen vom Gespräch unten bei chef)
+  },
+
   // Was die Mitarbeiter am Tisch zwischendurch tun, mit Dauer in Sekunden.
   gesten: { telefon: 6.5, akte: 5, klingeln: 1.8, strecken: 2, handy: 4, trinken: 2.8, denken: 2.6 },
 
@@ -356,6 +366,16 @@ BI.config = {
     mausSchwenk: 18        // wie weit das Bild der Maus folgt (0 = aus)
   },
 
+  // Offline-Geld: was das Team verdient, während das Spiel zu oder im Hintergrund ist. Bei Pause gibt es nichts.
+  offline: {
+    anteil: 0.1,          // 0.1 = ein Zehntel vom normalen Gewinn (Einnahmen minus Löhne, bei einfachem Tempo)
+    hoechstens: 7200,     // für mehr als so viele Sekunden gibt es nichts, 7200 = 2 Stunden
+    abSekunden: 60,       // kürzer weg zählt nicht
+    fensterAb: 300,       // ab so vielen Sekunden kommt das Fenster, darunter nur eine kurze Meldung
+    schnittAus: 200,      // der normale Gewinn ist ungefähr der Schnitt der letzten so vielen Sekunden Spielzeit
+    mindestens: 60        // so lange muss man gespielt haben, damit der Schnitt voll zählt
+  },
+
   einstellungen: {
     fpsGrenzen: [30, 60, 120, 144, 180, 220, 240, 0],   // 0 = unbegrenzt
     speichernAlle: 5      // Sekunden zwischen zwei automatischen Speicherungen
@@ -382,10 +402,12 @@ BI.config = {
     // Die Abschlussfeier mit ausgedachten Zahlen. Mit "ab: 210" sieht man, was bei älteren Spielständen dabeisteht.
     feier:  { start: 60000000, wochenProMonat: 4, leute: 240, gebaeude: "ring", voll: true, tage: 1312, erledigt: 6840,
       statistik: { ab: null, sekunden: 21840, verdient: 184300000, loehne: 61250000, groesster: 39600, einzuege: { lagerhalle: 118, stadtbuero: 264, campus: 402, wolkenkratzer: 655, megatower: 930, ring: 1310 } } },
+    offline: { start: 60000, wochenProMonat: 4, leute: 24, gebaeude: "lagerhalle", offline: { weg: 4500, proSekunde: 700 } },   // als wärst du 75 Minuten weg gewesen
     ziel:   { start: 130000, wochenProMonat: 1, umzugNurVoll: false },
     offen:  { start: 4800,  wochenProMonat: 1 },
     pleite: { start: 1000,  wochenProMonat: 1 },
     manager: { start: 100000, wochenProMonat: 1, managerAb: 1, starChance: 0.3 },
+    raucher: { start: 60000, wochenProMonat: 4, leute: 24, gebaeude: "lagerhalle", raucher: 0.6 },   // mehr Raucher als sonst, damit man schnell etwas sieht
     paket:  { start: 20000, wochenProMonat: 4, leute: 12, paketTage: 1 },   // gleich ein Paket, danach jeden Tag eins
     reich:  { start: 1000000, wochenProMonat: 4 },
     stress: { start: 5000,  wochenProMonat: 4, wartet: 7 },
@@ -402,6 +424,7 @@ BI.config = {
   BI.config.testStart = t;   // Leute und Gebäude trägt main.js ein
   if (t.umzugNurVoll === false) BI.config.umzugNurVoll = false;
   if (t.managerAb) { BI.config.manager.abLeuten = t.managerAb; BI.config.manager.starChance = t.starChance; }
+  if (t.raucher) BI.config.raucher.anteil = t.raucher;
   if (t.paketTage) BI.config.paket.alleTage = t.paketTage;
   if (t.wartet) BI.config.arbeit.wartetAmAnfang = t.wartet;
 })();

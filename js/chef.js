@@ -41,6 +41,24 @@
     return true;
   }
 
+  // ---------- Zum Rauchen schicken: nur Raucher, höchstens einmal pro Person und Woche. Die Arbeit bleibt so lange liegen. ----------
+  function darfRauchen(f, zeit) { return f.raucherWoche !== BI.zeit.woche(zeit); }
+  // figuren = die Leute auf derselben Etage, denn jede hat ihre eigene Kabine
+  function rauchen(f, figuren, zeit) {
+    if (!darfRauchen(f, zeit) || !BI.figuren.rauchenGehen(f, figuren)) return false;
+    f.raucherWoche = BI.zeit.woche(zeit);
+    sagen(f, c().antworten.rauchen);
+    f.erholtZeit = 9;   // das grüne Plus kommt erst nach der Zigarette
+    return true;
+  }
+  // Fertig geraucht: der Extra-Schub. Er verfliegt wieder, wie beim Gespräch.
+  function geraucht(f) {
+    var vorher = f.zufriedenheit;
+    BI.stimmung.aendern(f, BI.config.raucher.schicken.laune);
+    f.verfliegt += f.zufriedenheit - vorher;
+    f.erholtZeit = 0; f.plusGross = true;
+  }
+
   // ---------- Reaktion ----------
   function sagen(f, saetze) {
     f.spruch = { text: saetze[Math.floor(Math.random() * saetze.length)], zeit: 0 };
@@ -59,5 +77,5 @@
     });
   }
 
-  BI.chef = { kannReden: kannReden, reden: reden, voll: voll, neuerLohn: neuerLohn, kannErhoehen: kannErhoehen, erhoehen: erhoehen, zurueck: zurueck, schritt: schritt };
+  BI.chef = { kannReden: kannReden, reden: reden, voll: voll, neuerLohn: neuerLohn, kannErhoehen: kannErhoehen, erhoehen: erhoehen, zurueck: zurueck, darfRauchen: darfRauchen, rauchen: rauchen, geraucht: geraucht, schritt: schritt };
 })();

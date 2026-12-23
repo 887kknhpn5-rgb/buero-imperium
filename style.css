@@ -96,6 +96,7 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .aktionen button { min-height: 52px; padding: 6px 4px; font: 700 15px/1.25 "Segoe UI", system-ui, sans-serif; color: #1d3a45; background: #ffd75e; border: 0; border-radius: 12px; cursor: pointer; }
 .aktionen b, .aktionen small { display: block; white-space: nowrap; }
 .aktionen small { font-size: 13px; font-weight: 600; }
+.aktionen [data-teil=rauchen] { grid-column: 1 / -1; }
 .aktionen .frage { background: #ff9d5c; }
 .aktionen button:disabled { background: #2f5563; color: #c7d8de; cursor: default; }
 @media (hover: hover) { .aktionen button:hover:not(:disabled) { filter: brightness(1.08); } }
@@ -109,6 +110,8 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
 .meldung[data-art=pleite] { border-top-color: #d9583b; }
 .meldung h2 { font-size: 28px; }
 .meldung p { margin-top: 10px; font-size: 17px; line-height: 1.45; }
+.meldung .betrag { font-size: 34px; font-weight: 800; line-height: 1.2; color: #ffd75e; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.meldung .klein { font-size: 15px; color: #c7d8de; }
 .knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .knoepfe button { flex: 1 1 150px; min-height: 48px; font: 700 17px "Segoe UI", system-ui, sans-serif; color: #fff; background: #2f5563; border: 0; border-radius: 12px; cursor: pointer; }
 .knoepfe button:not([hidden]):first-child, [data-art=pleite] #neustart { background: #ffd75e; color: #1d3a45; }
@@ -267,9 +270,12 @@ dl > .balken { height: 8px; border-radius: 4px; background: #12262e; overflow: h
   .umzugfenster .knoepfe { flex-wrap: nowrap; margin-top: 0; }
   .oben canvas { width: 46px; height: 46px; }
   dl { gap: 3px; margin-top: 4px; }
-  .minimenue { width: 440px; }
+  .minimenue { width: 440px; max-height: calc(100% - 20px); overflow-y: auto; }
   .aktionen { gap: 6px; margin-top: 7px; }
   .aktionen button { min-height: 44px; padding: 3px 4px; line-height: 1.15; }
+  .raucht { width: 490px; }
+  .raucht .aktionen { grid-template-columns: repeat(3, 1fr); }
+  .raucht .aktionen [data-teil=rauchen] { grid-column: auto; }
 }
 @media (max-width: 379px) {
   .laden .angebot { grid-template-columns: 44px minmax(0, 1fr) 86px; gap: 8px; padding: 8px; }

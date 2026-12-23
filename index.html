@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1d3a45">
 <title>Büro-Imperium</title>
-<link rel="stylesheet" href="style.css?v=37">
-<link rel="stylesheet" href="manager.css?v=37">
-<link rel="stylesheet" href="feier.css?v=37">
-<link rel="stylesheet" href="paket.css?v=37">
-<link rel="stylesheet" href="rushhour.css?v=37">
+<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="manager.css?v=38">
+<link rel="stylesheet" href="feier.css?v=38">
+<link rel="stylesheet" href="paket.css?v=38">
+<link rel="stylesheet" href="rushhour.css?v=38">
 </head>
 <body>
 <header class="kopf">
@@ -80,6 +80,7 @@
       <button type="button" data-teil="erhoehen"><b data-teil="erhoehenTitel"></b><small data-teil="erhoehenInfo"></small></button>
       <button type="button" data-teil="platz"><b>Platz aufrüsten</b><small data-teil="platzInfo"></small></button>
       <button type="button" data-teil="zurueck"><b>An die Arbeit!</b><small>kostet Motivation</small></button>
+      <button type="button" data-teil="rauchen" hidden><b>Rauchen schicken</b><small data-teil="rauchenInfo"></small></button>
     </div>
   </section>
   <nav class="tasten" id="team" aria-label="Deine Mitarbeiter"></nav>
@@ -92,6 +93,14 @@
     <button type="button" id="weiterspielen">Weiterspielen</button>
     <button type="button" id="neustart">Neu anfangen</button>
   </div>
+</dialog>
+
+<dialog class="meldung" id="offline" aria-labelledby="offline-titel" aria-describedby="offline-text offline-betrag">
+  <h2 id="offline-titel">Willkommen zurück!</h2>
+  <p id="offline-text"></p>
+  <p class="betrag" id="offline-betrag"></p>
+  <p class="klein" id="offline-info"></p>
+  <div class="knoepfe"><button type="button" id="offline-weiter">Weiterspielen</button></div>
 </dialog>
 
 <dialog class="laden" id="laden" aria-labelledby="laden-titel">
@@ -224,56 +233,58 @@
 </dialog>
 
 <!-- Reihenfolge ist wichtig: erst die Zahlen, dann die Logik, dann das Bild, zuletzt der Start.
-     Die Zahl hinter ?v=37 bei jeder neuen Fassung erhöhen, sonst zeigen Handys noch alte Dateien. -->
-<script src="config.js?v=37"></script>
-<script src="js/werkzeug.js?v=37"></script>
-<script src="js/speichern.js?v=37"></script>
-<script src="js/durchgang.js?v=37"></script>
-<script src="js/raum.js?v=37"></script>
-<script src="js/zeit.js?v=37"></script>
-<script src="js/upgrades.js?v=37"></script>
-<script src="js/platz.js?v=37"></script>
-<script src="js/bewerber.js?v=37"></script>
-<script src="js/manager.js?v=37"></script>
-<script src="js/figuren.js?v=37"></script>
-<script src="js/stimmung.js?v=37"></script>
-<script src="js/chef.js?v=37"></script>
-<script src="js/arbeit.js?v=37"></script>
-<script src="js/rushhour.js?v=37"></script>
-<script src="js/gebaeude.js?v=37"></script>
-<script src="js/kasse.js?v=37"></script>
-<script src="js/statistik.js?v=37"></script>
-<script src="js/paket.js?v=37"></script>
-<script src="js/malen.js?v=37"></script>
-<script src="js/zwischenbild.js?v=37"></script>
-<script src="js/person.js?v=37"></script>
-<script src="js/ausstattung.js?v=37"></script>
-<script src="js/managerbild.js?v=37"></script>
-<script src="js/rohrpost.js?v=37"></script>
-<script src="js/zeichnen.js?v=37"></script>
-<script src="js/lagerhalle.js?v=37"></script>
-<script src="js/stadtbuero.js?v=37"></script>
-<script src="js/campus.js?v=37"></script>
-<script src="js/wolkenkratzer.js?v=37"></script>
-<script src="js/megatower.js?v=37"></script>
-<script src="js/ring.js?v=37"></script>
-<script src="js/kamera.js?v=37"></script>
-<script src="js/etagen.js?v=37"></script>
-<script src="js/minimenue.js?v=37"></script>
-<script src="js/leiste.js?v=37"></script>
-<script src="js/hinweis.js?v=37"></script>
-<script src="js/rushknopf.js?v=37"></script>
-<script src="js/meldung.js?v=37"></script>
-<script src="js/laden.js?v=37"></script>
-<script src="js/platzfenster.js?v=37"></script>
-<script src="js/personal.js?v=37"></script>
-<script src="js/managerfenster.js?v=37"></script>
-<script src="js/weg.js?v=37"></script>
-<script src="js/umzug.js?v=37"></script>
-<script src="js/feier.js?v=37"></script>
-<script src="js/durchgangfenster.js?v=37"></script>
-<script src="js/paketfenster.js?v=37"></script>
-<script src="js/einstellungen.js?v=37"></script>
-<script src="js/main.js?v=37"></script>
+     Die Zahl hinter ?v=38 bei jeder neuen Fassung erhöhen, sonst zeigen Handys noch alte Dateien. -->
+<script src="config.js?v=38"></script>
+<script src="js/werkzeug.js?v=38"></script>
+<script src="js/speichern.js?v=38"></script>
+<script src="js/durchgang.js?v=38"></script>
+<script src="js/raum.js?v=38"></script>
+<script src="js/zeit.js?v=38"></script>
+<script src="js/upgrades.js?v=38"></script>
+<script src="js/platz.js?v=38"></script>
+<script src="js/bewerber.js?v=38"></script>
+<script src="js/manager.js?v=38"></script>
+<script src="js/figuren.js?v=38"></script>
+<script src="js/stimmung.js?v=38"></script>
+<script src="js/chef.js?v=38"></script>
+<script src="js/arbeit.js?v=38"></script>
+<script src="js/rushhour.js?v=38"></script>
+<script src="js/gebaeude.js?v=38"></script>
+<script src="js/kasse.js?v=38"></script>
+<script src="js/statistik.js?v=38"></script>
+<script src="js/paket.js?v=38"></script>
+<script src="js/malen.js?v=38"></script>
+<script src="js/zwischenbild.js?v=38"></script>
+<script src="js/person.js?v=38"></script>
+<script src="js/raucher.js?v=38"></script>
+<script src="js/ausstattung.js?v=38"></script>
+<script src="js/managerbild.js?v=38"></script>
+<script src="js/rohrpost.js?v=38"></script>
+<script src="js/zeichnen.js?v=38"></script>
+<script src="js/lagerhalle.js?v=38"></script>
+<script src="js/stadtbuero.js?v=38"></script>
+<script src="js/campus.js?v=38"></script>
+<script src="js/wolkenkratzer.js?v=38"></script>
+<script src="js/megatower.js?v=38"></script>
+<script src="js/ring.js?v=38"></script>
+<script src="js/kamera.js?v=38"></script>
+<script src="js/etagen.js?v=38"></script>
+<script src="js/minimenue.js?v=38"></script>
+<script src="js/leiste.js?v=38"></script>
+<script src="js/hinweis.js?v=38"></script>
+<script src="js/rushknopf.js?v=38"></script>
+<script src="js/meldung.js?v=38"></script>
+<script src="js/laden.js?v=38"></script>
+<script src="js/offline.js?v=38"></script>
+<script src="js/platzfenster.js?v=38"></script>
+<script src="js/personal.js?v=38"></script>
+<script src="js/managerfenster.js?v=38"></script>
+<script src="js/weg.js?v=38"></script>
+<script src="js/umzug.js?v=38"></script>
+<script src="js/feier.js?v=38"></script>
+<script src="js/durchgangfenster.js?v=38"></script>
+<script src="js/paketfenster.js?v=38"></script>
+<script src="js/einstellungen.js?v=38"></script>
+<script src="js/main.js?v=38"></script>
 </body>
 </html>

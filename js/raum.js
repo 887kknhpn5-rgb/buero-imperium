@@ -7,10 +7,10 @@
   function bauen(quer, etage) {
     var r = quer ? {
       breite: 1560, hoehe: 850, start: { x: 780, y: 425 }, tisch: { x: 170, y: 290 }, streifen: 362, gangY: 396,
-      kueche: { x: 0, b: 420 }, halle: { x: 420, b: 690 }, chef: { x: 1110, b: 450 },
+      kueche: { x: 0, b: 420 }, halle: { x: 420, b: 804 }, chef: { x: 1224, b: 336 },
       tuer: { x: 765, y: WAND }, drucker: { x: 935, y: WAND + 30 }, wasser: { x: 378, y: WAND + 28 },
       sofa: { x: 560, y: WAND + 58 }, regal: { x: 1046, y: WAND + 18 },
-      fenster: [470, 580, 860, 1194, 1396], uhr: { x: 700, y: 48 }
+      fenster: [470, 580, 860, 1396], uhr: { x: 700, y: 48 }
     } : {
       breite: 700, hoehe: 1122, start: { x: 300, y: 500 }, tisch: { x: 102, y: 318 }, streifen: 362, gangY: 392,
       kueche: { x: 0, b: 255 }, halle: { x: 255, b: 170 }, chef: { x: 425, b: 275 },
@@ -31,6 +31,7 @@
     r.snack = { x: quer ? 48 : 34, y: quer ? 272 : 258 };
     r.paket = quer ? { x: 832, y: WAND + 38 } : { x: 279, y: WAND + 60 };   // hier stellt der Bote das Paket ab
     r.flurX = 42;
+    r.raucher = BI.raucher.stelle(quer);
     r.zonen = {};
 
     var anzahl = BI.config.plaetzeProAbteilung;
@@ -73,7 +74,7 @@
   }
 
   // Zugang = Punkte vom Flur bis zum Ort. Ein Ort ist "tuer", "kueche", "kaffee", "snack", "drucker", "pausentisch",
-  // "marketing:0" (Abteilung und Platznummer), "besuch:marketing:0" oder "moebel:marketing" (Whiteboard, Ordnerregal ...).
+  // "rauchen:0" (Stehplatz 0 oder 1), "marketing:0" (Abteilung und Platznummer), "besuch:marketing:0" oder "moebel:marketing" (Whiteboard, Ordnerregal ...).
   function zugang(r, name) {
     if (name === "tuer") return [{ x: r.tuer.x, y: r.gangY }, { x: r.tuer.x, y: r.tuer.y + 6 }];
     if (name === "kueche") return [{ x: r.wasser.x - 8, y: r.gangY }, { x: r.wasser.x - 8, y: r.wasser.y + 20 }];
@@ -85,6 +86,7 @@
       return [{ x: r.wasser.x - 50, y: r.gangY }, { x: r.wasser.x - 50, y: r.tisch.y - 46 }, { x: r.tisch.x, y: r.tisch.y - 46 }, { x: r.tisch.x, y: r.tisch.y - 32 }];
     }
     var t = name.split(":");
+    if (t[0] === "rauchen") return BI.raucher.zugang(r, +t[1]);
     if (t[0] === "moebel") return r.zonen[t[1]].moebelZugang;
     if (t[0] === "besuch") {   // neben dem Tisch eines Kollegen, zum Reden
       var p = r.zonen[t[1]].plaetze[+t[2]], z = p.zugang, links = r.quer && p.x > z[0].x;

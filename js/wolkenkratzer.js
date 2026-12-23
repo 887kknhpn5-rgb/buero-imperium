@@ -65,7 +65,7 @@
     g.fillStyle = s.licht; g.fillRect(r.halle.x, w - 11, r.breite - r.halle.x, 3);
     g.fillStyle = "#141c25"; g.fillRect(0, w - 8, r.breite, 8); g.fillStyle = KUPFER; g.fillRect(0, w - 8, r.breite, 1.8);
     g.fillStyle = "rgba(15,20,30,.18)"; g.fillRect(0, w, r.breite, 7);
-    if (r.quer) { ausblick(g, 868, 24, 118, 72, r.etage); ausblick(g, 1156, 24, 126, 72, r.etage); ausblick(g, 1396, 24, 126, 72, r.etage); }
+    if (r.quer) { ausblick(g, 868, 24, 118, 72, r.etage); ausblick(g, 1396, 24, 126, 72, r.etage); }
     else ausblick(g, 500, 24, 76, 66, r.etage);
   }
   function traeger(g, x, r, licht) {   // schwarzer Stahlträger mit Lichtstreifen
