@@ -249,8 +249,8 @@ BI.config = {
         nachteil: { art: "tempo", wert: 0.9, text: "Alle arbeiten 10 % langsamer" },
         sprueche: ["Da ist noch mehr drin.", "Das ist mein letztes Angebot!", "Qualität hat ihren Preis."] },
       { id: "organisator", name: "Organisator", lohn: 0.8,
-        vorteil: { art: "sitzen", wert: 1.4, text: "Alle bleiben 40 % länger am Platz" },
-        nachteil: { art: "erholung", wert: 0.7, text: "Pausen heben die Laune 30 % weniger" },
+        vorteil: { art: "sitzen", wert: 1.4, text: "Alle bleiben 40 % länger am Platz, Pausen heben die Laune 20 % mehr", dazu: { art: "erholung", wert: 1.2 } },   // dazu gleicht aus, dass seltenere Pausen die Laune drücken
+        nachteil: { art: "pause", wert: 1.3, text: "Pausen dauern 30 % länger" },
         sprueche: ["Alles nach Plan.", "Eins nach dem anderen.", "Wer hat meine Liste gesehen?"] },
       { id: "foerderer", name: "Talentförderer", lohn: 0.9,
         vorteil: { art: "leistung", wert: 2, text: "Gehaltserhöhungen bringen doppelt so viel Tempo" },

@@ -14,7 +14,7 @@
   // Wirkung auf eine Person, 1 = keine.
   function wert(f, art) {
     var m = von(f.daten.abteilung, BI.etagen.von(f));
-    return !m ? 1 : vorteile(m).concat(nachteile(m)).reduce(function (w, e) { return e.art === art ? w * e.wert : w; }, 1);
+    return !m ? 1 : vorteile(m).concat(nachteile(m)).reduce(function (w, e) { return [e, e.dazu].reduce(function (x, d) { return d && d.art === art ? x * d.wert : x; }, w); }, 1);
   }
   // Der Monatslohn einer Person mit dem, was der Manager hier ausmacht. lohn = statt ihres jetzigen, zum Beispiel nach einer Erhöhung.
   function teamlohn(f, lohn) { return Math.round((lohn || f.lohn) * wert(f, "teamlohn")); }
