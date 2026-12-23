@@ -1,4 +1,4 @@
-// Rush Hour: Einmal pro Woche arbeiten alle einen Tag lang viel schneller und machen kaum Pausen. So kommen mehr Aufträge rein, und die zahlen besser.
+// Rush Hour: Einmal pro Woche arbeiten alle einen Tag lang viel schneller und machen kaum Pausen. So kommen viel mehr Aufträge rein, aber jeder bringt etwas weniger.
 // Dafür ist das ganze Team sofort gestresst (siehe stimmung.js). Du startest sie selbst.
 // Tust du es nicht, kommt sie am letzten Tag der Woche von allein (in config.js abschaltbar).
 (function () {
@@ -48,7 +48,7 @@
     });
   }
 
-  function wert(w) { return laeuft() ? w * (1 + c().mehrGeld) : w; }
+  function wert(w) { return laeuft() ? w * c().wert : w; }
   function tempo(f) { return laeuft() ? c().tempo[f.daten.abteilung] : 1; }
   function auftrag() { if (laeuft()) stand.neu++; }
 

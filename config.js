@@ -70,7 +70,7 @@ BI.config = {
     tage: 1,              // so lange dauert sie
     tempo: { marketing: 2, sales: 2, finance: 2 },   // so viel mal schneller arbeitet jede Abteilung. Finance braucht genug, sonst bleibt danach ein Berg liegen
     pausen: 0.15,         // so oft macht noch jemand Pause, wenn eine dran wäre (0 = nie, 1 = wie immer)
-    mehrGeld: 0.2,        // so viel mehr bringt jeder Auftrag, der in der Rush Hour entsteht
+    wert: 0.7,            // Eile kostet Qualität: so viel ist ein Auftrag aus der Rush Hour wert (0.7 = 30 % weniger). Sonst kommt zu viel Geld rein
     laune: 10,            // so viel Laune kostet sie jeden
     erholtNach: 3         // nach so vielen Tagen ist diese Laune fast ganz zurück
   },

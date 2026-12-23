@@ -5,9 +5,9 @@
   function c() { return BI.config.rushhour; }
 
   function melden(was) {
-    var mehr = Math.round(c().mehrGeld * 100) + " % mehr Geld";
+    var weniger = Math.round((1 - c().wert) * 100) + " % weniger";
     if (was === "angesagt") BI.hinweis.zeigen("Morgen kommt die Rush Hour von allein. Oder du startest sie heute schon selbst.", 7000);
-    if (was === "start") BI.hinweis.zeigen("Rush Hour! Alle arbeiten schneller und machen kaum Pausen. Jeder neue Auftrag bringt " + mehr + ". Das stresst dein Team.", 7000);
+    if (was === "start") BI.hinweis.zeigen("Rush Hour! Alle arbeiten schneller und machen kaum Pausen. So kommen viel mehr Aufträge rein, aber jeder bringt " + weniger + ". Das stresst dein Team.", 7000);
     if (was === "ende") { var n = BI.rushhour.stand().neu; BI.hinweis.zeigen("Rush Hour geschafft! " + (n === 1 ? "1 neuer Auftrag" : n + " neue Aufträge") + ". Dein Team erholt sich jetzt ein paar Tage.", 6000); }
   }
 

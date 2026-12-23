@@ -15,7 +15,7 @@
     var g = BI.gebaeude.auftrag(), c = BI.config.geld;
     return Math.round((g.von + (g.bis - g.von) * Math.pow(Math.random(), c.kleineHaeufiger)) / c.runden) * c.runden;
   }
-  function wertJetzt() { var c = BI.config.geld; return Math.round(BI.rushhour.wert(neuerWert()) / c.runden) * c.runden; }   // in der Rush Hour mehr
+  function wertJetzt() { var c = BI.config.geld; return Math.round(BI.rushhour.wert(neuerWert()) / c.runden) * c.runden; }   // in der Rush Hour weniger
   function neueFaelle(n) { var l = []; while (l.length < n) l.push(neuerWert()); return l; }
   function gross(wert) { var g = BI.gebaeude.auftrag(); return wert >= g.von + (g.bis - g.von) * BI.config.geld.grossAb; }
 
