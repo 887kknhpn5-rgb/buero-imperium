@@ -64,6 +64,20 @@ BI.config = {
     geldDauer: 2          // Sekunden, das "+850 €" zu sehen ist
   },
 
+  // Rush Hour: einmal pro Woche, per Knopf unten links.
+  rushhour: {
+    vonAllein: true,      // true = wer nicht drückt, bekommt sie am letzten Tag der Woche von allein
+    tage: 1,              // so lange dauert sie
+    mehrAuftraege: 1.2,   // so viele Kunden rufen zusätzlich an, 1 = noch einmal so viele, wie dein Marketing an einem Tag gewinnt
+    anrufeBis: 0.3,       // die Anrufe kommen im ersten Teil der Rush Hour (0.3 = in den ersten 30 %), damit sich die Fälle stapeln
+    mehrGeld: 0.2,        // so viel mehr bringt jeder Auftrag, der in der Rush Hour entsteht
+    stauAb: 2,            // ab so vielen Fällen auf dem Tisch hat man dann schon Stress (sonst gilt "stauAb" oben), bis der Stapel leer ist
+    gas: 1,               // so viel schneller arbeiten Sales und Finance in der Rush Hour (1 = doppelt so schnell), sonst wird der Berg nie wieder abgearbeitet
+    hoechstens: 2,        // liegen bei Sales oder Finance im Schnitt schon so viele Fälle, ist für neue Anrufer besetzt
+    laune: 6,             // so viel Laune kostet sie jeden, wer Stress hat verliert doppelt so viel
+    erholtNach: 3         // nach so vielen Tagen ist diese Laune fast ganz zurück
+  },
+
   // Plätze pro Abteilung auf jeder Etage. Besetzt ist, wer unten einen "platz" hat (0 = erster Tisch).
   plaetzeProAbteilung: 4,
 
@@ -330,6 +344,7 @@ BI.config = {
 
   // Nur zum Testen: hinten an die Adresse ?test=pleite anhängen. Der Monat hat dann nur eine Woche.
   // leute = so viele arbeiten schon da, gebaeude = dort geht es los.
+  // stufe = Laden und alle Plätze sind schon so weit ausgebaut, sonst ist alles normal.
   // voll = alles ist gekauft und auf der höchsten Stufe (eine Zahl = nur bis zu dieser Stufe, ohne FPS-Anzeige), alle sitzen schon und die FPS-Anzeige ist an (für den Leistungstest).
   tests: {
     umzug:  { start: 140000, wochenProMonat: 4, leute: 12 },
@@ -353,7 +368,8 @@ BI.config = {
     pleite: { start: 1000,  wochenProMonat: 1 },
     manager: { start: 100000, wochenProMonat: 1, managerAb: 1, starChance: 0.3 },
     reich:  { start: 1000000, wochenProMonat: 4 },
-    stress: { start: 5000,  wochenProMonat: 4, wartet: 7 }
+    stress: { start: 5000,  wochenProMonat: 4, wartet: 7 },
+    rush:   { start: 60000, wochenProMonat: 4, leute: 12, stufe: 2 }
   }
 };
 

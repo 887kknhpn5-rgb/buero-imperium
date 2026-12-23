@@ -32,6 +32,7 @@
       gespraechWoche: 0,     // in welcher Woche du zuletzt mit der Person geredet hast (siehe chef.js)
       erholtZeit: 9, wechselZeit: 0,   // Sekunden seit der letzten Erholung und seit dem letzten Smiley-Wechsel (siehe stimmung.js)
       verfliegt: 0,          // Laune vom Gespräch, die wieder verschwindet
+      druck: 0,              // Laune, die die Rush Hour gekostet hat und die danach zurückkommt (siehe rushhour.js)
       spruch: null,          // Antwort an dich: { text, zeit }
       schaut: 0,             // Kopf zur Seite: -1 links, 1 rechts
       takt: i * 1.7,         // für Beine, Arme und Blinzeln

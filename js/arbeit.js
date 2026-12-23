@@ -15,6 +15,7 @@
     var g = BI.gebaeude.auftrag(), c = BI.config.geld;
     return Math.round((g.von + (g.bis - g.von) * Math.pow(Math.random(), c.kleineHaeufiger)) / c.runden) * c.runden;
   }
+  function wertJetzt() { var c = BI.config.geld; return Math.round(BI.rushhour.wert(neuerWert()) / c.runden) * c.runden; }   // in der Rush Hour mehr
   function neueFaelle(n) { var l = []; while (l.length < n) l.push(neuerWert()); return l; }
   function gross(wert) { var g = BI.gebaeude.auftrag(); return wert >= g.von + (g.bis - g.von) * BI.config.geld.grossAb; }
 
@@ -25,7 +26,7 @@
       if (!f.fall) {
         if (f.warten <= 0 && !f.gast) return;                // erst mal Pause, dann der nächste Fall
         if (i && !f.stapel.length) { holen(a, f, figuren); return; }   // nichts zu tun: bei Kollegen aushelfen
-        f.fall = { anteil: 0, wert: i ? f.stapel.shift() : neuerWert() };
+        f.fall = { anteil: 0, wert: i ? f.stapel.shift() : wertJetzt() };
       }
       f.fall.anteil += dt * BI.stimmung.tempo(f) / abt.sekundenProFall;
       if (f.fall.anteil < 1) return;
@@ -55,6 +56,15 @@
     function last(f) { return f.stapel.length + unterwegs(a, f) + (f.fall ? 0.5 : 0) + (BI.rohrpost.etagen(von.daten, f.daten) ? BI.config.arbeit.rohrpost.lohntAb : 0); }
     return team(figuren, id).map(function (f) { return { f: f, last: last(f) + Math.random() * 0.1 }; })
       .sort(function (x, y) { return x.last - y.last; })[0].f;
+  }
+
+  // Rush Hour: Ein zusätzlicher Kunde ruft bei f im Marketing an und geht gleich weiter. false = überall liegt schon zu viel.
+  function anruf(a, figuren, f) {
+    var id = kette[1].id, ziel;
+    if (kette.slice(1).some(function (abt) { return gesamt(figuren, abt.id) >= BI.config.rushhour.hoechstens * team(figuren, abt.id).length; })) return false;
+    ziel = empfaenger(a, figuren, id, f);
+    a.fluege.push({ wert: wertJetzt(), von: f.daten, nach: id, ziel: ziel, dauer: BI.rohrpost.dauer(f.daten, ziel.daten), art: kette[0].ergebnis, betrag: 0, zeit: 0 });
+    return true;
   }
 
   // Wer nichts zu tun hat, holt sich einen Fall vom vollsten Tisch der eigenen Abteilung, zuerst auf der eigenen Etage.
@@ -94,7 +104,7 @@
     if (naechste && extra) a.fluege.push({ von: f.daten, nach: null, art: "geld", betrag: extra, extra: true, zeit: 0 });   // Bonus vom voll ausgebauten Platz
   }
 
-  function stau(f) { return f.stapel.length >= BI.config.arbeit.stauAb; }
+  function stau(f) { return f.stapel.length >= BI.rushhour.stressAb(); }
 
-  BI.arbeit = { erstellen: erstellen, schritt: schritt, stau: stau, gesamt: gesamt, aufTisch: aufTisch, neueFaelle: neueFaelle, gross: gross };
+  BI.arbeit = { erstellen: erstellen, schritt: schritt, anruf: anruf, stau: stau, gesamt: gesamt, aufTisch: aufTisch, neueFaelle: neueFaelle, gross: gross };
 })();
