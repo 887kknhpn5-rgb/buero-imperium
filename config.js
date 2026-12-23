@@ -45,7 +45,7 @@ BI.config = {
     { id: "wolkenkratzer", name: "Wolkenkratzer",           etagen: 6, preis: 3000000, auftrag: { von: 14000, bis: 22000 }, preisFaktor: 40, platzFaktor: 6, lohnFaktor: 9, look: "wolkenkratzer" },
     { id: "megatower",     name: "Mega-Tower",              etagen: 10, preis: 10000000, auftrag: { von: 25000, bis: 40000 }, preisFaktor: 58, platzFaktor: 6, lohnFaktor: 16, look: "megatower" },
     // Das Finale. mindestStufe: So weit muss vorher jeder Arbeitsplatz ausgebaut sein. alleManager: Auf jeder Etage müssen alle Manager da sein.
-    { id: "ring",          name: "Imperium-Ring",           etagen: 20, preis: 50000000, mindestStufe: 4, alleManager: true, auftrag: { von: 60000, bis: 90000 }, preisFaktor: 110, platzFaktor: 10, lohnFaktor: 36, look: "ring" }
+    { id: "ring",          name: "Imperium-Ring",           etagen: 20, preis: 50000000, mindestStufe: 4, alleManager: true, auftrag: { von: 60000, bis: 90000 }, preisFaktor: 110, platzFaktor: 30, lohnFaktor: 36, look: "ring" }
   ],
   umzugNurVoll: true,     // true = das nächste Gebäude gibt es erst, wenn alle Plätze besetzt sind
 
@@ -417,6 +417,7 @@ BI.config = {
     mega:   { start: 60000000, wochenProMonat: 4, leute: 78, gebaeude: "megatower" },
     finale: { start: 75000000, wochenProMonat: 4, leute: 120, gebaeude: "megatower", voll: 4 },
     ring:   { start: 500000000, wochenProMonat: 4, leute: 240, gebaeude: "ring", voll: true },
+    ringneu: { start: 100000000, wochenProMonat: 4, leute: 120, gebaeude: "ring", stufe: 4 },   // gerade eingezogen, zehn Etagen sind noch leer
     kritisch: { start: 60000000, wochenProMonat: 4, leute: 120, gebaeude: "megatower", voll: true },   // voller Mega-Tower, um die Rush Hour zu testen
     mittel: { start: 60000000, wochenProMonat: 4, leute: 120, gebaeude: "megatower", stufe: 2 },   // mittel ausgebauter Mega-Tower ohne Manager und Erhöhungen
     max:    { start: 100000000, wochenProMonat: 4, leute: 72, gebaeude: "wolkenkratzer", voll: true },
