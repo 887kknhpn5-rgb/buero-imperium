@@ -32,18 +32,21 @@
     return tageBis(s.zeit) === 0 && starten(s) ? "start" : null;
   }
 
-  // Der Stress drückt etwas auf die Laune. Danach kommt genau das in den nächsten Tagen wieder zurück.
+  // Auf diesen Wert drückt der Stress die Laune. Jeder Platz hat seinen eigenen, der bleibt immer gleich.
+  function tief(f) { return c().sinktAuf + c().streuung * ((f.daten.platz * 5 + f.daten.abteilung.length) % 9 - 4) / 4; }
+
+  // Der Stress drückt auf die Laune: bei allen ein bisschen, bei sehr guter Laune deutlich. Danach kommt genau das in den nächsten Tagen wieder zurück.
   function druck(figuren, dt) {
     var tage = dt / BI.config.zeit.sekundenProTag;
     figuren.forEach(function (f) {
       var vorher = f.zufriedenheit;
       if (laeuft()) {
-        BI.stimmung.aendern(f, -c().laune * tage / c().tage * BI.bewerber.wert(f, "sinken") * BI.manager.wert(f, "sinken"));
+        BI.stimmung.aendern(f, -(c().laune + c().sinktTempo * Math.max(0, f.zufriedenheit - tief(f))) * tage / c().tage * BI.bewerber.wert(f, "sinken") * BI.manager.wert(f, "sinken"));
         f.druck += vorher - f.zufriedenheit;
       } else if (f.druck) {
-        var zurueck = f.druck < 0.05 ? f.druck : f.druck * (1 - Math.exp(-tage * 3 / c().erholtNach));
+        var zurueck = Math.min(f.druck, c().erholtProTag * tage);
         BI.stimmung.aendern(f, zurueck);
-        f.druck -= zurueck;
+        f.druck = Math.min(f.druck - zurueck, 100 - f.zufriedenheit);   // mehr fehlt nicht, sonst sammelt sich von Woche zu Woche immer mehr an
       }
     });
   }

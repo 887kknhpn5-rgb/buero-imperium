@@ -37,7 +37,7 @@
 
   function bonusText(f) {
     var b = BI.config.platzBonus[f.daten.abteilung], mehr = Math.round(b.mehr * 100) + "\u00a0%";
-    var was = b.chance < 1 ? Math.round(b.chance * 100) + "\u00a0% Chance auf " + mehr + " mehr Geld pro Vertrag" : mehr + " vom Wert jedes Auftrags extra";
+    var was = b.chance < 1 ? Math.round(b.chance * 100) + "\u00a0% Chance auf " + mehr + " mehr Geld pro Vertrag" : "Jeder Auftrag wird " + mehr + " wertvoller";
     return BI.platz.voll(f) ? "★ Voll ausgebaut: " + was + "." : "Alles auf der höchsten Stufe bringt: " + was + ".";
   }
 
