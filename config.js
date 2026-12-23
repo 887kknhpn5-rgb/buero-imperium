@@ -347,7 +347,7 @@ BI.config = {
 
   // Offline-Geld: was das Team verdient, während das Spiel zu oder im Hintergrund ist. Bei Pause gibt es nichts.
   offline: {
-    anteil: 0.25,         // 0.25 = ein Viertel vom normalen Gewinn (Einnahmen minus Löhne, bei einfachem Tempo)
+    anteil: 0.1,          // 0.1 = ein Zehntel vom normalen Gewinn (Einnahmen minus Löhne, bei einfachem Tempo)
     hoechstens: 7200,     // für mehr als so viele Sekunden gibt es nichts, 7200 = 2 Stunden
     abSekunden: 60,       // kürzer weg zählt nicht
     fensterAb: 300,       // ab so vielen Sekunden kommt das Fenster, darunter nur eine kurze Meldung
