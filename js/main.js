@@ -330,11 +330,11 @@
     if (!f) return;
     tasten(); speichern();
     melden(b.name + " fängt heute an. Der erste Lohn gilt nur für die Tage bis zum Zahltag.");
-  }, function (etagen) {
-    var neue = BI.bewerber.annehmen(spiel, etagen);
+  }, function (etage) {
+    var neue = BI.bewerber.annehmen(spiel, etage);
     if (!neue) return;
     tasten(); speichern();
-    melden((neue === 1 ? "1 neue Person fängt" : neue + " Neue fangen") + " heute " + (etagen.length === 1 ? "auf " + BI.etagen.name(etagen[0]) : "im Gebäude") + " an.");
+    melden((neue === 1 ? "1 neue Person fängt" : neue + " Neue fangen") + " heute auf " + BI.etagen.name(etage) + " an.");
   });
   BI.managerfenster.starten(holen, function (text) { speichern(); melden(text); });
   BI.offline.starten({ speichern: speichern, melden: melden });
