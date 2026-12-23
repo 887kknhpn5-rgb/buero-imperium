@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="manager.css?v=38">
 <link rel="stylesheet" href="feier.css?v=38">
 <link rel="stylesheet" href="paket.css?v=38">
+<link rel="stylesheet" href="rushhour.css?v=38">
 </head>
 <body>
 <header class="kopf">
@@ -50,6 +51,11 @@
     <button type="button" class="paketknopf" id="paketknopf" aria-label="Paket öffnen" hidden><canvas width="150" height="150" aria-hidden="true"></canvas>Paket<span>öffnen</span></button>
   </div>
   <div class="hinweis" id="hinweis" role="status"></div>
+
+  <button type="button" class="rush" id="rush">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5L4 14h6.5L9 22.5 19.5 9.5h-7z"/></svg>
+    <span><b id="rush-titel"></b><small id="rush-info"></small><span class="sparbalken"><span id="rush-balken"></span></span></span>
+  </button>
 
   <section class="minimenue" id="minimenue" aria-label="Mitarbeiter" hidden>
     <div class="oben">
@@ -242,6 +248,7 @@
 <script src="js/stimmung.js?v=38"></script>
 <script src="js/chef.js?v=38"></script>
 <script src="js/arbeit.js?v=38"></script>
+<script src="js/rushhour.js?v=38"></script>
 <script src="js/gebaeude.js?v=38"></script>
 <script src="js/kasse.js?v=38"></script>
 <script src="js/statistik.js?v=38"></script>
@@ -265,6 +272,7 @@
 <script src="js/minimenue.js?v=38"></script>
 <script src="js/leiste.js?v=38"></script>
 <script src="js/hinweis.js?v=38"></script>
+<script src="js/rushknopf.js?v=38"></script>
 <script src="js/meldung.js?v=38"></script>
 <script src="js/laden.js?v=38"></script>
 <script src="js/offline.js?v=38"></script>
