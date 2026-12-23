@@ -14,6 +14,7 @@
       else if (f.gestresst && f.stapel.length <= c().stressEndeBei) f.gestresst = false;
       var rate = c().wandelProTag * (f.gestresst ? c().stressTempo : 1), ziel = grundwert(f);
       if (ziel < f.zufriedenheit) rate *= Math.max(0.1, 1 - BI.upgrades.summe("laune") - BI.platz.summe(f, "laune")) * BI.bewerber.wert(f, "sinken") * BI.manager.wert(f, "sinken") * (1 - BI.durchgang.bonus("laune"));   // Upgrades bremsen nur das Sinken
+      if (ziel < f.zufriedenheit && BI.paket.laeuft("laune")) rate = 0;
       f.zufriedenheit += (ziel - f.zufriedenheit) * (1 - Math.exp(-tage * rate));
       f.erholtZeit = f.erholtZeit + dt;
       f.wechselZeit = BI.figuren.stimmung(f) === vorher ? f.wechselZeit + dt : 0;
@@ -29,10 +30,11 @@
     f.erholtZeit = 0; f.plusGross = false;   // für das kleine grüne Plus
   }
 
-  function aendern(f, wert) { f.zufriedenheit = Math.max(0, Math.min(100, f.zufriedenheit + wert)); }
+  // Mit "Gute Laune" aus dem Paket geht es nur nach oben.
+  function aendern(f, wert) { if (wert < 0 && BI.paket.laeuft("laune")) return; f.zufriedenheit = Math.max(0, Math.min(100, f.zufriedenheit + wert)); }
 
   // 1 = volles Tempo, je nach Smiley weniger. Stärken, Lohnerhöhungen und Upgrades machen dauerhaft schneller.
-  function tempo(f) { return c().tempo[BI.figuren.stimmung(f)] * BI.bewerber.wert(f, "tempo") * BI.manager.wert(f, "tempo") * (1 + BI.durchgang.bonus("tempo")) * (1 + f.erhoehungen * BI.config.chef.erhoehung.leistung * BI.manager.wert(f, "leistung")) * (1 + BI.upgrades.summe("tempo") + BI.platz.summe(f, "tempo")); }
+  function tempo(f) { return c().tempo[BI.figuren.stimmung(f)] * BI.bewerber.wert(f, "tempo") * BI.manager.wert(f, "tempo") * BI.paket.mal("tempo") * (1 + BI.durchgang.bonus("tempo")) * (1 + f.erhoehungen * BI.config.chef.erhoehung.leistung * BI.manager.wert(f, "leistung")) * (1 + BI.upgrades.summe("tempo") + BI.platz.summe(f, "tempo")); }
 
   // Kurze Erklärung für das Minimenü. Leer, wenn alles gut ist.
   function grund(f, lohnOffen) {

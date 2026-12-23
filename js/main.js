@@ -60,6 +60,7 @@
       var p = raum[k[0]];
       if (Math.abs(x - p.x) < k[1] + luft && y < p.y + 6 && y > p.y - k[2]) fund = { art: "kauf", kauf: k[0] };
     });
+    if (BI.paket.da() && !raum.etage && Math.abs(x - raum.paket.x) < 24 + luft && y < raum.paket.y + 8 && y > raum.paket.y - 46) fund = { art: "paket" };
     BI.config.abteilungen.forEach(function (a) {
       raum.zonen[a.id].plaetze.forEach(function (p, n) {
         if (Math.abs(x - p.tisch.x) > 60 || y < p.tisch.y - 66 || y > p.tisch.y + 8) return;
@@ -73,6 +74,7 @@
 
   function beschriftung(t) {
     if (t.art === "kauf") return BI.upgrades.finden(t.kauf).name + (!BI.upgrades.stufe(t.kauf) ? " kaufen" : BI.upgrades.naechste(t.kauf) ? " ausbauen" : "");
+    if (t.art === "paket") return "Paket öffnen";
     if (t.art === "manager") return BI.managerfenster.beschriftung(t.abt, BI.etagen.jetzt(), figuren);
     if (t.art === "platz") return "Platz von " + t.besitzer.daten.name + " ansehen";
     return t.art === "figur" ? t.figur.daten.name + ": " + BI.figuren.text(t.figur) : "Einstellen in " + t.abt.name + ", ab " + BI.leiste.euro.format(BI.bewerber.preis(figuren));
@@ -83,6 +85,7 @@
     if (t && t.art === "figur" && t.figur !== gewaehlt) waehlen(t.figur);
     else waehlen(null);
     if (t && t.art === "kauf") BI.laden.oeffnen(t.kauf);
+    if (t && t.art === "paket") BI.paketfenster.oeffnen();
     if (t && t.art === "manager") BI.managerfenster.oeffnen(t.abt, BI.etagen.jetzt());
     if (t && t.art === "platz") BI.platzfenster.oeffnen(t.besitzer);
     if (t && t.art === "frei") BI.personal.oeffnen(t.abt, t.nummer);
@@ -230,13 +233,18 @@
         raeume.forEach(function (r, e) { BI.figuren.schritt(BI.etagen.auf(figuren, e), r, spiel); });
         BI.chef.schritt(figuren, spiel);
         BI.manager.schritt(spiel);
+        BI.paket.schritt(spiel);
         var gestresst = BI.stimmung.schritt(figuren, spiel);
         if (gestresst) melden(gestresst.daten.name + BI.etagen.zusatz(gestresst) + (BI.etagen.anzahl() > 1 ? "," : "") + " ist gestresst: " + BI.arbeit.aufTisch(gestresst).length + " Fälle liegen auf dem Tisch.");
         if (BI.kasse.nachzahlen(kasse, arbeit, figuren)) melden("Geschafft! Die offenen Löhne sind bezahlt.");
-        if (BI.zeit.schritt(zeit, spiel)) tagVorbei();
+        if (BI.zeit.schritt(zeit, spiel)) {
+          tagVorbei();
+          if (!kasse.ende && BI.paket.tag(zeit)) melden("Ein Paket ist angekommen! Öffne es und dreh am Glücksrad.");
+        }
       }
       BI.leiste.zeigen(zeit);
       BI.etagen.zeigen(figuren);
+      BI.paketfenster.anzeigen();
       BI.leiste.geldZeigen(arbeit.geld);
       BI.leiste.zielZeigen(BI.gebaeude.fortschritt(arbeit, figuren));
       BI.leiste.lohnZeigen(kasse, BI.kasse.lohnsumme(figuren), BI.kasse.tageBisZahltag(zeit));
@@ -271,6 +279,7 @@
       b.platz = BI.bewerber.freierPlatz(figuren, a);
       BI.figuren.dazu(figuren, b).warten = 1 + i * 0.7;
     }
+    if (t.paketTage) BI.paket.bringen();
     if (t.voll) testVoll(t.voll === true ? 99 : t.voll);
   }
   // Leistungstest: jeder Platz, der Laden und jeder Mitarbeiter auf der höchsten Stufe, dazu alle Manager.
@@ -315,6 +324,10 @@
   BI.weg.starten(holen);
   BI.feier.starten(holen);
   BI.durchgangfenster.starten(holen);
+  BI.paketfenster.starten(holen, function (r) {
+    if (r && r.betrag) { kasse.einnahmen += r.betrag; BI.statistik.verdient(r.betrag); }
+    speichern();
+  });
   BI.umzug.starten({
     holen: mitLohn,
     umziehen: function () {
@@ -334,6 +347,8 @@
   if (BI.speichern.laden(spiel)) melden("Willkommen zurück! Weiter geht's in Woche " + BI.zeit.woche(zeit) + ", Tag " + BI.zeit.tag(zeit) + "." +
     (spiel.umgezogen ? " Stühle, Tische und Lampen gehören jetzt zu den einzelnen Plätzen, deine sind schon verteilt." : ""), spiel.umgezogen ? 10000 : 5000);
   else if (BI.durchgang.nr() > 1) melden("Durchgang " + BI.durchgang.nr() + " beginnt! Alle Beträge sind " + BI.durchgang.faktor() + "-mal so hoch wie am Anfang.", 8000);
+  var gewonnen = BI.paketfenster.nachholen();
+  if (gewonnen) melden(gewonnen);
   BI.etagen.starten(etageWechseln);
   tasten();
   setInterval(speichern, BI.config.einstellungen.speichernAlle * 1000);
