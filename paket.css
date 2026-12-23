@@ -3,6 +3,8 @@
 /* Neben den Etagen-Knöpfen, falls die bis unten reichen */
 .etagen:not([hidden]):not(.klein) ~ .paketecke { right: 76px; }
 .etagen.viele:not([hidden]):not(.klein) ~ .paketecke { right: 128px; }
+/* Handy hochkant: Dort reichen sie nie bis unten, und links daneben steht der Rush-Hour-Knopf */
+@media (max-width: 559px) and (orientation: portrait) { .etagen:not([hidden]):not(.klein) ~ .paketecke { right: 10px; } }
 .boni { display: grid; justify-items: end; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .boni li { display: flex; gap: 8px; padding: 5px 10px 5px 8px; border-left: 5px solid var(--bonus); border-radius: 8px; background: rgba(18,38,46,.92); color: #fff; font-size: 14px; font-weight: 600; }
 .boni li[hidden], .paketknopf[hidden] { display: none; }

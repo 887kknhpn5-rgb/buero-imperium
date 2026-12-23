@@ -221,7 +221,8 @@
     var dt = Math.min((jetzt - vorher) / 1000, 0.1);   // nach einem Tab-Wechsel nicht springen
     vorher = jetzt;
     if (raum) {
-      kamera.verdecktZiel = gewaehlt && kamera.b < 560 ? document.getElementById("minimenue").offsetHeight + 10 : 0;
+      // Am Handy verdecken unten das Minimenü oder die Knöpfe (68 = Höhe mit Abstand) einen Teil. So weit lässt sich die Ansicht weiterschieben.
+      kamera.verdecktZiel = kamera.b >= 560 ? 0 : gewaehlt ? document.getElementById("minimenue").offsetHeight + 10 : 68;
       BI.offline.schritt(holen());
       var spiel = kasse.ende || BI.werkzeug.fensterOffen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
