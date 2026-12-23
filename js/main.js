@@ -221,7 +221,8 @@
     var dt = Math.min((jetzt - vorher) / 1000, 0.1);   // nach einem Tab-Wechsel nicht springen
     vorher = jetzt;
     if (raum) {
-      kamera.verdecktZiel = gewaehlt && kamera.b < 560 ? document.getElementById("minimenue").offsetHeight + 10 : 0;
+      // Am Handy verdecken unten das Minimenü oder die Knöpfe (68 = Höhe mit Abstand) einen Teil. So weit lässt sich die Ansicht weiterschieben.
+      kamera.verdecktZiel = kamera.b >= 560 ? 0 : gewaehlt ? document.getElementById("minimenue").offsetHeight + 10 : 68;
       BI.offline.schritt(holen());
       var spiel = kasse.ende || BI.werkzeug.fensterOffen() ? 0 : BI.zeit.spielzeit(zeit, dt);   // in der Pause 0, dann steht das ganze Büro still
       takt += spiel;
@@ -239,6 +240,8 @@
         var gestresst = BI.stimmung.schritt(figuren, spiel);
         if (gestresst) melden(gestresst.daten.name + BI.etagen.zusatz(gestresst) + (BI.etagen.anzahl() > 1 ? "," : "") + " ist gestresst: " + BI.arbeit.aufTisch(gestresst).length + " Fälle liegen auf dem Tisch.");
         if (BI.kasse.nachzahlen(kasse, arbeit, figuren)) melden("Geschafft! Die offenen Löhne sind bezahlt.");
+        var rush = BI.rushhour.schritt(holen(), spiel);
+        if (rush) BI.rushknopf.melden(rush);
         if (BI.zeit.schritt(zeit, spiel)) {
           tagVorbei();
           if (!kasse.ende && BI.paket.tag(zeit)) melden("Ein Paket ist angekommen! Öffne es und dreh am Glücksrad.");
@@ -247,6 +250,7 @@
       BI.leiste.zeigen(zeit);
       BI.etagen.zeigen(figuren);
       BI.paketfenster.anzeigen();
+      BI.rushknopf.zeigen(zeit);
       BI.leiste.geldZeigen(arbeit.geld);
       BI.leiste.zielZeigen(BI.gebaeude.fortschritt(arbeit, figuren));
       BI.leiste.lohnZeigen(kasse, BI.kasse.lohnsumme(figuren), BI.kasse.tageBisZahltag(zeit));
@@ -282,23 +286,29 @@
       b.platz = BI.bewerber.freierPlatz(figuren, a);
       BI.figuren.dazu(figuren, b).warten = 1 + i * 0.7;
     }
+    if (t.stufe) testAusbau(t.stufe);
     if (t.paketTage) BI.paket.bringen();
     if (t.voll) testVoll(t.voll === true ? 99 : t.voll);
   }
-  // Leistungstest: jeder Platz, der Laden und jeder Mitarbeiter auf der höchsten Stufe, dazu alle Manager.
-  function testVoll(hoechstens) {
+  function testAusbau(stufe) {
     var plaetze = {}, laden = {};
-    BI.config.upgrades.forEach(function (u) { laden[u.id] = Math.min(hoechstens, u.stufen.length); });
+    BI.config.upgrades.forEach(function (u) { laden[u.id] = Math.min(stufe, u.stufen.length); });
     BI.upgrades.setzen(laden);
     figuren.forEach(function (f) {
       var p = plaetze[f.daten.abteilung + "-" + f.daten.platz] = {};
-      BI.config.ausstattung.forEach(function (t) { p[t.id] = Math.min(hoechstens, t.stufen.length); });
+      BI.config.ausstattung.forEach(function (t) { p[t.id] = Math.min(stufe, t.stufen.length); });
+    });
+    BI.platz.setzen(plaetze);
+  }
+  // Leistungstest: jeder Platz, der Laden und jeder Mitarbeiter auf der höchsten Stufe, dazu alle Manager.
+  function testVoll(hoechstens) {
+    testAusbau(hoechstens);
+    figuren.forEach(function (f) {
       BI.figuren.hinsetzen(f);
       while (BI.chef.erhoehen(f, 0)) { /* bis zum Maximum */ }
       f.spruch = null;
       if (f.daten.abteilung !== BI.config.abteilungen[0].id) f.stapel = BI.arbeit.neueFaelle(3);
     });
-    BI.platz.setzen(plaetze);
     for (var e = 0; e < BI.etagen.anzahl(); e++) BI.config.abteilungen.forEach(function (a) {
       if (!BI.manager.von(a.id, e)) BI.manager.einstellen(BI.manager.bewerber(spiel.saat, kasse.monat, figuren, a.id, e)[0], figuren, arbeit, kasse, zeit);
     });
@@ -347,6 +357,7 @@
     rauchen: function (f) { BI.chef.rauchen(f, BI.etagen.auf(figuren, BI.etagen.von(f)), zeit); speichern(); },
     erhoehen: function (f) { BI.chef.erhoehen(f, kasse.offen); speichern(); }
   });
+  BI.rushknopf.starten(holen, speichern);
   BI.einstellungen.starten(speichern, anpassen);
   if (BI.config.testStart) testAufbau(BI.config.testStart);
   if (BI.speichern.laden(spiel)) melden("Willkommen zurück! Weiter geht's in Woche " + BI.zeit.woche(zeit) + ", Tag " + BI.zeit.tag(zeit) + "." +

@@ -15,6 +15,7 @@
     var g = BI.gebaeude.auftrag(), c = BI.config.geld;
     return Math.round((g.von + (g.bis - g.von) * Math.pow(Math.random(), c.kleineHaeufiger)) / c.runden) * c.runden;
   }
+  function wertJetzt() { var c = BI.config.geld; return Math.round(BI.rushhour.wert(neuerWert()) / c.runden) * c.runden; }   // in der Rush Hour weniger
   function neueFaelle(n) { var l = []; while (l.length < n) l.push(neuerWert()); return l; }
   function gross(wert) { var g = BI.gebaeude.auftrag(); return wert >= g.von + (g.bis - g.von) * BI.config.geld.grossAb; }
 
@@ -25,12 +26,13 @@
       if (!f.fall) {
         if (f.warten <= 0 && !f.gast) return;                // erst mal Pause, dann der nächste Fall
         if (i && !f.stapel.length) { holen(a, f, figuren); return; }   // nichts zu tun: bei Kollegen aushelfen
-        f.fall = { anteil: 0, wert: i ? f.stapel.shift() : neuerWert() };
+        f.fall = { anteil: 0, wert: i ? f.stapel.shift() : wertJetzt() };
       }
       f.fall.anteil += dt * BI.stimmung.tempo(f) / abt.sekundenProFall;
       if (f.fall.anteil < 1) return;
       var wert = Math.round(f.fall.wert * BI.manager.wert(f, "auftrag"));
       f.fall = null;
+      if (!i) BI.rushhour.auftrag();
       fertig(a, i, f, figuren, wert);
     });
     a.ausgleich += dt;
