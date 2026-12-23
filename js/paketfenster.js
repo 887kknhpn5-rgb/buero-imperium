@@ -3,7 +3,7 @@
   var M = BI.malen, W = BI.werkzeug, fenster = document.getElementById("paket"), bild = document.getElementById("paket-bild");
   var knopf = document.getElementById("paketknopf"), anzeige = document.getElementById("boni"), ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
   var holen = null, danach = null, lauf = 0, phase = "zu", winkel = 0, treffer = null;   // phase: zu | auspacken | bereit | dreht | fertig
-  var AUSPACKEN = 1.1, DREHEN = 4.6, DUNKEL = "#1d3a45", VOLL = Math.PI * 2;
+  var AUSPACKEN = 1.1, DREHEN = 4.6, KONFETTI = 2.2, konfetti = null, DUNKEL = "#1d3a45", VOLL = Math.PI * 2;
   function teil(id) { return document.getElementById("paket-" + id); }
 
   // ---------- Das Paket. x = Mitte, y = Boden, auf: 0 = zu, 1 = Deckel ganz weg ----------
@@ -92,6 +92,18 @@
       if (gross < 0.05) return;
     }
     g.save(); g.translate(x, y); g.scale(gross, gross); rad(g, 0, 0, r); g.restore();
+    if (konfetti) konfetti.forEach(function (k) {   // springt am Zeiger auf und rieselt über das Rad
+      var weg = (1 - Math.exp(-2.2 * t)) / 2.2;
+      g.save(); g.globalAlpha = Math.min(1, (KONFETTI - t) / 0.6);
+      g.translate(x + k.vx * r * weg, y - r + (k.vy * weg + 0.55 * t * t) * r); g.rotate(k.dreh * t + k.dreh); g.scale(1, Math.cos(k.dreh * 1.4 * t));
+      g.fillStyle = k.farbe; g.fillRect(-k.gr, -k.gr * 0.6, k.gr * 2, k.gr * 1.2); g.restore();
+    });
+  }
+
+  function konfettiNeu() {
+    var farben = ["#ffd75e", "#ee6553", "#35a874", "#5bb8d9", "#ffffff"], stuecke = [];
+    for (var i = 0; i < 32; i++) stuecke.push({ vx: (Math.random() - 0.5) * 5, vy: -0.2 - Math.random() * 0.9, dreh: (Math.random() - 0.5) * 12, gr: 3.5 + Math.random() * 2.5, farbe: farben[i % farben.length] });
+    return stuecke;
   }
 
   function abspielen(dauer, bei, ende) {
@@ -129,7 +141,7 @@
 
   function oeffnen() {
     if (fenster.open || !BI.paket.da()) return;
-    treffer = null; winkel = 0; phase = "auspacken";
+    treffer = konfetti = null; winkel = 0; phase = "auspacken";
     teil("titel").textContent = "Ein Paket für dich!";
     teil("text").textContent = "Dreh am Rad! Große Felder kommen öfter.";
     teil("los").textContent = "Drehen"; teil("los").disabled = true;
@@ -161,6 +173,9 @@
     teil("text").textContent = r.gewinn.text.replace("#", BI.leiste.euro.format(r.betrag)) + (r.gewinn.bonus ? " Die Zeit läuft nur, wenn das Spiel läuft." : "");
     teil("liste").hidden = true;
     teil("los").textContent = "Weiter"; teil("los").disabled = false; teil("los").focus();
+    if (ruhig.matches) return;
+    konfetti = konfettiNeu();
+    abspielen(KONFETTI, function () {}, function () { konfetti = null; malen(0); });
   }
 
   // ---------- Unten rechts: wartendes Paket und laufende Boni ----------
