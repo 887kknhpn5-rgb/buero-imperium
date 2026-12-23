@@ -21,7 +21,7 @@
     knopf.disabled = !kann;
     buehne.classList.toggle("rushhour", laeuft);
     titel.textContent = laeuft ? "Rush Hour läuft" : kann ? "Rush Hour starten" : "Rush Hour";
-    info.textContent = laeuft ? "" : !kann ? "wieder ab Woche " + (BI.zeit.woche(zeit) + 1) : !c().vonAllein || tage < 1 ? "einmal pro Woche" : tage === 1 ? "kommt sonst morgen" : "kommt sonst in " + tage + " Tagen";
+    info.textContent = laeuft ? "" : !kann && BI.rushhour.ruhe(zeit) && BI.rushhour.stand().woche < BI.zeit.woche(zeit) ? "Team erholt sich noch" : !kann ? "wieder ab Woche " + (BI.zeit.woche(zeit) + 1) : !c().vonAllein || tage < 1 ? "einmal pro Woche" : tage === 1 ? "kommt sonst morgen" : "kommt sonst in " + tage + " Tagen";
   }
 
   function starten(holen, danach) {
