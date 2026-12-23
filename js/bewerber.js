@@ -22,28 +22,57 @@
   // Jeder weitere Schreibtisch kostet mehr. dazu = so viele kommen vorher noch.
   function preis(figuren, dazu) { return BI.gebaeude.platzpreis(c().tischPreis + c().tischMehr * Math.max(0, figuren.length + (dazu || 0) - BI.config.mitarbeiter.length)); }
 
-  // Drei Bewerber mit verschiedenen Stärken. Nach jeder Einstellung kommen neue.
-  function liste(saat, figuren, abteilung) {
-    var nr = BI.config.abteilungen.map(function (a) { return a.id; }).indexOf(abteilung);
-    var w = wuerfel(saat + figuren.length * 101 + nr * 7919);
+  function nummer(abteilung) { return BI.config.abteilungen.map(function (a) { return a.id; }).indexOf(abteilung); }
+
+  // Eine neue Person. w = Zufall, vergeben = Namen, die es schon gibt. Jede Abteilung hat eigene Namen, damit sich nicht zwei Gleiche bewerben.
+  function person(w, figuren, abteilung, s, vergeben) {
     function eins(l) { return l[Math.floor(w() * l.length)]; }
-    function ziehen(l) { return l.splice(Math.floor(w() * l.length), 1)[0]; }
-    var belegt = figuren.map(function (f) { return f.daten.name; });
-    var namen = c().namen.filter(function (n) { return belegt.indexOf(n[0]) < 0; }), staerken = c().staerken.slice();
-    if (namen.length < c().bewerber) namen = c().namen.slice();   // sehr große Firma: Namen dürfen doppelt vorkommen
+    var eigene = c().namen.filter(function (n, i) { return i % BI.config.abteilungen.length === nummer(abteilung); });
+    var namen = eigene.filter(function (n) { return vergeben.indexOf(n[0]) < 0; }), aus = c().aussehen;
+    var name = eins(namen.length ? namen : eigene);   // sehr große Firma: Namen dürfen doppelt vorkommen
     var grundlohn = BI.config.mitarbeiter.filter(function (m) { return m.abteilung === abteilung; })[0].lohn;
-    var id = Math.max.apply(null, figuren.map(function (f) { return f.daten.id; })) + 1, aus = c().aussehen, fertig = [];
-    while (fertig.length < c().bewerber) {
-      var name = ziehen(namen), s = ziehen(staerken);
-      var b = { id: id, name: name[0], abteilung: abteilung, staerke: s.id, haut: eins(aus.haut), haare: eins(aus.haare), frisur: eins(name[1]),
-        oben: eins(aus.oben), hemd: eins(aus.hemd), hose: eins(aus.hose), schuhe: eins(aus.schuhe) };
-      if (b.frisur === "kurz" && w() < 0.4) b.bart = true;
-      if (w() < 0.3) b.brille = true;
-      if (b.frisur === "kurz" && w() < 0.4) b.krawatte = eins(aus.krawatte);
-      b.lohn = BI.gebaeude.lohn(grundlohn * s.lohn * (0.97 + w() * 0.06));
-      fertig.push(b);
+    var b = { id: Math.max.apply(null, figuren.map(function (f) { return f.daten.id; })) + 1, name: name[0], abteilung: abteilung, staerke: s.id,
+      haut: eins(aus.haut), haare: eins(aus.haare), frisur: eins(name[1]), oben: eins(aus.oben), hemd: eins(aus.hemd), hose: eins(aus.hose), schuhe: eins(aus.schuhe) };
+    if (b.frisur === "kurz" && w() < 0.4) b.bart = true;
+    if (w() < 0.3) b.brille = true;
+    if (b.frisur === "kurz" && w() < 0.4) b.krawatte = eins(aus.krawatte);
+    b.lohn = BI.gebaeude.lohn(grundlohn * s.lohn * (0.97 + w() * 0.06));
+    return b;
+  }
+
+  // Jemand Zufälliges, ohne Auswahl und ohne Warten: für "Gleich alle Plätze besetzen" und die Testadressen. Als Liste mit einem Eintrag.
+  function liste(saat, figuren, abteilung) {
+    var w = wuerfel(saat + figuren.length * 101 + nummer(abteilung) * 7919);
+    return [person(w, figuren, abteilung, c().staerken[Math.floor(w() * c().staerken.length)], figuren.map(function (f) { return f.daten.name; }))];
+  }
+
+  // Wer sich heute bewirbt, hängt nur von Tag und Abteilung ab. Neu laden oder das Fenster schließen bringt also keine anderen Leute.
+  function tagesSaat(saat, abteilung, tag) { return saat + tag * 15013 + nummer(abteilung) * 7919 + 29; }
+  // Zieht eine Stelle aus einer Liste von Wahrscheinlichkeiten. z = Zufall von 0 bis 1.
+  function stelle(chancen, z) {
+    var n = 0;
+    while (n < chancen.length - 1 && z >= chancen[n]) z -= chancen[n++];
+    return n;
+  }
+  // Wie viele sich zu diesem Zeitpunkt (Tag oder Woche) bewerben. saatVon(zeitpunkt) = Startwert. Nie zweimal hintereinander niemand.
+  function wieViele(chancen, saatVon, jetzt) {
+    function wurf(t) { return stelle(chancen, wuerfel(saatVon(t))()); }
+    return wurf(jetzt) || (wurf(jetzt - 1) ? 0 : 1);
+  }
+  // Gibt { anzahl, liste } zurück: wie viele sich heute beworben haben und wer davon noch zu haben ist.
+  function heute(saat, figuren, abteilung, tag) {
+    var anzahl = wieViele(c().bewerber, function (t) { return tagesSaat(saat, abteilung, t); }, tag) || (tag < c().ersteTage ? 1 : 0), start = tagesSaat(saat, abteilung, tag), w = wuerfel(start + 1), staerken = c().staerken.slice(), alle = [];
+    function marke(i) { return tag + "-" + i; }
+    function vonHeute(f) { return f.daten.abteilung === abteilung && String(f.daten.bewerbung).indexOf(tag + "-") === 0; }
+    // Wer heute eingestellt wurde, zählt hier nicht als vergeben. Sonst bekämen die anderen Bewerber plötzlich neue Namen.
+    var vergeben = figuren.filter(function (f) { return !vonHeute(f); }).map(function (f) { return f.daten.name; });
+    for (var i = 0; i < anzahl; i++) {
+      var eigen = wuerfel(start + 101 * (i + 1)), b = person(eigen, figuren, abteilung, staerken.splice(Math.floor(w() * staerken.length), 1)[0], vergeben);
+      b.raucht = eigen() < BI.config.raucher.anteil;
+      b.bewerbung = marke(i);
+      vergeben.push(b.name); alle.push(b);
     }
-    return fertig;
+    return { anzahl: anzahl, liste: alle.filter(function (b) { return !figuren.some(function (f) { return vonHeute(f) && f.daten.bewerbung === b.bewerbung; }); }) };
   }
 
   // Solange noch Löhne offen sind, wird niemand eingestellt.
@@ -64,7 +93,7 @@
     while (n < frei && summe + preis(figuren, n) <= arbeit.geld) summe += preis(figuren, n++);
     return { plaetze: n, preis: summe };
   }
-  // Immer dort zuerst, wo auf der Etage am wenigsten sitzen. Es kommt jeweils der erste Bewerber. Gibt zurück, wie viele neu sind.
+  // Immer dort zuerst, wo auf der Etage am wenigsten sitzen. Wer kommt, ist Zufall. Gibt zurück, wie viele neu sind.
   function etageBesetzen(spiel, etage) {
     var n = etagenAngebot(spiel.figuren, spiel.arbeit, etage).plaetze, neue = 0, erster = etage * BI.config.plaetzeProAbteilung;
     function hier(a) { return BI.etagen.auf(spiel.figuren, etage).filter(function (f) { return f.daten.abteilung === a.id; }).length; }
@@ -91,5 +120,5 @@
     return farben.every(function (k) { return /^#[0-9a-f]{6}$/i.test(d[k]); }) ? d : null;
   }
 
-  BI.bewerber = { freierPlatz: freierPlatz, preis: preis, liste: liste, kann: kann, einstellen: einstellen, etagenAngebot: etagenAngebot, etageBesetzen: etageBesetzen, staerke: staerke, wert: wert, pruefen: pruefen, wuerfel: wuerfel };
+  BI.bewerber = { freierPlatz: freierPlatz, preis: preis, liste: liste, heute: heute, wieViele: wieViele, stelle: stelle, kann: kann, einstellen: einstellen, etagenAngebot: etagenAngebot, etageBesetzen: etageBesetzen, staerke: staerke, wert: wert, pruefen: pruefen, wuerfel: wuerfel };
 })();

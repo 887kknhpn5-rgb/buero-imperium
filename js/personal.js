@@ -1,10 +1,10 @@
-// Das Fenster zum Einstellen: drei Bewerber für einen freien Platz. Solange es offen ist, steht das Büro still.
+// Das Fenster zum Einstellen: die Bewerbungen von heute für einen freien Platz. Solange es offen ist, steht das Büro still.
 (function () {
   var fenster = document.getElementById("personal"), liste = document.getElementById("bewerber");
   var aktion = null, neu = BI.werkzeug.neu, sicher = BI.werkzeug.nachfrage();   // Einstellen lässt sich nicht zurücknehmen
   function teil(id) { return document.getElementById("personal-" + id); }
 
-  // holen() gibt { figuren, arbeit, kasse, saat } zurück, einstellen(bewerber, platz) und etageBesetzen(etage) erledigen es.
+  // holen() gibt { figuren, arbeit, kasse, zeit, saat } zurück, einstellen(bewerber, platz) und etageBesetzen(etage) erledigen es.
   var alleHier = 0;
   function starten(holen, einstellen, etageBesetzen) {
     aktion = { holen: holen, einstellen: einstellen };
@@ -30,12 +30,16 @@
       : abteilung === BI.config.abteilungen[0] ? "Mehr Marketing bringt mehr Kunden. Sales und Finance müssen dann mitkommen."
       : wartet > 2 ? "Hier warten " + wartet + " Fälle. Verstärkung hilft." : "Hier wartet kaum etwas. Mehr Marketing bringt gerade mehr.";
     liste.textContent = "";
-    BI.bewerber.liste(s.saat, s.figuren, abteilung.id).forEach(function (b) {
+    var heute = BI.bewerber.heute(s.saat, s.figuren, abteilung.id, s.zeit.tage), n = heute.liste.length;
+    teil("heute").textContent = n ? (n === 1 ? "1 Bewerbung" : n + " Bewerbungen") + " heute" : heute.anzahl ? "Alle von heute sind eingestellt" : "Heute hat sich niemand beworben";
+    teil("morgen").textContent = "Neue Bewerbungen kommen morgen, das dauert noch " + BI.zeit.dauerBis(s.zeit, 1) + (s.zeit.pause ? " Spielzeit. Gerade ist Pause." : ".") + (n ? "" : " Das Büro läuft weiter, sobald du dieses Fenster schließt.");
+    heute.liste.forEach(function (b) {
       var z = neu("li", "angebot", liste), bild = neu("canvas", "", z), t = neu("div", "", z), st = BI.bewerber.staerke({ daten: b });
       bild.width = bild.height = 168; bild.setAttribute("aria-hidden", "true");
       BI.person.portraet(bild, b, abteilung.farbe, "gut");
-      neu("h3", "", t, b.name + ", " + st.name);
-      neu("p", "", t, st.text + (BI.raucher.raucht(b) ? " Macht auch Raucherpausen." : ""));
+      var kopf = neu("h3", "", t, b.name + ", " + st.name);
+      if (BI.raucher.raucht(b)) { kopf.append(" "); neu("span", "plakette raucht", kopf, "raucht"); }
+      neu("p", "", t, st.text);
       neu("p", "stufe", t, euro.format(BI.manager.teamlohn({ daten: { abteilung: b.abteilung, platz: platz }, lohn: b.lohn })) + " Lohn im Monat");
       var k = neu("button", "", z, "Einstellen");
       k.type = "button"; k.disabled = !kann; k.setAttribute("aria-label", b.name + " einstellen");
@@ -45,7 +49,7 @@
     alleHier = BI.etagen.von({ daten: { platz: platz } });
     var viele = BI.bewerber.etagenAngebot(s.figuren, s.arbeit, alleHier);
     teil("alle").hidden = !kann || viele.plaetze < 2 || BI.etagen.anzahl() < 2;
-    teil("alle").textContent = "Gleich " + viele.plaetze + " Plätze auf " + BI.etagen.name(alleHier) + " besetzen: " + euro.format(viele.preis);
+    teil("alle").textContent = "Gleich " + viele.plaetze + " Plätze auf " + BI.etagen.name(alleHier) + " mit zufälligen Leuten besetzen: " + euro.format(viele.preis);
     fenster.showModal();
     fenster.scrollTop = 0;
   }
