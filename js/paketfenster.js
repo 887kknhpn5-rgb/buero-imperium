@@ -1,0 +1,169 @@
+// Alles, was man vom Paket sieht: das Paket selbst, der Knopf unten rechts, das Glücksrad und die laufenden Boni.
+(function () {
+  var M = BI.malen, W = BI.werkzeug, fenster = document.getElementById("paket"), bild = document.getElementById("paket-bild");
+  var knopf = document.getElementById("paketknopf"), anzeige = document.getElementById("boni"), ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var holen = null, danach = null, lauf = 0, phase = "zu", winkel = 0, treffer = null;   // phase: zu | auspacken | bereit | dreht | fertig
+  var AUSPACKEN = 1.1, DREHEN = 4.6, DUNKEL = "#1d3a45", VOLL = Math.PI * 2;
+  function teil(id) { return document.getElementById("paket-" + id); }
+
+  // ---------- Das Paket. x = Mitte, y = Boden, auf: 0 = zu, 1 = Deckel ganz weg ----------
+  function karton(g, x, y, m, auf) {
+    g.save(); g.translate(x, y); g.scale(m, m);
+    M.schatten(g, 0, 0, 25, 6);
+    M.kasten(g, -20, -28, 40, 28, 2, "#c98f55"); M.kasten(g, -20, -5, 40, 5, 2, "#b17a43");
+    M.kasten(g, -4, -28, 8, 28, 0, "#d9583b");
+    if (auf < 1) {
+      g.save(); g.globalAlpha = 1 - auf; g.translate(auf * 22, -auf * 34); g.rotate(auf * 0.9);
+      M.kasten(g, -23, -36, 46, 10, 2, "#dba46a"); M.kasten(g, -4, -36, 8, 10, 0, "#e8705a");
+      M.oval(g, -7, -39, 7, 4, "#d9583b"); M.oval(g, 7, -39, 7, 4, "#d9583b"); M.oval(g, 0, -38, 3, 3, "#f3a596");
+      g.restore();
+    }
+    g.restore();
+  }
+
+  // ---------- Glücksrad: Jedes Feld ist genau so groß wie seine Chance ----------
+  function felder() {
+    var von = 0, alle = BI.paket.gesamt();
+    return BI.config.paket.gewinne.map(function (e) { var f = { gewinn: e, von: von, bis: von + e.chance / alle * VOLL }; von = f.bis; return f; });
+  }
+  function rad(g, x, y, r) {
+    M.oval(g, x, y + 5, r + 9, r + 9, "rgba(0,0,0,.25)"); M.oval(g, x, y, r + 8, r + 8, "#12262e"); M.oval(g, x, y, r + 4, r + 4, "#ffd75e");
+    felder().forEach(function (f) {
+      var e = f.gewinn, a = f.von + winkel - Math.PI / 2, b = f.bis + winkel - Math.PI / 2, schmal = f.bis - f.von < 0.35;
+      g.globalAlpha = 1;
+      g.beginPath(); g.moveTo(x, y); g.arc(x, y, r, a, b); g.closePath();
+      g.fillStyle = treffer && treffer !== e ? M.mix(e.farbe, "#12262e", 0.65) : e.farbe; g.fill();
+      g.lineWidth = 1.5; g.strokeStyle = "#12262e"; g.stroke();
+      if (treffer && treffer !== e) g.globalAlpha = 0.45;
+      g.save(); g.translate(x, y); g.rotate((a + b) / 2);
+      M.schrift(g, e.kurz, r - 9, 0, schmal ? r * 0.085 : r * 0.115, e.dunkel ? DUNKEL : "#ffffff", "right");
+      g.restore();
+    });
+    g.globalAlpha = 1;
+    M.oval(g, x, y, r * 0.17, r * 0.17, "#12262e"); M.oval(g, x, y, r * 0.13, r * 0.13, "#ffd75e"); M.stern(g, x, y, r * 0.09, DUNKEL);
+    M.vieleck(g, [[x - 13, y - r - 14], [x + 13, y - r - 14], [x, y - r + 13]], "#12262e"); M.vieleck(g, [[x - 9, y - r - 11], [x + 9, y - r - 11], [x, y - r + 7]], "#ffffff");
+  }
+
+  function malen(t) {   // t = Sekunden seit Beginn der Phase
+    var b = bild.clientWidth, h = bild.clientHeight, d = Math.min(3, window.devicePixelRatio || 1), g = bild.getContext("2d");
+    if (!b || !h) return;
+    if (bild.width !== Math.round(b * d) || bild.height !== Math.round(h * d)) { bild.width = Math.round(b * d); bild.height = Math.round(h * d); }
+    g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, b, h);
+    var r = Math.min(b / 2, h / 2) - 18, x = b / 2, y = h / 2 + 3, gross = 1;
+    if (phase === "auspacken") {   // erst wackeln, dann springt der Deckel auf und das Rad wächst heraus
+      var s = Math.min(1, t / AUSPACKEN), auf = Math.max(0, (s - 0.4) / 0.6), wackeln = s < 0.4 ? Math.sin(t * 38) * 4 : 0;
+      gross = auf * auf * (3 - 2 * auf);
+      g.globalAlpha = 1 - gross; karton(g, x + wackeln, h * 0.72, h / 95, auf); g.globalAlpha = 1;
+      if (gross < 0.05) return;
+    }
+    g.save(); g.translate(x, y); g.scale(gross, gross); rad(g, 0, 0, r); g.restore();
+  }
+
+  function abspielen(dauer, bei, ende) {
+    var start = 0, nr = ++lauf;
+    if (ruhig.matches) { bei(1); ende(); return; }
+    requestAnimationFrame(function schritt(z) {
+      if (nr !== lauf || !fenster.open) return;
+      if (!start) start = z;
+      var t = (z - start) / 1000;
+      if (t >= dauer) { bei(1); ende(); return; }
+      bei(t / dauer); malen(t);
+      requestAnimationFrame(schritt);
+    });
+  }
+
+  // ---------- Texte ----------
+  function dauer(s) {
+    var w = s / (BI.config.zeit.sekundenProTag * BI.config.zeit.tageProWoche);
+    return s >= 300 ? Math.round(s / 60) + " Minuten" : w === 1 ? "1 Woche" : w.toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Wochen";
+  }
+  function titel(e) { return e.name + (e.sekunden ? ", " + dauer(e.sekunden) : ""); }
+  function uhrzeit(s) { s = Math.ceil(s); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  function meldung(r) { return "Aus dem Paket: " + titel(r.gewinn) + (r.betrag ? ", " + BI.leiste.euro.format(r.betrag) : "") + "."; }
+
+  // ---------- Fenster ----------
+  function liste() {
+    var ul = teil("liste"), alle = BI.paket.gesamt();
+    ul.textContent = "";
+    BI.config.paket.gewinne.forEach(function (e) {
+      var li = W.neu("li", "", ul), punkt = W.neu("i", "", li);
+      punkt.style.background = e.farbe;
+      W.neu("span", "", li, titel(e)); W.neu("b", "", li, (e.chance / alle * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + "\u00a0%");
+    });
+  }
+
+  function oeffnen() {
+    if (fenster.open || !BI.paket.da()) return;
+    treffer = null; winkel = 0; phase = "auspacken";
+    teil("titel").textContent = "Ein Paket für dich!";
+    teil("text").textContent = "Dreh am Rad! Große Felder kommen öfter.";
+    teil("los").textContent = "Drehen"; teil("los").disabled = true;
+    teil("liste").hidden = false; liste();
+    fenster.showModal(); fenster.scrollTop = 0;
+    abspielen(AUSPACKEN, function () {}, function () { phase = "bereit"; malen(0); teil("los").disabled = false; teil("los").focus(); });
+  }
+
+  function los() {
+    if (phase === "fertig") { fenster.close(); return; }
+    if (phase !== "bereit") return;
+    var e = BI.paket.drehen(), f = e && felder().filter(function (k) { return k.gewinn === e; })[0];
+    if (!e) { fenster.close(); return; }
+    danach(null);   // gleich speichern: Das Ergebnis steht fest
+    phase = "dreht"; teil("los").disabled = true;
+    var ziel = 6 * VOLL - (f.von + (f.bis - f.von) * (0.15 + Math.random() * 0.7));
+    abspielen(DREHEN, function (s) { winkel = ziel * (1 - Math.pow(1 - s, 3.4)); }, function () { zeigen(gutschreiben()); });
+  }
+
+  function gutschreiben() {
+    var s = holen(), r = BI.paket.einloesen(s.arbeit, s.figuren);
+    if (r) danach(r);
+    return r;
+  }
+
+  function zeigen(r) {
+    phase = "fertig"; treffer = r.gewinn; malen(0);
+    teil("titel").textContent = titel(r.gewinn) + "!";
+    teil("text").textContent = r.gewinn.text.replace("#", BI.leiste.euro.format(r.betrag)) + (r.gewinn.bonus ? " Die Zeit läuft nur, wenn das Spiel läuft." : "");
+    teil("liste").hidden = true;
+    teil("los").textContent = "Weiter"; teil("los").disabled = false; teil("los").focus();
+  }
+
+  // ---------- Unten rechts: wartendes Paket und laufende Boni ----------
+  var chips = {};
+  function anzeigen() {
+    var da = BI.paket.da();
+    if (knopf.hidden === da) knopf.hidden = !da;
+    Object.keys(chips).forEach(function (id) {
+      var k = chips[id], t = BI.paket.laeuft(id) ? uhrzeit(BI.paket.rest(id)) : "";
+      if (k.stand === t) return;
+      k.stand = t; k.chip.hidden = !t; k.zeit.textContent = t;
+    });
+  }
+
+  // holenNeu() gibt { figuren, arbeit } zurück. danachNeu(ergebnis) speichert, ergebnis ist null direkt nach dem Drehen.
+  function starten(holenNeu, danachNeu) {
+    holen = holenNeu; danach = danachNeu;
+    Object.keys(BI.config.paket.boni).forEach(function (id) {
+      var b = BI.config.paket.boni[id], chip = W.neu("li", "", anzeige);
+      chip.hidden = true; chip.style.setProperty("--bonus", b.farbe);
+      W.neu("span", "", chip, b.name);
+      chips[id] = { chip: chip, zeit: W.neu("b", "", chip), stand: "" };
+    });
+    var klein = knopf.querySelector("canvas"), g = klein.getContext("2d");
+    karton(g, klein.width / 2, klein.height - 14, klein.width / 60, 0);
+    knopf.addEventListener("click", oeffnen);
+    teil("los").addEventListener("click", los);
+    W.schliessbar(fenster, teil("zu"));
+    fenster.addEventListener("close", function () {
+      lauf++;
+      if (phase === "dreht") { var r = gutschreiben(); if (r) BI.hinweis.zeigen(meldung(r)); }   // mitten im Drehen geschlossen: Der Gewinn zählt trotzdem
+      phase = "zu";
+    });
+    window.addEventListener("resize", function () { if (fenster.open && (phase === "bereit" || phase === "fertig")) malen(0); });
+  }
+
+  // Wurde die Seite mitten im Drehen geschlossen, gibt es den Gewinn beim nächsten Start. Gibt den Text dazu zurück.
+  function nachholen() { var r = BI.paket.offen() && gutschreiben(); return r ? meldung(r) : ""; }
+
+  BI.paketfenster = { starten: starten, oeffnen: oeffnen, anzeigen: anzeigen, nachholen: nachholen, karton: karton };
+})();

@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css?v=36">
 <link rel="stylesheet" href="manager.css?v=36">
 <link rel="stylesheet" href="feier.css?v=36">
+<link rel="stylesheet" href="paket.css?v=36">
 </head>
 <body>
 <header class="kopf">
@@ -44,6 +45,10 @@
   <div class="schild" id="schild" aria-hidden="true"></div>
   <nav class="etagen" id="etagen" aria-label="Etagen" hidden></nav>
   <div class="fps" id="fps" aria-hidden="true" hidden></div>
+  <div class="paketecke">
+    <ul class="boni" id="boni" aria-label="Laufende Boni"></ul>
+    <button type="button" class="paketknopf" id="paketknopf" aria-label="Paket öffnen" hidden><canvas width="150" height="150" aria-hidden="true"></canvas>Paket<span>öffnen</span></button>
+  </div>
   <div class="hinweis" id="hinweis" role="status"></div>
 
   <section class="minimenue" id="minimenue" aria-label="Mitarbeiter" hidden>
@@ -163,6 +168,19 @@
   <div class="knoepfe"><button type="button" id="feier-weiter">Weiterspielen</button><button type="button" id="feier-plus">New Game+</button></div>
 </dialog>
 
+<dialog class="laden paketfenster" id="paket" aria-labelledby="paket-titel">
+  <div class="ladenkopf">
+    <h2 id="paket-titel"></h2>
+    <button type="button" class="zu" id="paket-zu" aria-label="Schließen">×</button>
+  </div>
+  <canvas id="paket-bild" aria-hidden="true"></canvas>
+  <div class="paketunten">
+    <p id="paket-text" aria-live="polite"></p>
+    <ul class="paketliste" id="paket-liste"></ul>
+    <div class="knoepfe"><button type="button" id="paket-los">Drehen</button></div>
+  </div>
+</dialog>
+
 <dialog class="laden plusfenster" id="plus" aria-labelledby="plus-titel">
   <div class="ladenkopf">
     <h2 id="plus-titel"></h2>
@@ -218,6 +236,7 @@
 <script src="js/gebaeude.js?v=36"></script>
 <script src="js/kasse.js?v=36"></script>
 <script src="js/statistik.js?v=36"></script>
+<script src="js/paket.js?v=36"></script>
 <script src="js/malen.js?v=36"></script>
 <script src="js/zwischenbild.js?v=36"></script>
 <script src="js/person.js?v=36"></script>
@@ -245,6 +264,7 @@
 <script src="js/umzug.js?v=36"></script>
 <script src="js/feier.js?v=36"></script>
 <script src="js/durchgangfenster.js?v=36"></script>
+<script src="js/paketfenster.js?v=36"></script>
 <script src="js/einstellungen.js?v=36"></script>
 <script src="js/main.js?v=36"></script>
 </body>

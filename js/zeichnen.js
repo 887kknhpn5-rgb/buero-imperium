@@ -606,6 +606,10 @@
     });
     fertig(d.y, "drucker", d.x, d.y, [-36, -68, 36, 10], LANGSAM, macht("drucker"), function () { drucker(d, macht("drucker"), takt); });
     fertig(raum.streifen, "chefglas", raum.chef.x, raum.streifen, [0, -64, raum.breite - raum.chef.x + 4, 10], FEST, "", function () { chefglas(raum); });
+    if (!raum.etage && BI.paket.da()) {
+      var pk = raum.paket;
+      fertig(pk.y, "paket", pk.x, pk.y, [-28, -60, 28, 9], LANGSAM, maus.art === "paket", function () { BI.paketfenster.karton(g, pk.x, pk.y - Math.abs(Math.sin(takt * 2.5)) * 3, maus.art === "paket" ? 1.08 : 0.95, 0); });
+    }
     gruen(raum.wand + 66, "palme-chef", kanten(raum.chef) - 34, raum.wand + (raum.quer ? 120 : 96), 1.05);
     if (raum.quer) gruen(raum.wand + 50, "palme-halle", 692, raum.wand + 42, 1.1);
 
