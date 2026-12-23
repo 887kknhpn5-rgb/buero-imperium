@@ -3,14 +3,17 @@
 (function () {
   function c() { return BI.config.paket; }
   var stand = leer();   // da: ein ungeöffnetes Paket wartet. gewinn: schon gedreht, aber noch nicht gutgeschrieben. rest: Spielsekunden je Bonus
-  function leer() { return { da: false, gewinn: null, rest: {} }; }
+  // warten: so viele Tage dauert es mindestens noch bis zum nächsten Paket. Zählt ab dem Öffnen, sonst käme nach einem spät geöffneten gleich das nächste.
+  function leer() { return { da: false, gewinn: null, rest: {}, warten: c().ersterTag }; }
 
   function finden(id) { return c().gewinne.filter(function (g) { return g.id === id; })[0] || null; }
   function gesamt() { return c().gewinne.reduce(function (s, g) { return s + g.chance; }, 0); }
 
-  // Nach jedem vergangenen Tag. Gibt true zurück, wenn gerade ein Paket gekommen ist. Mehr als eins wartet nie.
-  function tag(zeit) {
-    if (stand.da || stand.gewinn || zeit.tage % c().alleTage !== c().ersterTag % c().alleTage) return false;
+  // Nach jedem vergangenen Tag. Gibt true zurück, wenn gerade ein Paket gekommen ist. Mehr als eins wartet nie,
+  // und solange noch ein Bonus läuft, kommt keins. So sammeln sich keine Boni an.
+  function tag() {
+    if (stand.warten > 0) stand.warten--;
+    if (stand.warten || stand.da || stand.gewinn || Object.keys(stand.rest).length) return false;
     return stand.da = true;
   }
 
@@ -25,7 +28,7 @@
     if (!stand.da) return null;
     var z = Math.random() * gesamt(), liste = c().gewinne, i = 0;
     while (i < liste.length - 1 && z >= liste[i].chance) z -= liste[i++].chance;
-    stand.da = false; stand.gewinn = liste[i].id;
+    stand.da = false; stand.gewinn = liste[i].id; stand.warten = c().alleTage;
     return liste[i];
   }
 
@@ -46,11 +49,12 @@
     return { gewinn: g, betrag: betrag };
   }
 
-  // Für den Spielstand. Alte Stände kennen noch kein Paket, dann kommt das erste am nächsten Liefertag.
+  // Für den Spielstand. Alte Stände kennen noch kein Paket oder keine Wartezeit.
   function setzen(neu) {
     stand = leer();
     if (!neu || typeof neu !== "object") return;
     stand.da = neu.da === true;
+    stand.warten = typeof neu.warten === "number" && neu.warten >= 0 ? Math.min(c().alleTage, Math.ceil(neu.warten)) : c().alleTage;
     if (!stand.da && typeof neu.gewinn === "string" && finden(neu.gewinn)) stand.gewinn = neu.gewinn;
     Object.keys(c().boni).forEach(function (id) {
       var r = neu.rest && neu.rest[id];

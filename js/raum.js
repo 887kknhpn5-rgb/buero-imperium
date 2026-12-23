@@ -30,7 +30,7 @@
     // Plätze für Geräte aus dem Laden: auf der Küchenzeile und links an der Wand.
     r.kaffee = { x: quer ? 322 : 136, y: WAND - 25 };
     r.snack = { x: quer ? 48 : 34, y: quer ? 272 : 258 };
-    r.paket = quer ? { x: 832, y: WAND + 38 } : { x: 279, y: WAND + 60 };   // hier stellt der Bote das Paket ab
+    r.paket = quer ? { x: 826, y: WAND + 72 } : { x: 366, y: WAND + 118 };   // hier landet das Paket, neben dem Weg zur Tür
     r.flurX = 42;
     r.raucher = BI.raucher.stelle(quer);
     r.zonen = {};
