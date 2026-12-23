@@ -35,7 +35,7 @@
       bild.width = bild.height = 168; bild.setAttribute("aria-hidden", "true");
       BI.person.portraet(bild, b, abteilung.farbe, "gut");
       neu("h3", "", t, b.name + ", " + st.name);
-      neu("p", "", t, st.text);
+      neu("p", "", t, st.text + (BI.raucher.raucht(b) ? " Macht auch Raucherpausen." : ""));
       neu("p", "stufe", t, euro.format(BI.manager.teamlohn({ daten: { abteilung: b.abteilung, platz: platz }, lohn: b.lohn })) + " Lohn im Monat");
       var k = neu("button", "", z, "Einstellen");
       k.type = "button"; k.disabled = !kann; k.setAttribute("aria-label", b.name + " einstellen");
