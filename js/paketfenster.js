@@ -1,4 +1,4 @@
-// Alles, was man vom Paket sieht: das Paket selbst, der Knopf unten rechts, das Glücksrad und die laufenden Boni.
+// Alles, was man vom Paket sieht: das Paket selbst, der Knopf oben links, das Glücksrad und die laufenden Boni.
 (function () {
   var M = BI.malen, W = BI.werkzeug, fenster = document.getElementById("paket"), bild = document.getElementById("paket-bild");
   var knopf = document.getElementById("paketknopf"), anzeige = document.getElementById("boni"), ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -7,18 +7,53 @@
   function teil(id) { return document.getElementById("paket-" + id); }
 
   // ---------- Das Paket. x = Mitte, y = Boden, auf: 0 = zu, 1 = Deckel ganz weg ----------
-  function karton(g, x, y, m, auf) {
+  function karton(g, x, y, m, auf, hoch) {   // hoch = wie weit es gerade in der Luft ist
     g.save(); g.translate(x, y); g.scale(m, m);
-    M.schatten(g, 0, 0, 25, 6);
-    M.kasten(g, -20, -28, 40, 28, 2, "#c98f55"); M.kasten(g, -20, -5, 40, 5, 2, "#b17a43");
-    M.kasten(g, -4, -28, 8, 28, 0, "#d9583b");
+    M.schatten(g, 0, 0, 25, 6); g.translate(0, -(hoch || 0) / m);
+    M.kasten(g, -20, -28, 40, 28, 2, "#d9483b"); M.kasten(g, -20, -5, 40, 5, 2, "#b0352b");
+    M.kasten(g, -4, -28, 8, 28, 0, "#ffd75e");
     if (auf < 1) {
       g.save(); g.globalAlpha = 1 - auf; g.translate(auf * 22, -auf * 34); g.rotate(auf * 0.9);
-      M.kasten(g, -23, -36, 46, 10, 2, "#dba46a"); M.kasten(g, -4, -36, 8, 10, 0, "#e8705a");
-      M.oval(g, -7, -39, 7, 4, "#d9583b"); M.oval(g, 7, -39, 7, 4, "#d9583b"); M.oval(g, 0, -38, 3, 3, "#f3a596");
+      M.kasten(g, -23, -36, 46, 10, 2, "#ee6553"); M.kasten(g, -4, -36, 8, 10, 0, "#ffe694");
+      M.oval(g, -7, -39, 7, 4, "#ffd75e"); M.oval(g, 7, -39, 7, 4, "#ffd75e"); M.oval(g, 0, -38, 3, 3, "#fff3c4");
       g.restore();
     }
     g.restore();
+  }
+
+  // ---------- Das Paket im Büro: fliegt zur Tür herein, landet daneben, leuchtet und hüpft, bis man es öffnet ----------
+  var GROSS = 1.7, FLUG = 1.3, ankunft = null;   // FLUG = Spielsekunden
+
+  // p = Platz neben der Tür, zeigen(name, y, rand, abstand, malen) malt mit x, y des Pakets als Bezug (siehe zeichnen.js)
+  function imRaum(p, tuer, t, an, sichtbar, zeigen) {
+    if (!BI.paket.da()) { ankunft = null; return; }
+    if (ankunft === null && !sichtbar([p.x - 40, p.y - 70, p.x + 40, p.y])) return;   // die Ankunft wartet, bis man hinschaut
+    if (ankunft === null || t < ankunft) ankunft = ruhig.matches ? t - 99 : t;
+    var s = (t - ankunft) / FLUG, m = an ? GROSS * 1.08 : GROSS;
+    if (s < 1) {
+      var w = 1 - (1 - s) * (1 - s), hoch = s < 0.6 ? 70 * Math.sin(s / 0.6 * Math.PI) : 22 * Math.sin((s - 0.6) / 0.4 * Math.PI);
+      zeigen("paket", p.y, [-120, -190, 120, 14], 0, function (g) {
+        karton(g, tuer.x + (p.x - tuer.x) * w, tuer.y + 8 + (p.y - tuer.y - 8) * w, m * (0.45 + 0.55 * w), 0, hoch);
+      });
+      return;
+    }
+    zeigen("paket-licht", tuer.y + 1, [-94, -128, 94, 60], BI.zwischenbild.LANGSAM, function (g) { licht(g, p.x, p.y - 34, ruhig.matches ? 0 : t); });
+    var h = ruhig.matches ? 0 : (t - ankunft - FLUG) % 1.7, hopp = h < 0.45 ? 20 * Math.sin(h / 0.45 * Math.PI) : h < 0.7 ? 7 * Math.sin((h - 0.45) / 0.25 * Math.PI) : 0;
+    zeigen("paket", p.y, [-50, -140, 50, 14], 0, function (g) {
+      karton(g, p.x, p.y, m, 0, hopp);
+      var o = p.y - 104 - (ruhig.matches ? 0 : Math.sin(t * 4) * 5);   // Pfeil darüber
+      M.vieleck(g, [[p.x - 17, o - 14], [p.x + 17, o - 14], [p.x, o + 9]], "#12262e"); M.vieleck(g, [[p.x - 11, o - 11], [p.x + 11, o - 11], [p.x, o + 4]], "#ffd75e");
+    });
+  }
+
+  function licht(g, x, y, t) {
+    var r = 92, v = g.createRadialGradient(x, y, 10, x, y, r);
+    v.addColorStop(0, "rgba(255,226,120,.95)"); v.addColorStop(0.5, "rgba(255,215,94,.45)"); v.addColorStop(1, "rgba(255,215,94,0)");
+    g.save(); g.globalAlpha = 0.85 + 0.15 * Math.sin(t * 3); g.fillStyle = v;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+    g.beginPath();
+    for (var i = 0; i < 10; i++) { var a = t * 0.35 + i * VOLL / 10; g.moveTo(x, y); g.arc(x, y, r, a, a + VOLL / 26); g.closePath(); }
+    g.fill(); g.restore();
   }
 
   // ---------- Glücksrad: Jedes Feld ist genau so groß wie seine Chance ----------
@@ -165,5 +200,5 @@
   // Wurde die Seite mitten im Drehen geschlossen, gibt es den Gewinn beim nächsten Start. Gibt den Text dazu zurück.
   function nachholen() { var r = BI.paket.offen() && gutschreiben(); return r ? meldung(r) : ""; }
 
-  BI.paketfenster = { starten: starten, oeffnen: oeffnen, anzeigen: anzeigen, nachholen: nachholen, karton: karton };
+  BI.paketfenster = { starten: starten, oeffnen: oeffnen, anzeigen: anzeigen, nachholen: nachholen, karton: karton, imRaum: imRaum };
 })();

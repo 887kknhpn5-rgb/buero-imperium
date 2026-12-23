@@ -60,7 +60,7 @@
       var p = raum[k[0]];
       if (Math.abs(x - p.x) < k[1] + luft && y < p.y + 6 && y > p.y - k[2]) fund = { art: "kauf", kauf: k[0] };
     });
-    if (BI.paket.da() && !raum.etage && Math.abs(x - raum.paket.x) < 24 + luft && y < raum.paket.y + 8 && y > raum.paket.y - 46) fund = { art: "paket" };
+    if (BI.paket.da() && !raum.etage && Math.abs(x - raum.paket.x) < 40 + luft && y < raum.paket.y + 10 && y > raum.paket.y - 115) fund = { art: "paket" };
     BI.config.abteilungen.forEach(function (a) {
       raum.zonen[a.id].plaetze.forEach(function (p, n) {
         if (Math.abs(x - p.tisch.x) > 60 || y < p.tisch.y - 66 || y > p.tisch.y + 8) return;
